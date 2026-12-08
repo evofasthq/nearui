@@ -1,0 +1,322 @@
+import { createEffect, createSignal, For, on, onCleanup, Show } from "solid-js";
+import type { JSX } from "solid-js";
+import type { ComposerMenuSection } from "./types";
+import { Check } from "./icons";
+
+export type MenuProps = {
+  open: boolean;
+  onClose: () => void;
+  /** Element the menu is anchored to. */
+  trigger: () => HTMLElement | undefined;
+  /** The `.ccc` root the menu is positioned inside. */
+  root: () => HTMLElement | undefined;
+  width?: number;
+  /** Full-root-width sheet that opens above the whole composer. */
+  wide?: boolean;
+  align?: "start" | "end";
+  inline?: boolean;
+  role?: "menu" | "listbox";
+  label?: string;
+  head?: JSX.Element;
+  sections: ComposerMenuSection[];
+  onSelect: (id: string) => void;
+};
+
+type Placement = {
+  top: number;
+  left: number;
+  width: number;
+  up: boolean;
+  fromTop: number;
+  fromLeft: number;
+  maxHeight: number;
+};
+
+const GAP = 8;
+
+/**
+ * Morphing popover. Placement and clip-path origin are the algorithm measured
+ * in the original: the panel collapses into a trigger-height band, then
+ * clip-path animates to the full panel (380ms open / 260ms close).
+ */
+export default function Menu(props: MenuProps) {
+  let menuEl: HTMLDivElement | undefined;
+  let panelEl: HTMLDivElement | undefined;
+  const rowEls: (HTMLDivElement | undefined)[] = [];
+
+  const [openAttr, setOpenAttr] = createSignal(false);
+  const [placing, setPlacing] = createSignal(true);
+  const [hidden, setHidden] = createSignal(true);
+  const [placement, setPlacement] = createSignal<Placement>({
+    top: 0,
+    left: 0,
+    width: props.width ?? 260,
+    up: true,
+    fromTop: 0,
+    fromLeft: 0,
+    maxHeight: 0,
+  });
+  const [index, setIndex] = createSignal(0);
+  const [hover, setHover] = createSignal(false);
+  const [fill, setFill] = createSignal({ y: 0, h: 0, glide: false });
+  let wasHovering = false;
+
+  const rows = () => props.sections.flatMap((section) => section.rows);
+
+  function place() {
+    const triggerEl = props.trigger();
+    const rootEl = props.root();
+    if (!triggerEl || !rootEl || !menuEl || !panelEl) return;
+
+    const view = { top: 0, left: 0, right: innerWidth, bottom: innerHeight };
+    const rootRect = rootEl.getBoundingClientRect();
+    const scale = rootRect.width / (rootEl.offsetWidth || rootRect.width) || 1;
+    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
+
+    const width = Math.min(
+      props.wide ? rootEl.offsetWidth : (props.width ?? 260),
+      (view.right - view.left) / scale - 16,
+    );
+    menuEl.style.width = `${width}px`;
+    panelEl.style.maxHeight = "";
+
+    const panelW = width * scale;
+    const natural = panelEl.offsetHeight * scale;
+    const pad = GAP * scale;
+    const lift = props.wide ? -6 * scale : 0;
+    const gap = GAP * scale;
+
+    const triggerRect = triggerEl.getBoundingClientRect();
+    const anchor = props.wide ? rootRect : triggerRect;
+
+    const above = anchor.top + lift - (view.top + gap);
+    const below = view.bottom - gap - (anchor.bottom + pad);
+    const up = props.wide
+      ? above >= Math.min(natural, 160 * scale) || above >= below
+      : above >= natural || above >= below;
+    const available = Math.min(natural, Math.max(0, up ? above : below));
+
+    const top = clamp(
+      up ? anchor.top + lift - available : anchor.bottom + pad,
+      view.top + gap,
+      view.bottom - gap - available,
+    );
+    const left = clamp(
+      props.wide
+        ? rootRect.left
+        : props.align === "start"
+          ? triggerRect.left
+          : triggerRect.right - panelW,
+      view.left + gap,
+      view.right - gap - panelW,
+    );
+
+    panelEl.style.maxHeight = `${available / scale}px`;
+
+    setPlacement({
+      top: (top - rootRect.top) / scale,
+      left: (left - rootRect.left) / scale,
+      width,
+      up,
+      fromTop: (up ? clamp(available - triggerRect.height, 0, available - 1) : 0) / scale,
+      fromLeft: clamp(triggerRect.left - left, 0, panelW - 1) / scale,
+      maxHeight: available / scale,
+    });
+
+    // Apply the collapsed clip before flipping data-open, so the morph has
+    // a real start state to animate from.
+    void panelEl.getBoundingClientRect();
+    setPlacing(false);
+    setOpenAttr(true);
+    const checked = rows().findIndex((row) => row.checked);
+    setIndex(checked > 0 ? checked : 0);
+  }
+
+  createEffect(
+    on(
+      () => props.open,
+      (isOpen) => {
+        if (!isOpen) {
+          setOpenAttr(false);
+          const timer = setTimeout(() => setHidden(true), 320);
+          onCleanup(() => clearTimeout(timer));
+          return;
+        }
+        setHidden(false);
+        const frame = requestAnimationFrame(() => {
+          place();
+          panelEl?.focus({ preventScroll: true });
+        });
+        onCleanup(() => cancelAnimationFrame(frame));
+      },
+    ),
+  );
+
+  createEffect(() => {
+    const row = rowEls[index()];
+    if (!row || !openAttr()) return;
+    const gliding = wasHovering && hover();
+    wasHovering = hover();
+    setFill({ y: row.offsetTop, h: row.offsetHeight, glide: gliding });
+  });
+
+  createEffect(
+    on(
+      () => props.open,
+      (isOpen) => {
+        if (!isOpen) return;
+        const onPointerDown = (event: PointerEvent) => {
+          const target = event.target as Node | null;
+          if (!target) return;
+          if (panelEl?.contains(target) || props.trigger()?.contains(target)) return;
+          props.onClose();
+        };
+        document.addEventListener("pointerdown", onPointerDown);
+        onCleanup(() => document.removeEventListener("pointerdown", onPointerDown));
+      },
+    ),
+  );
+
+  function onKeyDown(event: KeyboardEvent) {
+    const last = rows().length - 1;
+    const moves: Record<string, number> = {
+      ArrowDown: Math.min(last, index() + 1),
+      ArrowUp: Math.max(0, index() - 1),
+      Home: 0,
+      End: last,
+    };
+    if (event.key in moves) {
+      event.preventDefault();
+      setIndex(moves[event.key]!);
+      setHover(true);
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      const row = rows()[index()];
+      if (row) props.onSelect(row.id);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      props.onClose();
+      props.trigger()?.focus({ preventScroll: true });
+      return;
+    }
+    if (event.key === "Tab") {
+      props.onClose();
+    }
+  }
+
+  let flatIndex = -1;
+
+  return (
+    <div
+      ref={(el) => (menuEl = el)}
+      class="ccc__menu"
+      data-open={openAttr()}
+      data-placing={placing()}
+      data-up={placement().up}
+      data-inline={props.inline ? "" : undefined}
+      data-above={props.wide && placement().up ? "" : undefined}
+      style={{
+        display: hidden() ? "none" : undefined,
+        top: `${placement().top}px`,
+        left: `${placement().left}px`,
+        width: `${placement().width}px`,
+        "--from-top": `${placement().fromTop}px`,
+        "--from-left": `${placement().fromLeft}px`,
+        "--from-bottom": placement().up ? "0px" : "calc(100% - 12px)",
+        "--from-radius": "6px",
+      }}
+      inert={!openAttr()}
+    >
+      <div
+        ref={(el) => (panelEl = el)}
+        class="ccc__menu-panel"
+        role={props.role ?? "menu"}
+        tabIndex={-1}
+        aria-label={props.label}
+        aria-activedescendant={openAttr() ? `${props.label ?? "menu"}-${index()}` : undefined}
+        onKeyDown={onKeyDown}
+        onPointerLeave={() => setHover(false)}
+        style={{ "max-height": `${placement().maxHeight}px` }}
+      >
+        <span
+          class="ccc__menu-fill"
+          aria-hidden="true"
+          data-glide={fill().glide ? "true" : "false"}
+          style={{
+            transform: `translateY(${fill().y}px)`,
+            height: `${fill().h}px`,
+            opacity: hover() ? 1 : 0,
+          }}
+        />
+        <Show when={props.head}>
+          <div class="ccc__menu-head">{props.head}</div>
+        </Show>
+        <For each={props.sections}>
+          {(section) => (
+            <div class="ccc__menu-section" role="group" aria-label={section.title}>
+              <Show when={section.title}>
+                <div class="ccc__menu-title" aria-hidden="true">
+                  {section.title}
+                </div>
+              </Show>
+              <For each={section.rows}>
+                {(row) => {
+                  const i = ++flatIndex;
+                  return (
+                    <div
+                      ref={(el) => (rowEls[i] = el)}
+                      id={`${props.label ?? "menu"}-${i}`}
+                      role={
+                        props.role === "listbox"
+                          ? "option"
+                          : row.checked === undefined
+                            ? "menuitem"
+                            : "menuitemcheckbox"
+                      }
+                      aria-selected={props.role === "listbox" ? !!row.checked : undefined}
+                      aria-checked={
+                        props.role !== "listbox" && row.checked !== undefined
+                          ? row.checked
+                          : undefined
+                      }
+                      data-checked={row.checked || undefined}
+                      data-tone={row.tone}
+                      class="ccc__option"
+                      onPointerEnter={() => {
+                        setIndex(i);
+                        setHover(true);
+                      }}
+                      onClick={() => props.onSelect(row.id)}
+                    >
+                      <span class="ccc__option-logo" aria-hidden="true">
+                        {row.icon}
+                      </span>
+                      <span class="ccc__option-text">
+                        <span class="ccc__option-name" title={row.label} dir="auto">
+                          {row.label}
+                        </span>
+                        <Show when={row.description}>
+                          <span class="ccc__option-desc" dir="auto">
+                            {row.description}
+                          </span>
+                        </Show>
+                      </span>
+                      <span class="ccc__option-check" aria-hidden="true">
+                        <Check />
+                      </span>
+                    </div>
+                  );
+                }}
+              </For>
+            </div>
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}
