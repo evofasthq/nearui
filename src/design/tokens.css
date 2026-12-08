@@ -27,8 +27,8 @@
 
     /* text */
     --aui-ink: rgba(0, 0, 0, 0.88);
-    --aui-muted: rgba(0, 0, 0, 0.45);
-    --aui-placeholder: rgba(0, 0, 0, 0.3);
+    --aui-muted: rgba(0, 0, 0, 0.62);
+    --aui-placeholder: rgba(0, 0, 0, 0.56);
 
     /* surfaces */
     --aui-surface: #ffffff;
@@ -38,6 +38,7 @@
     /* borders */
     --aui-border: rgba(0, 0, 0, 0.08);
     --aui-border-strong: rgba(0, 0, 0, 0.13);
+    --aui-control-border: rgba(0, 0, 0, 0.5);
 
     /* actions */
     --aui-primary: rgba(0, 0, 0, 0.88);
@@ -46,12 +47,13 @@
 
     /* status */
     --aui-danger: #c4320a;
+    --aui-on-danger: #ffffff;
     --aui-danger-soft: rgba(240, 68, 56, 0.1);
-    --aui-warning: #b25e00;
+    --aui-warning: #955000;
     --aui-warning-soft: rgba(242, 138, 46, 0.12);
-    --aui-success: #1e8a4f;
+    --aui-success: #176f40;
     --aui-success-soft: rgba(95, 200, 138, 0.14);
-    --aui-info: #0070d6;
+    --aui-info: #0066cc;
     --aui-info-soft: rgba(1, 144, 254, 0.1);
 
     /* palette */
@@ -118,12 +120,14 @@
 
     --aui-border: rgba(255, 255, 255, 0.08);
     --aui-border-strong: rgba(255, 255, 255, 0.16);
+    --aui-control-border: rgba(255, 255, 255, 0.5);
 
     --aui-primary: rgba(255, 255, 255, 0.92);
     --aui-on-primary: #161618;
     --aui-focus: rgba(77, 141, 255, 0.8);
 
     --aui-danger: #ff8a7a;
+    --aui-on-danger: #161618;
     --aui-danger-soft: rgba(255, 107, 95, 0.14);
     --aui-warning: #ffc06a;
     --aui-warning-soft: rgba(255, 176, 76, 0.14);

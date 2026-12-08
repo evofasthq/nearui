@@ -16,8 +16,8 @@ export const colorGroups: ColorGroup[] = [
     note: "One ink per job. Muted for supporting copy, placeholder for empty fields.",
     tokens: [
       { name: "Ink", token: "--aui-ink", value: "rgba(0,0,0,.88)", kind: "text" },
-      { name: "Muted", token: "--aui-muted", value: "rgba(0,0,0,.45)", kind: "text" },
-      { name: "Placeholder", token: "--aui-placeholder", value: "rgba(0,0,0,.3)", kind: "text" },
+      { name: "Muted", token: "--aui-muted", value: "rgba(0,0,0,.62)", kind: "text" },
+      { name: "Placeholder", token: "--aui-placeholder", value: "rgba(0,0,0,.56)", kind: "text" },
     ],
   },
   {
@@ -31,10 +31,11 @@ export const colorGroups: ColorGroup[] = [
   },
   {
     title: "Borders",
-    note: "Hairline by default; strong only when a border is the main affordance.",
+    note: "Hairline for grouping, control border for anything you can edit, strong only when a border is the main affordance.",
     tokens: [
       { name: "Border", token: "--aui-border", value: "rgba(0,0,0,.08)" },
       { name: "Border strong", token: "--aui-border-strong", value: "rgba(0,0,0,.13)" },
+      { name: "Control border", token: "--aui-control-border", value: "rgba(0,0,0,.5)" },
     ],
   },
   {
@@ -51,12 +52,13 @@ export const colorGroups: ColorGroup[] = [
     note: "Every status ships a solid text color and a soft wash for backgrounds.",
     tokens: [
       { name: "Danger", token: "--aui-danger", value: "#c4320a", kind: "text" },
+      { name: "On danger", token: "--aui-on-danger", value: "#ffffff" },
       { name: "Danger soft", token: "--aui-danger-soft", value: "rgba(240,68,56,.1)" },
-      { name: "Warning", token: "--aui-warning", value: "#b25e00", kind: "text" },
+      { name: "Warning", token: "--aui-warning", value: "#955000", kind: "text" },
       { name: "Warning soft", token: "--aui-warning-soft", value: "rgba(242,138,46,.12)" },
-      { name: "Success", token: "--aui-success", value: "#1e8a4f", kind: "text" },
+      { name: "Success", token: "--aui-success", value: "#176f40", kind: "text" },
       { name: "Success soft", token: "--aui-success-soft", value: "rgba(95,200,138,.14)" },
-      { name: "Info", token: "--aui-info", value: "#0070d6", kind: "text" },
+      { name: "Info", token: "--aui-info", value: "#0066cc", kind: "text" },
       { name: "Info soft", token: "--aui-info-soft", value: "rgba(1,144,254,.1)" },
     ],
   },

@@ -3,7 +3,7 @@ import type { JSX } from "solid-js";
 
 export function Page(props: { title: string; lede: string; children: JSX.Element }) {
   return (
-    <article class="mx-auto max-w-3xl px-8 py-12">
+    <article class="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <header class="mb-10 border-b border-border pb-6">
         <h1 class="text-2xl font-semibold tracking-tight text-ink">{props.title}</h1>
         <p class="mt-2 text-md text-muted">{props.lede}</p>

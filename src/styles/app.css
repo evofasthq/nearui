@@ -35,10 +35,12 @@
   --color-overlay: var(--aui-overlay);
   --color-border: var(--aui-border);
   --color-border-strong: var(--aui-border-strong);
+  --color-control-border: var(--aui-control-border);
   --color-primary: var(--aui-primary);
   --color-on-primary: var(--aui-on-primary);
   --color-focus: var(--aui-focus);
   --color-danger: var(--aui-danger);
+  --color-on-danger: var(--aui-on-danger);
   --color-danger-soft: var(--aui-danger-soft);
   --color-warning: var(--aui-warning);
   --color-warning-soft: var(--aui-warning-soft);
@@ -79,5 +81,100 @@
 
   ::selection {
     background-color: color-mix(in srgb, var(--aui-blue) 28%, transparent);
+  }
+}
+
+@layer components {
+  .ds-spinner {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+    animation: ds-spin 700ms linear infinite;
+  }
+
+  .ds-badge-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .ds-checkbox {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    margin: 0;
+    border: 1px solid var(--aui-control-border);
+    border-radius: var(--aui-radius-sm);
+    background: var(--aui-surface);
+    cursor: pointer;
+    transition: background-color var(--aui-duration-instant) var(--aui-ease), border-color var(--aui-duration-instant) var(--aui-ease);
+  }
+
+  .ds-checkbox:checked {
+    border-color: var(--aui-primary);
+    background-color: var(--aui-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.4 6.4 11.4 12.6 5.2' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 12px 12px;
+  }
+
+  .dark .ds-checkbox:checked,
+  [data-theme="dark"] .ds-checkbox:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.4 6.4 11.4 12.6 5.2' fill='none' stroke='%23161618' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .ds-checkbox:disabled,
+  .ds-switch:disabled {
+    cursor: not-allowed;
+  }
+
+  .ds-switch {
+    appearance: none;
+    position: relative;
+    width: 32px;
+    height: 18px;
+    flex: 0 0 auto;
+    margin: 0;
+    border: 1px solid var(--aui-control-border);
+    border-radius: 999px;
+    background: var(--aui-subtle);
+    cursor: pointer;
+    transition: background-color var(--aui-duration-instant) var(--aui-ease), border-color var(--aui-duration-instant) var(--aui-ease);
+  }
+
+  .ds-switch::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--aui-muted);
+    content: "";
+    transition: transform var(--aui-duration-quick) var(--aui-spring), background-color var(--aui-duration-instant) var(--aui-ease);
+  }
+
+  .ds-switch:checked {
+    border-color: var(--aui-primary);
+    background: var(--aui-primary);
+  }
+
+  .ds-switch:checked::after {
+    background: var(--aui-on-primary);
+    transform: translateX(14px);
+  }
+
+  @keyframes ds-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-spinner { animation: none; }
+    .ds-switch::after { transition: none; }
   }
 }
