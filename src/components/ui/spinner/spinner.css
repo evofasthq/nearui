@@ -1,0 +1,27 @@
+.ds-spinner {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: ds-spin 700ms linear infinite;
+}
+
+.ds-spinner-lg {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-spinner {
+    animation: none;
+  }
+}

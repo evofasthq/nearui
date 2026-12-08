@@ -1,0 +1,62 @@
+import { For, type JSX } from "solid-js";
+
+export type SegmentedOption = { value: string; label: string; icon?: JSX.Element };
+
+export type SegmentedControlProps = {
+  options: SegmentedOption[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  class?: string;
+};
+
+export function SegmentedControl(props: SegmentedControlProps) {
+  const buttons: HTMLButtonElement[] = [];
+
+  const move = (index: number) => {
+    const next = (index + props.options.length) % props.options.length;
+    props.onChange(props.options[next].value);
+    buttons[next]?.focus();
+  };
+
+  return (
+    <div role="radiogroup" aria-label={props.label} class={`inline-flex gap-0.5 rounded-md border border-control-border bg-subtle p-0.5 ${props.class ?? ""}`}>
+      <For each={props.options}>
+        {(option, index) => {
+          const selected = () => option.value === props.value;
+          return (
+            <button
+              ref={(element) => (buttons[index()] = element)}
+              type="button"
+              role="radio"
+              aria-checked={selected()}
+              tabindex={selected() ? 0 : -1}
+              class={`ds-ring inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-base transition-colors duration-[var(--aui-duration-instant)] ${
+                selected() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
+              }`}
+              onClick={() => props.onChange(option.value)}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                  event.preventDefault();
+                  move(index() + 1);
+                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  move(index() - 1);
+                } else if (event.key === "Home") {
+                  event.preventDefault();
+                  move(0);
+                } else if (event.key === "End") {
+                  event.preventDefault();
+                  move(props.options.length - 1);
+                }
+              }}
+            >
+              {option.icon}
+              {option.label}
+            </button>
+          );
+        }}
+      </For>
+    </div>
+  );
+}

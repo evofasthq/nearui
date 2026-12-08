@@ -1,0 +1,28 @@
+import type { JSX } from "solid-js";
+
+export type CardProps = {
+  title?: string;
+  description?: string;
+  action?: JSX.Element;
+  footer?: JSX.Element;
+  children: JSX.Element;
+  class?: string;
+};
+
+export function Card(props: CardProps) {
+  return (
+    <section class={`rounded-lg border border-border bg-surface ${props.class ?? ""}`}>
+      {(props.title || props.description || props.action) && (
+        <header class="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
+          <div class="min-w-0">
+            {props.title && <h3 class="text-base font-medium text-ink">{props.title}</h3>}
+            {props.description && <p class="mt-0.5 text-sm text-muted">{props.description}</p>}
+          </div>
+          {props.action}
+        </header>
+      )}
+      <div class="p-4">{props.children}</div>
+      {props.footer && <footer class="border-t border-border px-4 py-3">{props.footer}</footer>}
+    </section>
+  );
+}

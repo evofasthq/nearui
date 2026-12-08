@@ -1,0 +1,37 @@
+.ds-checkbox {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--aui-control-border);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--aui-duration-instant) var(--aui-ease),
+    border-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-checkbox:checked {
+  border-color: var(--aui-primary);
+  background-color: var(--aui-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.4 6.4 11.4 12.6 5.2' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+}
+
+.dark .ds-checkbox:checked,
+[data-theme="dark"] .ds-checkbox:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.4 6.4 11.4 12.6 5.2' fill='none' stroke='%23161618' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.ds-checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.ds-checkbox:focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
+}

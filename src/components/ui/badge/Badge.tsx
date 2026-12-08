@@ -1,0 +1,25 @@
+import { splitProps, type JSX } from "solid-js";
+import "./badge.css";
+
+export type BadgeProps = JSX.HTMLAttributes<HTMLSpanElement> & {
+  tone?: "neutral" | "info" | "success" | "warning" | "danger";
+  dot?: boolean;
+};
+
+const tones = {
+  neutral: "bg-subtle text-muted",
+  info: "bg-info-soft text-info",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
+};
+
+export function Badge(props: BadgeProps) {
+  const [local, badgeProps] = splitProps(props, ["tone", "dot", "class", "children"]);
+  return (
+    <span {...badgeProps} class={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-sm font-medium ${tones[local.tone ?? "neutral"]} ${local.class ?? ""}`}>
+      {local.dot && <span class="ds-badge-dot" aria-hidden="true" />}
+      {local.children}
+    </span>
+  );
+}

@@ -1,0 +1,44 @@
+import { Show, splitProps, type JSX } from "solid-js";
+
+export type TextAreaProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label: string;
+  hint?: string;
+  error?: string;
+};
+
+export function TextArea(props: TextAreaProps) {
+  const [local, areaProps] = splitProps(props, ["label", "hint", "error", "class", "id", "required", "maxLength"]);
+  const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const messageId = `${id}-message`;
+  const used = () => (typeof areaProps.value === "string" ? areaProps.value.length : undefined);
+
+  return (
+    <div class="grid gap-1.5">
+      <label for={id} class="text-base font-medium text-ink">
+        {local.label}
+        {local.required && <span class="text-danger"> *</span>}
+      </label>
+      <textarea
+        {...areaProps}
+        id={id}
+        required={local.required}
+        maxLength={local.maxLength}
+        aria-invalid={local.error ? "true" : undefined}
+        aria-describedby={local.error || local.hint ? messageId : undefined}
+        class={`ds-ring-inside min-h-20 min-w-0 resize-y rounded-md border ${local.error ? "border-danger" : "border-control-border"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+      />
+      <div class="flex items-start justify-between gap-3">
+        <Show when={local.error || local.hint}>
+          <p id={messageId} class={`text-sm ${local.error ? "text-danger" : "text-muted"}`}>
+            {local.error ?? local.hint}
+          </p>
+        </Show>
+        <Show when={local.maxLength && used() !== undefined}>
+          <span class="ml-auto shrink-0 text-sm text-muted" aria-hidden="true">
+            {used()}/{local.maxLength}
+          </span>
+        </Show>
+      </div>
+    </div>
+  );
+}
