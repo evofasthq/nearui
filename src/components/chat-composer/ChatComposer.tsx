@@ -4,7 +4,9 @@ import Menu from "./Menu";
 import type {
   ComposerApp,
   ComposerApproval,
+  ComposerAttachment,
   ComposerFolder,
+  ComposerGoal,
   ComposerMenuSection,
   ComposerModel,
 } from "./types";
@@ -19,6 +21,7 @@ import {
   CircleCheck,
   DocPdf,
   DocDraw,
+  DocImage,
   Folder,
   FolderBrand,
   FolderSync,
@@ -63,6 +66,17 @@ export type ChatComposerProps = {
   addSections?: ComposerMenuSection[];
   onAddSelect?: (id: string) => void;
 
+  /** Files attached to the draft, rendered above the textarea. */
+  attachments?: ComposerAttachment[];
+  onAttachmentsChange?: (attachments: ComposerAttachment[]) => void;
+
+  /** Goals the assistant keeps working toward, rendered as a tray below the draft. */
+  goals?: ComposerGoal[];
+  onGoalsChange?: (goals: ComposerGoal[]) => void;
+
+  planMode?: boolean;
+  onPlanModeChange?: (planMode: boolean) => void;
+
   /** Mic state. The transcript drives the live "heard" draft, as in the original demo. */
   recording?: boolean;
   transcript?: string;
@@ -75,6 +89,18 @@ export type ChatComposerProps = {
 };
 
 const TRACE_BARS = 16;
+
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+  const mb = kb / 1024;
+  return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+}
+
+function hasFiles(event: DragEvent) {
+  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+}
 
 const defaultModels: ComposerModel[] = [
   { id: "auto", name: "Auto" },
@@ -141,7 +167,7 @@ const defaultAddSections: ComposerMenuSection[] = [
       {
         id: "plan",
         label: "Plan mode",
-        description: "Turn on plan mode",
+        description: "Research and propose a plan first",
         icon: <Plan />,
         checked: false,
       },
@@ -183,13 +209,40 @@ export default function ChatComposer(props: ChatComposerProps) {
   const [innerApproval, setInnerApproval] = createSignal(defaultApprovals[0]!.id);
   const [innerFolder, setInnerFolder] = createSignal<string | null>(null);
   const [innerApps, setInnerApps] = createSignal<string[]>(["gmail"]);
-  const [planOn, setPlanOn] = createSignal(false);
+  const [innerPlan, setInnerPlan] = createSignal(false);
+  const [innerAttachments, setInnerAttachments] = createSignal<ComposerAttachment[]>([]);
+  const [innerGoals, setInnerGoals] = createSignal<ComposerGoal[]>([]);
+  const [goalForm, setGoalForm] = createSignal(false);
+  const [goalDraft, setGoalDraft] = createSignal("");
+  const [dragging, setDragging] = createSignal(false);
+  let fileInput: HTMLInputElement | undefined;
+  let goalInput: HTMLInputElement | undefined;
+  let attachSeq = 0;
+  let goalSeq = 0;
+  let dragDepth = 0;
+  const objectUrls = new Set<string>();
+
+  onCleanup(() => {
+    for (const url of objectUrls) URL.revokeObjectURL(url);
+    objectUrls.clear();
+  });
 
   const models = () => props.models ?? defaultModels;
   const approvals = () => props.approvals ?? defaultApprovals;
   const folders = () => props.folders ?? defaultFolders;
   const apps = () => props.apps ?? defaultApps;
-  const addSections = () => props.addSections ?? defaultAddSections;
+  const attachments = () => props.attachments ?? innerAttachments();
+  const goals = () => props.goals ?? innerGoals();
+  const planOn = () => props.planMode ?? innerPlan();
+  const addSections = () =>
+    (props.addSections ?? defaultAddSections).map((section) => ({
+      ...section,
+      rows: section.rows.map((row) => {
+        if (row.id === "plan") return { ...row, checked: planOn() };
+        if (row.id === "goal") return { ...row, checked: goals().length > 0 };
+        return row;
+      }),
+    }));
 
   const value = () => props.value ?? inner();
   const setValue = (next: string) => {
@@ -298,6 +351,106 @@ export default function ChatComposer(props: ChatComposerProps) {
     visibleInput?.focus();
   }
 
+  function setPlanMode(next: boolean) {
+    if (props.planMode === undefined) setInnerPlan(next);
+    props.onPlanModeChange?.(next);
+  }
+
+  function commitAttachments(next: ComposerAttachment[]) {
+    if (props.attachments === undefined) setInnerAttachments(next);
+    props.onAttachmentsChange?.(next);
+  }
+
+  function onFilesPicked(files: FileList | null) {
+    if (!files?.length) return;
+    const picked: ComposerAttachment[] = Array.from(files).map((file) => {
+      const kind = file.type.startsWith("image/")
+        ? "image"
+        : file.name.toLowerCase().endsWith(".pdf")
+          ? "pdf"
+          : "file";
+      const preview = kind === "image" ? URL.createObjectURL(file) : undefined;
+      if (preview) objectUrls.add(preview);
+      return {
+        id: `attachment-${Date.now()}-${attachSeq++}`,
+        name: file.name,
+        size: formatSize(file.size),
+        kind,
+        preview,
+      };
+    });
+    commitAttachments([...attachments(), ...picked]);
+    if (fileInput) fileInput.value = "";
+  }
+
+  function removeAttachment(id: string) {
+    const target = attachments().find((item) => item.id === id);
+    if (target?.preview && objectUrls.has(target.preview)) {
+      URL.revokeObjectURL(target.preview);
+      objectUrls.delete(target.preview);
+    }
+    commitAttachments(attachments().filter((item) => item.id !== id));
+  }
+
+  function onDragEnter(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth += 1;
+    setDragging(true);
+  }
+
+  function onDragOver(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  }
+
+  function onDragLeave() {
+    if (!dragging()) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) setDragging(false);
+  }
+
+  function onDrop(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth = 0;
+    setDragging(false);
+    onFilesPicked(event.dataTransfer?.files ?? null);
+  }
+
+  function commitGoals(next: ComposerGoal[]) {
+    if (props.goals === undefined) setInnerGoals(next);
+    props.onGoalsChange?.(next);
+  }
+
+  function openGoalForm() {
+    setGoalForm(true);
+    requestAnimationFrame(() => goalInput?.focus());
+  }
+
+  function closeGoalForm() {
+    setGoalForm(false);
+    setGoalDraft("");
+    triggerEls.add?.focus({ preventScroll: true });
+  }
+
+  function addGoal() {
+    const text = goalDraft().trim();
+    if (!text) return;
+    if (!goals().some((goal) => goal.text.toLowerCase() === text.toLowerCase())) {
+      commitGoals([...goals(), { id: `goal-${Date.now()}-${goalSeq++}`, text }]);
+    }
+    setGoalDraft("");
+    setGoalForm(false);
+    visibleInput?.focus();
+  }
+
+  function removeGoal(id: string) {
+    commitGoals(goals().filter((goal) => goal.id !== id));
+    if (goals().length === 0) setGoalForm(false);
+  }
+
   function selectMenu(id: MenuId) {
     const next = openMenu() === id ? null : id;
     setOpenMenu(next);
@@ -305,7 +458,9 @@ export default function ChatComposer(props: ChatComposerProps) {
   }
 
   function onAddSelect(rowId: string) {
-    if (rowId === "plan") setPlanOn((v) => !v);
+    if (rowId === "plan") setPlanMode(!planOn());
+    if (rowId === "files") fileInput?.click();
+    if (rowId === "goal") openGoalForm();
     if (rowId === "folder" && folders().length > 0 && !folderId()) {
       setOpenMenu("folder");
       props.onAddSelect?.(rowId);
@@ -356,8 +511,68 @@ export default function ChatComposer(props: ChatComposerProps) {
         data-recording={props.recording ? "true" : "false"}
         style={{ "--ccc-lines": lines() }}
         aria-label="Message composer"
+        onDragEnter={onDragEnter}
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
       >
+        <Show when={planOn()}>
+          <div class="ccc__plan" role="status" aria-live="polite">
+            <span class="ccc__plan-icon" aria-hidden="true">
+              <Plan />
+            </span>
+            <span class="ccc__plan-title">Plan mode</span>
+            <span class="ccc__plan-desc">Research and propose a plan first</span>
+            <button type="button" class="ccc__plan-off" onClick={() => setPlanMode(false)}>
+              Turn off
+            </button>
+          </div>
+        </Show>
+
         <div class="ccc__write" onPointerDown={() => visibleInput?.focus()}>
+          <Show when={attachments().length > 0}>
+            <div class="ccc__attachments" aria-label="Attached files">
+              <For each={attachments()}>
+                {(file) => (
+                  <div class="ccc__attach">
+                    <Show
+                      when={file.kind === "image" && file.preview}
+                      fallback={
+                        <span class="ccc__attach-icon" aria-hidden="true">
+                          {file.kind === "pdf" ? (
+                            <DocPdf />
+                          ) : file.kind === "image" ? (
+                            <DocImage />
+                          ) : (
+                            <DocDraw />
+                          )}
+                        </span>
+                      }
+                    >
+                      <img class="ccc__attach-thumb" src={file.preview} alt="" />
+                    </Show>
+                    <span class="ccc__attach-meta">
+                      <span class="ccc__attach-name" title={file.name} dir="auto">
+                        {file.name}
+                      </span>
+                      <Show when={file.size}>
+                        <span class="ccc__attach-size">{file.size}</span>
+                      </Show>
+                    </span>
+                    <button
+                      type="button"
+                      class="ccc__attach-remove"
+                      aria-label={`Remove ${file.name}`}
+                      onClick={() => removeAttachment(file.id)}
+                    >
+                      <Close />
+                    </button>
+                  </div>
+                )}
+              </For>
+            </div>
+          </Show>
+
           <div class="ccc__field">
             <textarea
               ref={(el) => (mirrorEl = el)}
@@ -513,6 +728,89 @@ export default function ChatComposer(props: ChatComposerProps) {
           </div>
         </div>
 
+        <Show when={goalForm() || goals().length > 0}>
+          <div class="ccc__goals" aria-label="Goals">
+            <div class="ccc__goals-head">
+              <span class="ccc__goals-label">
+                <Goal />
+                Goals
+                <Show when={goals().length > 0}>
+                  <span class="ccc__goals-count">{goals().length}</span>
+                </Show>
+              </span>
+              <Show when={goals().length > 0 && !goalForm()}>
+                <button
+                  type="button"
+                  class="ccc__goals-add"
+                  aria-label="Add a goal"
+                  onClick={openGoalForm}
+                >
+                  <Plus />
+                </button>
+              </Show>
+            </div>
+
+            <Show when={goals().length > 0}>
+              <ul class="ccc__goal-list">
+                <For each={goals()}>
+                  {(goal) => (
+                    <li class="ccc__goal">
+                      <span class="ccc__goal-icon" aria-hidden="true">
+                        <Goal />
+                      </span>
+                      <span class="ccc__goal-text" dir="auto">
+                        {goal.text}
+                      </span>
+                      <button
+                        type="button"
+                        class="ccc__goal-remove"
+                        aria-label={`Remove goal: ${goal.text}`}
+                        onClick={() => removeGoal(goal.id)}
+                      >
+                        <Close />
+                      </button>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </Show>
+
+            <Show when={goalForm()}>
+              <form
+                class="ccc__goal-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  addGoal();
+                }}
+              >
+                <input
+                  ref={(el) => (goalInput = el)}
+                  class="ccc__goal-input"
+                  value={goalDraft()}
+                  placeholder="What should I keep working toward?"
+                  aria-label="New goal"
+                  dir="auto"
+                  onInput={(event) => setGoalDraft(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      closeGoalForm();
+                    }
+                  }}
+                />
+                <button
+                  type="submit"
+                  class="ccc__goal-submit"
+                  aria-label="Add goal"
+                  disabled={goalDraft().trim().length === 0}
+                >
+                  <ArrowUp />
+                </button>
+              </form>
+            </Show>
+          </div>
+        </Show>
+
         <div class="ccc__foot">
           <button
             ref={(el) => (triggerEls.folder = el)}
@@ -554,7 +852,27 @@ export default function ChatComposer(props: ChatComposerProps) {
             </button>
           </Show>
         </div>
+
+        <Show when={dragging()}>
+          <div class="ccc__drop" aria-hidden="true">
+            <span class="ccc__drop-icon">
+              <Paperclip />
+            </span>
+            <span class="ccc__drop-label">
+              <span class="ccc__drop-title">Drop files to attach</span>
+              <span class="ccc__drop-desc">Images, PDFs and documents</span>
+            </span>
+          </div>
+        </Show>
       </section>
+
+      <input
+        ref={(el) => (fileInput = el)}
+        type="file"
+        multiple
+        hidden
+        onChange={(event) => onFilesPicked(event.currentTarget.files)}
+      />
 
       <Menu
         open={openMenu() === "add"}

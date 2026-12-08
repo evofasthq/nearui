@@ -116,6 +116,12 @@ export function DocDraw(props: IconProps) {
   );
 }
 
+export function DocImage(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" class={props.class}><path d="M6.5 2.5H14L19.5 8V19.5C19.5 20.6 18.6 21.5 17.5 21.5H6.5C5.4 21.5 4.5 20.6 4.5 19.5V4.5C4.5 3.4 5.4 2.5 6.5 2.5Z" fill="#a651f0" /><path d="M14 2.5V6.5C14 7.3 14.7 8 15.5 8H19.5" fill="#fff" fill-opacity="0.45" /><circle cx="9.2" cy="12.4" r="1.4" fill="#fff" /><path d="M6.2 18.2L9.8 14.6C10.2 14.2 10.8 14.2 11.2 14.6L13.3 16.7L14.7 15.3C15.1 14.9 15.7 14.9 16.1 15.3L17.8 17" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  );
+}
+
 export function DocPdf(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" class={props.class}><path d="M6.5 2.5H14L19.5 8V19.5C19.5 20.6 18.6 21.5 17.5 21.5H6.5C5.4 21.5 4.5 20.6 4.5 19.5V4.5C4.5 3.4 5.4 2.5 6.5 2.5Z" fill="#e5484d" /><path d="M14 2.5V6.5C14 7.3 14.7 8 15.5 8H19.5" fill="#fff" fill-opacity="0.45" /><path d="M8 13H16M8 16.5H13.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" /></svg>

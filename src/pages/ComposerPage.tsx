@@ -14,6 +14,8 @@ const motionContract = [
   { label: "Model swap", value: "460ms face morph, 520ms logo" },
   { label: "Recording swap", value: "opacity 220ms / transform 320ms" },
   { label: "Trace", value: "levels every 120ms, height 110ms" },
+  { label: "Notice / goal tray", value: "opacity + translate 280ms" },
+  { label: "Attachment chip", value: "scale 0.92 → 1, 260ms" },
 ];
 
 export default function ComposerPage() {
@@ -24,7 +26,7 @@ export default function ComposerPage() {
   return (
     <Page
       title="Chat Composer"
-      lede="The first component on this system: prompt composer with model picker, voice input and app connections. Motion values measured from the reference implementation."
+      lede="The first component on this system: prompt composer with model picker, voice input, attachments, plan mode, goals and app connections. Motion values measured from the reference implementation."
     >
       <Section title="Preview" note="Everything below runs on the tokens above.">
         <div class="flex flex-wrap items-center gap-2">
@@ -77,6 +79,9 @@ export default function ComposerPage() {
           <li><code class="font-mono text-sm">approvals</code> / <code class="font-mono text-sm">approval</code> / <code class="font-mono text-sm">onApprovalChange</code></li>
           <li><code class="font-mono text-sm">folders</code> / <code class="font-mono text-sm">folder</code> / <code class="font-mono text-sm">onFolderChange</code></li>
           <li><code class="font-mono text-sm">apps</code> / <code class="font-mono text-sm">connectedApps</code> / <code class="font-mono text-sm">onConnectedAppsChange</code></li>
+          <li><code class="font-mono text-sm">attachments</code> / <code class="font-mono text-sm">onAttachmentsChange</code> — chips above the draft; pick via Add → Files or drop files anywhere on the composer</li>
+          <li><code class="font-mono text-sm">goals</code> / <code class="font-mono text-sm">onGoalsChange</code> — goals tray below the draft</li>
+          <li><code class="font-mono text-sm">planMode</code> / <code class="font-mono text-sm">onPlanModeChange</code> — compact plan status row in the tray</li>
           <li><code class="font-mono text-sm">recording</code> / <code class="font-mono text-sm">transcript</code> / <code class="font-mono text-sm">onRecordingChange</code></li>
           <li><code class="font-mono text-sm">tray</code> — surface behind the write area</li>
         </ul>

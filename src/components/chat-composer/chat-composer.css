@@ -29,6 +29,8 @@
     var(--aui-red) 8%,
     transparent
   );
+  --ccc-info: var(--aui-info);
+  --ccc-info-soft: var(--aui-info-soft);
   --ccc-shadow:
     0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1),
     0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -45,6 +47,7 @@
 }
 .ccc__body {
   position: relative;
+  display: flow-root;
   border-radius: 16px;
   background: var(--ccc-tray);
   box-shadow: var(--ccc-shadow);
@@ -92,6 +95,182 @@
     0 0 0 0.5px var(--ccc-line),
     0 1px 2px 0 rgba(0, 0, 0, 0.04);
   cursor: text;
+}
+.ccc__plan {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin: 6px 8px 2px;
+  padding: 0 4px;
+  color: var(--ccc-muted);
+  animation: ccc-notice-in 280ms var(--ccc-ease) both;
+}
+.ccc__plan-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--ccc-info);
+}
+.ccc__plan-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.ccc__plan-title {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ccc-ink);
+}
+.ccc__plan-desc {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ccc-muted);
+}
+.ccc__plan-off {
+  flex: none;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ccc-muted);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.ccc__plan-off:hover {
+  background: var(--ccc-wash);
+  color: var(--ccc-ink);
+}
+.ccc__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 10px;
+}
+.ccc__attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 4px 4px 4px 5px;
+  border-radius: 9px;
+  background: var(--ccc-wash);
+  box-shadow: inset 0 0 0 0.5px var(--ccc-line);
+  animation: ccc-chip-in 260ms var(--ccc-ease) both;
+}
+.ccc__attach-thumb {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--ccc-fill);
+}
+.ccc__attach-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--ccc-icon);
+}
+.ccc__attach-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.ccc__attach-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ccc__attach-name {
+  max-width: 158px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--ccc-ink);
+}
+.ccc__attach-size {
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--ccc-hint);
+}
+.ccc__attach-remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--ccc-icon);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.ccc__attach-remove:hover {
+  background: var(--ccc-fill);
+  color: var(--ccc-ink);
+}
+.ccc__attach-remove svg {
+  width: 12px;
+  height: 12px;
+}
+.ccc__drop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed color-mix(in srgb, var(--ccc-info) 55%, transparent);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ccc-info) 7%, var(--ccc-card));
+  pointer-events: none;
+  animation: ccc-drop-in 160ms ease-out both;
+}
+.ccc__drop-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--ccc-info-soft);
+  color: var(--ccc-info);
+}
+.ccc__drop-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.ccc__drop-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.ccc__drop-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--ccc-strong);
+}
+.ccc__drop-desc {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ccc-muted);
 }
 .ccc__field {
   position: relative;
@@ -427,6 +606,181 @@
   height: 36px;
   padding: 0 6px;
 }
+.ccc__goals {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 8px 8px 0;
+  padding: 4px 5px 5px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ccc-card) 70%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--ccc-line);
+  animation: ccc-notice-in 280ms var(--ccc-ease) both;
+}
+.ccc__goals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+  padding: 0 3px 0 4px;
+}
+.ccc__goals-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ccc-muted);
+}
+.ccc__goals-label svg {
+  width: 13px;
+  height: 13px;
+  color: var(--ccc-icon);
+}
+.ccc__goals-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ccc-fill);
+  text-align: center;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--ccc-muted);
+}
+.ccc__goals-add {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--ccc-icon);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.ccc__goals-add:hover {
+  background: var(--ccc-wash);
+  color: var(--ccc-ink);
+}
+.ccc__goals-add svg {
+  width: 13px;
+  height: 13px;
+}
+.ccc__goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ccc__goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 28px;
+  padding: 4px 3px 4px 4px;
+  border-radius: 7px;
+  transition: background-color 160ms ease;
+}
+.ccc__goal:hover {
+  background: var(--ccc-wash);
+}
+.ccc__goal-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 18px;
+  color: var(--ccc-icon);
+}
+.ccc__goal-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.ccc__goal-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ccc-ink);
+  overflow-wrap: anywhere;
+}
+.ccc__goal-remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -1px;
+  border-radius: 5px;
+  color: var(--ccc-faint);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.ccc__goal-remove:hover {
+  background: var(--ccc-fill);
+  color: var(--ccc-ink);
+}
+.ccc__goal-remove svg {
+  width: 11px;
+  height: 11px;
+}
+.ccc__goal-form {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0 0;
+}
+.ccc__goal-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ccc-card);
+  box-shadow: inset 0 0 0 0.5px var(--ccc-line);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ccc-strong);
+  outline: 0;
+}
+.ccc__goal-input::placeholder {
+  color: var(--ccc-hint);
+  opacity: 1;
+}
+.ccc__goal-input:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--ccc-focus);
+}
+.ccc__goal-submit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--ccc-solid) !important;
+  color: var(--ccc-on-solid);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 160ms var(--ccc-ease);
+}
+.ccc__goal-submit svg {
+  width: 15px;
+  height: 15px;
+}
+.ccc__goal-submit:disabled {
+  background: var(--ccc-fill) !important;
+  color: var(--ccc-faint);
+  cursor: default;
+}
+.ccc__goal-submit:not(:disabled):active {
+  transform: scale(0.94);
+}
 .ccc[data-tray="off"] .ccc__body {
   background: var(--ccc-card);
 }
@@ -733,6 +1087,24 @@
     transform: scale(0.6) rotate(-12deg);
   }
 }
+@keyframes ccc-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes ccc-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes ccc-drop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
 @container (max-width: 400px) {
   .ccc__approval {
     padding: 0;
@@ -763,6 +1135,25 @@
   }
   .ccc__row {
     height: 32px;
+  }
+  .ccc__goals-add,
+  .ccc__goal-submit {
+    width: 34px;
+    height: 34px;
+  }
+  .ccc__plan-off {
+    height: 26px;
+  }
+  .ccc__attach-remove {
+    width: 28px;
+    height: 28px;
+  }
+  .ccc__goal-remove {
+    width: 26px;
+    height: 26px;
+  }
+  .ccc__goal-input {
+    height: 34px;
   }
 }
 @media (pointer: coarse) {
