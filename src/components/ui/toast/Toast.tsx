@@ -89,7 +89,7 @@ function ToneMark(props: { tone: ToastTone }) {
 export function Toaster(props: ToasterProps) {
   return (
     <div
-      class={`ds-toaster fixed right-4 bottom-4 z-40 w-[min(340px,calc(100vw-2rem))] ${toasts().length > 1 ? "pt-8" : ""} ${props.class ?? ""}`}
+      class={`ds-toaster fixed z-40 w-[min(340px,calc(100vw_-_2rem))] ${toasts().length > 1 ? "pt-8" : ""} ${props.class ?? ""}`}
       onPointerEnter={() => setInteracting(true)}
       onPointerLeave={(event) => setInteracting(event.currentTarget.matches(":focus-within"))}
       onFocusIn={() => setInteracting(true)}
@@ -103,7 +103,7 @@ export function Toaster(props: ToasterProps) {
         <button
           type="button"
           aria-label="Dismiss all notifications"
-          class="ds-toast-dismiss-all"
+          class="ds-toast-dismiss-all ds-ring"
           onClick={dismissAllToasts}
         >
           <X size={16} aria-hidden="true" />
@@ -134,9 +134,9 @@ export function Toaster(props: ToasterProps) {
                     <ToneMark tone={tone()} />
                   </span>
                   <div class="grid min-w-0 flex-1 gap-0.5">
-                    <p class="text-base font-medium text-ink">{toast.title}</p>
+                    <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{toast.title}</p>
                     <Show when={toast.description}>
-                      <p class="text-sm text-muted">{toast.description}</p>
+                      <p class="text-sm text-muted [overflow-wrap:anywhere]">{toast.description}</p>
                     </Show>
                     <Show when={toast.action}>
                       <div class="pt-1">
@@ -156,7 +156,7 @@ export function Toaster(props: ToasterProps) {
                   <button
                     type="button"
                     aria-label={`Dismiss ${toast.title}`}
-                    class="ds-toast-close"
+                    class="ds-toast-close ds-ring"
                     onClick={() => dismissToast(toast.id)}
                   >
                     <X size={16} aria-hidden="true" />

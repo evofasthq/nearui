@@ -33,6 +33,7 @@
   --color-surface: var(--aui-surface);
   --color-subtle: var(--aui-subtle);
   --color-overlay: var(--aui-overlay);
+  --color-backdrop: var(--aui-backdrop);
   --color-border: var(--aui-border);
   --color-border-strong: var(--aui-border-strong);
   --color-control-border: var(--aui-control-border);

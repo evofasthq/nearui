@@ -22,14 +22,14 @@ export function Tag(props: TagProps) {
   return (
     <span
       {...tagProps}
-      class={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm ${tones[local.tone ?? "neutral"]} ${local.class ?? ""}`}
+      class={`inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm px-2 py-0.5 text-sm [overflow-wrap:anywhere] ${tones[local.tone ?? "neutral"]} ${local.class ?? ""}`}
     >
       {local.children}
       <Show when={local.onRemove}>
         <button
           type="button"
           aria-label={local.removeLabel ?? "Remove"}
-          class="ds-ring -mr-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:bg-surface hover:opacity-100"
+          class="ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:bg-surface hover:opacity-100"
           onClick={() => local.onRemove?.()}
         >
           <X size={12} aria-hidden="true" />

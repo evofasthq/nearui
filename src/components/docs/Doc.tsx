@@ -165,9 +165,9 @@ export function TokenName(props: { token: string }) {
 
 export function SpecRow(props: { label: string; value: string; note?: string }) {
   return (
-    <div class="grid grid-cols-[7rem_1fr] items-baseline gap-4 border-b border-border py-3 last:border-b-0">
+    <div class="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-4 border-b border-border py-3 last:border-b-0">
       <span class="text-base text-ink">{props.label}</span>
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 break-words">
         <span class="font-mono text-sm text-muted">{props.value}</span>
         <Show when={props.note}>
           <span class="text-sm text-muted">{props.note}</span>

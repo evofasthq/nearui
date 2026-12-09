@@ -68,7 +68,7 @@ export function Link(props: LinkProps) {
       href={local.href}
       target={target()}
       rel={rel()}
-      class={`ds-ring inline rounded-sm transition-colors duration-[var(--aui-duration-instant)] ${variants[local.variant ?? "default"]} ${sizes[local.size ?? "md"]} ${underlines[local.underline ?? "hover"]} ${local.class ?? ""}`}
+      class={`ds-ring inline rounded-sm transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] ${variants[local.variant ?? "default"]} ${sizes[local.size ?? "md"]} ${underlines[local.underline ?? "hover"]} ${local.class ?? ""}`}
     >
       {local.children}
     </a>

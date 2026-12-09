@@ -32,10 +32,10 @@ export default function Motion() {
         <div class="divide-y divide-border rounded-lg border border-border">
           <For each={durations}>
             {(duration) => (
-              <div class="grid grid-cols-[6rem_4rem_1fr] items-baseline gap-4 px-4 py-3">
+              <div class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[6rem_4rem_1fr]">
                 <span class="text-base text-ink">{duration.name}</span>
                 <span class="font-mono text-sm text-muted">{duration.value}</span>
-                <span class="text-sm text-muted">{duration.usage}</span>
+                <span class="col-span-2 text-sm text-muted sm:col-span-1">{duration.usage}</span>
               </div>
             )}
           </For>
@@ -43,7 +43,7 @@ export default function Motion() {
       </Section>
 
       <Section title="Patterns" note="Each component uses one eye-catching motion at most.">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid gap-3 sm:grid-cols-2">
           <For each={patterns}>
             {(pattern) => (
               <div class="rounded-lg border border-border bg-surface p-4">
@@ -60,7 +60,7 @@ export default function Motion() {
         title="Reduced motion"
         note="Every component turns movement off and keeps only the state change — a fade at most."
       >
-        <p class="rounded-lg border border-border bg-subtle px-4 py-3 font-mono text-sm text-muted">
+        <p class="break-words rounded-lg border border-border bg-subtle px-4 py-3 font-mono text-sm text-muted">
           @media (prefers-reduced-motion: reduce)
         </p>
       </Section>

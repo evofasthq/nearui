@@ -9,9 +9,9 @@ export type RadioProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type">
 export function Radio(props: RadioProps) {
   const [local, inputProps] = splitProps(props, ["label", "description", "class", "disabled"]);
   return (
-    <label class={`inline-flex cursor-pointer items-start gap-2.5 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
-      <input {...inputProps} type="radio" disabled={local.disabled} class="ds-radio mt-0.5" />
-      <span class="grid gap-0.5">
+    <label class={`inline-flex max-w-full cursor-pointer items-start gap-2.5 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
+      <input {...inputProps} type="radio" disabled={local.disabled} class="ds-ring ds-radio mt-0.5" />
+      <span class="grid min-w-0 gap-0.5 [overflow-wrap:anywhere]">
         <span class="text-base font-medium text-ink">{local.label}</span>
         {local.description && <span class="text-sm text-muted">{local.description}</span>}
       </span>

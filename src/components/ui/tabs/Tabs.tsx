@@ -28,7 +28,7 @@ export function Tabs(props: TabsProps) {
               aria-selected={active() === item.id}
               aria-controls={`${base}-panel-${item.id}`}
               tabindex={active() === item.id ? 0 : -1}
-              class={`ds-ring -mb-px cursor-pointer border-b-2 px-3 py-2 text-base transition-colors duration-[var(--aui-duration-instant)] ${
+              class={`ds-ring -mb-px max-w-full cursor-pointer border-b-2 px-3 py-2 text-base transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] ${
                 active() === item.id ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink"
               }`}
               onClick={() => setActive(item.id)}
@@ -61,7 +61,7 @@ export function Tabs(props: TabsProps) {
               id={`${base}-panel-${item.id}`}
               aria-labelledby={`${base}-tab-${item.id}`}
               tabindex={0}
-              class="pt-3 text-base text-muted"
+              class="min-w-0 pt-3 text-base text-muted [overflow-wrap:anywhere]"
             >
               {item.content}
             </div>

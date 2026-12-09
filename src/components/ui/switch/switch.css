@@ -47,8 +47,3 @@
     transition: none;
   }
 }
-
-.ds-switch:focus-visible {
-  outline: var(--aui-focus-width) solid var(--aui-focus);
-  outline-offset: var(--aui-focus-offset);
-}

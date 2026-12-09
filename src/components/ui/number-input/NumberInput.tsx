@@ -34,8 +34,8 @@ export function NumberInput(props: NumberInputProps) {
 
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
-      <label for={id} class="text-base font-medium text-ink">{props.label}</label>
-      <div class="ds-ring-inside flex h-9 w-fit items-center overflow-hidden rounded-md border border-control-border bg-surface">
+      <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">{props.label}</label>
+      <div class="ds-ring-inside flex h-9 w-fit max-w-full items-center overflow-hidden rounded-md border border-control-border bg-surface">
         <button
           type="button"
           aria-label={`Decrease ${props.label}`}
@@ -85,7 +85,7 @@ export function NumberInput(props: NumberInputProps) {
         </Show>
       </div>
       <Show when={props.hint}>
-        <p id={messageId} class="text-sm text-muted">{props.hint}</p>
+        <p id={messageId} class="text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
       </Show>
     </div>
   );

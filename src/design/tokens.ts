@@ -22,11 +22,12 @@ export const colorGroups: ColorGroup[] = [
   },
   {
     title: "Surfaces",
-    note: "Surface is the page, subtle is a wash on top of it, overlay is for anything that floats.",
+    note: "Surface is the page, subtle is a wash, overlay floats above it, and backdrop dims the page behind a layer.",
     tokens: [
       { name: "Surface", token: "--aui-surface", value: "#ffffff" },
       { name: "Subtle", token: "--aui-subtle", value: "rgba(0,0,0,.03)" },
       { name: "Overlay", token: "--aui-overlay", value: "#ffffff" },
+      { name: "Backdrop", token: "--aui-backdrop", value: "rgba(0,0,0,.4)" },
     ],
   },
   {

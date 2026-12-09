@@ -35,10 +35,10 @@ export function Accordion(props: AccordionProps) {
                   id={`accordion-${item.id}-trigger`}
                   aria-expanded={open()}
                   aria-controls={panelId}
-                  class="ds-ring flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink"
+                  class="ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink"
                   onClick={() => toggle(item.id)}
                 >
-                  {item.title}
+                  <span class="min-w-0 [overflow-wrap:anywhere]">{item.title}</span>
                   <ChevronDown
                     size={14}
                     aria-hidden="true"
@@ -47,7 +47,7 @@ export function Accordion(props: AccordionProps) {
                 </button>
               </h3>
               <Show when={open()}>
-                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class="px-4 pb-3 text-base text-muted">
+                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class="min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere]">
                   {item.content}
                 </div>
               </Show>

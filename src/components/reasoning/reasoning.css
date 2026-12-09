@@ -111,6 +111,8 @@
 }
 
 .aui-reasoning__content {
+  min-width: 0;
+  max-width: 100%;
   color: var(--aui-muted);
   font-size: var(--aui-text-base);
   line-height: 20px;
@@ -317,7 +319,7 @@
 }
 
 .aui-cot__description {
-  margin-top: 2px;
+  margin-top: var(--aui-space-2);
   color: var(--aui-muted);
   font-size: var(--aui-text-sm);
   line-height: 16px;
@@ -325,6 +327,8 @@
 }
 
 .aui-cot__details {
+  min-width: 0;
+  max-width: 100%;
   margin-top: var(--aui-space-8);
   padding: var(--aui-space-8) var(--aui-space-12);
   border: 1px solid var(--aui-border);
@@ -347,7 +351,10 @@
 }
 
 .aui-cot__search-result {
-  padding: 2px var(--aui-space-8);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--aui-space-2) var(--aui-space-8);
+  overflow-wrap: anywhere;
   border: 1px solid var(--aui-border);
   border-radius: var(--aui-radius-sm);
   background: var(--aui-subtle);

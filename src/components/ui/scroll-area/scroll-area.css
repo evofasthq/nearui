@@ -59,8 +59,3 @@
 .ds-scroll-area__viewport::-webkit-scrollbar-corner {
   background: transparent;
 }
-
-.ds-scroll-area__viewport:focus-visible {
-  outline: var(--aui-focus-width) solid var(--aui-focus);
-  outline-offset: calc(var(--aui-focus-offset) * -1);
-}

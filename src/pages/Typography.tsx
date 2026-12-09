@@ -25,11 +25,11 @@ export default function Typography() {
       <Section title="Scale" note="Size and leading move together; never set one without the other.">
         <div class="divide-y divide-border rounded-lg border border-border">
           {typeScale.map((step) => (
-            <div class="flex items-baseline justify-between gap-6 px-4 py-3">
-              <span class="truncate text-ink" style={{ "font-size": step.size, "line-height": step.leading }}>
+            <div class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+              <span class="min-w-0 break-words text-ink" style={{ "font-size": step.size, "line-height": step.leading }}>
                 The quick brown fox
               </span>
-              <span class="shrink-0 text-right">
+              <span class="shrink-0 sm:text-right">
                 <span class="block font-mono text-xs text-muted">
                   {step.name} · {step.size}/{step.leading}
                 </span>

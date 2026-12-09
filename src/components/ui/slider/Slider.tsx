@@ -26,8 +26,8 @@ export function Slider(props: SliderProps) {
   return (
     <div class={`grid gap-2 ${props.class ?? ""}`}>
       <div class="flex items-baseline justify-between gap-3">
-        <label for={id} class="text-base font-medium text-ink">{props.label}</label>
-        <output for={id} class="font-mono text-sm text-muted">{text()}</output>
+        <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">{props.label}</label>
+        <output for={id} class="shrink-0 font-mono text-sm text-muted">{text()}</output>
       </div>
       <input
         id={id}
@@ -38,7 +38,7 @@ export function Slider(props: SliderProps) {
         value={clamped()}
         aria-describedby={props.hint ? `${id}-hint` : undefined}
         aria-valuetext={text()}
-        class="ds-slider h-5 w-full cursor-pointer"
+        class="ds-slider ds-ring h-5 w-full cursor-pointer rounded-full"
         style={{ "--ds-slider-fill": `${percent()}%` }}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}
@@ -46,7 +46,7 @@ export function Slider(props: SliderProps) {
         onChange={(event) => props.onChange(Number(event.currentTarget.value))}
       />
       <Show when={props.hint}>
-        <p id={`${id}-hint`} class="text-sm text-muted">{props.hint}</p>
+        <p id={`${id}-hint`} class="text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
       </Show>
       <Show when={dragging()}>
         <span class="sr-only" aria-live="polite">{text()}</span>

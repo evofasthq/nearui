@@ -43,7 +43,7 @@ export function ScrollArea(props: ScrollAreaProps) {
         role="region"
         aria-label={local.ariaLabel ?? "Scrollable content"}
         tabindex={local.tabIndex ?? 0}
-        class={`ds-scroll-area__viewport ${local.viewportClass ?? ""}`}
+        class={`ds-scroll-area__viewport ds-ring-inside ${local.viewportClass ?? ""}`}
         data-orientation={orientation()}
         onScroll={(event) => local.onScroll?.(event)}
       >

@@ -62,7 +62,7 @@ export function Dialog(props: DialogProps) {
           type="button"
           aria-label="Close dialog"
           tabindex={-1}
-          class="absolute inset-0 cursor-pointer bg-black/50"
+          class="absolute inset-0 cursor-pointer bg-backdrop"
           onClick={() => props.onClose()}
         />
         <div
@@ -72,13 +72,13 @@ export function Dialog(props: DialogProps) {
           aria-labelledby={`${id}-title`}
           aria-describedby={props.description ? `${id}-description` : undefined}
           tabindex={-1}
-          class={`relative m-0 flex max-h-[85dvh] w-full flex-col rounded-t-lg border border-border bg-surface shadow-popover sm:m-4 sm:max-w-md sm:rounded-lg ${props.class ?? ""}`}
+          class={`relative m-0 flex max-h-[85dvh] w-full flex-col rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-4 sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
         >
           <header class="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
             <div class="min-w-0">
-              <h2 id={`${id}-title`} class="text-md font-medium text-ink">{props.title}</h2>
+              <h2 id={`${id}-title`} class="text-md font-medium text-ink [overflow-wrap:anywhere]">{props.title}</h2>
               <Show when={props.description}>
-                <p id={`${id}-description`} class="mt-0.5 text-sm text-muted">{props.description}</p>
+                <p id={`${id}-description`} class="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>
               </Show>
             </div>
             <button
@@ -90,7 +90,7 @@ export function Dialog(props: DialogProps) {
               <X size={16} aria-hidden="true" />
             </button>
           </header>
-          <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-base text-muted">{props.children}</div>
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 text-base text-muted [overflow-wrap:anywhere]">{props.children}</div>
           <Show when={props.footer}>
             <footer class="flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3">{props.footer}</footer>
           </Show>

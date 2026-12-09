@@ -22,8 +22,3 @@
 .ds-radio:disabled {
   cursor: not-allowed;
 }
-
-.ds-radio:focus-visible {
-  outline: var(--aui-focus-width) solid var(--aui-focus);
-  outline-offset: var(--aui-focus-offset);
-}

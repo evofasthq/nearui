@@ -14,8 +14,8 @@ export function Progress(props: ProgressProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <div class="flex items-baseline justify-between gap-3">
-        <span class="text-base font-medium text-ink">{props.label}</span>
-        <span class="text-sm text-muted">{Math.round(percent())}%</span>
+        <span class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">{props.label}</span>
+        <span class="shrink-0 text-sm text-muted">{Math.round(percent())}%</span>
       </div>
       <div
         role="progressbar"
@@ -30,7 +30,7 @@ export function Progress(props: ProgressProps) {
           style={{ width: `${percent()}%` }}
         />
       </div>
-      {props.hint && <p class="text-sm text-muted">{props.hint}</p>}
+      {props.hint && <p class="text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>}
     </div>
   );
 }

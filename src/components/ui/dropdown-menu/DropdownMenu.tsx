@@ -36,6 +36,30 @@ export function DropdownMenu(props: DropdownMenuProps) {
     if (restoreFocus) trigger?.focus();
   };
 
+  const [panelAlign, setPanelAlign] = createSignal<"start" | "end">("start");
+  const [panelSide, setPanelSide] = createSignal<"below" | "above">("below");
+
+  const placePanel = () => {
+    if (!trigger || !panel) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    setPanelAlign(triggerRect.left + panelRect.width > window.innerWidth - 8 ? "end" : "start");
+    const fitsBelow = triggerRect.bottom + 4 + panelRect.height <= window.innerHeight - 8;
+    const fitsAbove = triggerRect.top - 4 - panelRect.height >= 8;
+    setPanelSide(!fitsBelow && fitsAbove ? "above" : "below");
+  };
+
+  createEffect(() => {
+    if (!open()) {
+      setPanelAlign("start");
+      setPanelSide("below");
+      return;
+    }
+    queueMicrotask(placePanel);
+    window.addEventListener("resize", placePanel);
+    onCleanup(() => window.removeEventListener("resize", placePanel));
+  });
+
   createEffect(() => {
     if (!open()) return;
     const onPointerDown = (event: PointerEvent) => {
@@ -89,7 +113,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
           id={`${id}-menu`}
           role="menu"
           aria-label={props.label}
-          class="absolute top-full left-0 z-20 mt-1 min-w-56 rounded-md border border-border bg-surface p-1 shadow-popover"
+          class={`absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "bottom-full mb-1" : "top-full mt-1"} ${panelAlign() === "end" ? "right-0" : "left-0"}`}
           onKeyDown={(event) => {
             const list = entries()
               .map((item, index) => ({ item, index }))
@@ -147,9 +171,9 @@ export function DropdownMenu(props: DropdownMenuProps) {
                         </Show>
                         <Show when={item.icon}>{item.icon}</Show>
                       </span>
-                      <span class="flex-1">{item.label}</span>
+                      <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
                       <Show when={item.shortcut}>
-                        <kbd class="font-mono text-xs text-muted">{item.shortcut}</kbd>
+                        <kbd class="shrink-0 font-mono text-xs text-muted">{item.shortcut}</kbd>
                       </Show>
                     </button>
                   )}

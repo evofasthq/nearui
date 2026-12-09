@@ -38,12 +38,12 @@ export function Alert(props: AlertProps) {
         <ToneMark tone={tone()} />
       </span>
       <div class="grid min-w-0 flex-1 gap-0.5">
-        <p class="text-base font-medium text-ink">{local.title}</p>
+        <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{local.title}</p>
         <Show when={local.children}>
-          <div class="text-sm text-muted">{local.children}</div>
+          <div class="text-sm text-muted [overflow-wrap:anywhere]">{local.children}</div>
         </Show>
         <Show when={local.action}>
-          <div class="mt-1.5">{local.action}</div>
+          <div class="mt-1.5 flex max-w-full flex-wrap gap-2">{local.action}</div>
         </Show>
       </div>
       <Show when={local.onDismiss}>

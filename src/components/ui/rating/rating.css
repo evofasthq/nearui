@@ -2,8 +2,10 @@
   --ds-rating-size: 20px;
 
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--aui-space-2);
+  max-width: 100%;
 }
 
 .ds-rating[data-size="sm"] {
@@ -41,11 +43,6 @@
 
 .ds-rating__star:active:not(:disabled) {
   transform: scale(0.94);
-}
-
-.ds-rating__star:focus-visible {
-  outline: var(--aui-focus-width) solid var(--aui-focus);
-  outline-offset: var(--aui-focus-offset);
 }
 
 .ds-rating__icon {

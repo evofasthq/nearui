@@ -13,10 +13,10 @@ export function Card(props: CardProps) {
   return (
     <section class={`rounded-lg border border-border bg-surface ${props.class ?? ""}`}>
       {(props.title || props.description || props.action) && (
-        <header class="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
+        <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3">
           <div class="min-w-0">
-            {props.title && <h3 class="text-base font-medium text-ink">{props.title}</h3>}
-            {props.description && <p class="mt-0.5 text-sm text-muted">{props.description}</p>}
+            {props.title && <h3 class="text-base font-medium text-ink [overflow-wrap:anywhere]">{props.title}</h3>}
+            {props.description && <p class="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>}
           </div>
           {props.action}
         </header>

@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import "./chat-composer.css";
 import Menu from "./Menu";
 import type {
@@ -263,7 +263,7 @@ export default function ChatComposer(props: ChatComposerProps) {
   const maxLines = () => props.maxLines ?? 4;
 
   // Autosize: mirror textarea at the same width, clamp to [minLines, maxLines].
-  createEffect(() => {
+  function measureLines() {
     const input = visibleInput;
     const mirror = mirrorEl;
     if (!input || !mirror) return;
@@ -274,6 +274,24 @@ export default function ChatComposer(props: ChatComposerProps) {
     const content = Math.max(mirror.scrollHeight, taken ? (draftEl?.scrollHeight ?? 0) : 0);
     const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 1;
     setLines(Math.min(maxLines(), Math.max(minLines(), Math.round(content / lineHeight))));
+  }
+
+  createEffect(() => measureLines());
+
+  // Re-measure when the composer narrows or widens (rotation, split view),
+  // otherwise the draft keeps the line count from its old width.
+  onMount(() => {
+    const input = visibleInput;
+    if (!input || typeof ResizeObserver === "undefined") return;
+    let lastWidth = input.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      const width = input.offsetWidth;
+      if (Math.abs(width - lastWidth) < 0.5) return;
+      lastWidth = width;
+      measureLines();
+    });
+    observer.observe(input);
+    onCleanup(() => observer.disconnect());
   });
 
   // Recording: reveal transcript word by word (320ms) and feed the trace (120ms).

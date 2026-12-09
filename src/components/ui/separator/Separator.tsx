@@ -6,9 +6,9 @@ export function Separator(props: SeparatorProps) {
   }
   if (!props.label) return <hr class={`border-0 border-t border-border ${props.class ?? ""}`} />;
   return (
-    <div class={`flex items-center gap-3 text-sm text-muted ${props.class ?? ""}`} role="separator">
+    <div class={`flex min-w-0 items-center gap-3 text-sm text-muted [overflow-wrap:anywhere] ${props.class ?? ""}`} role="separator">
       <span class="h-px flex-1 bg-border" />
-      <span>{props.label}</span>
+      <span class="min-w-0 text-center">{props.label}</span>
       <span class="h-px flex-1 bg-border" />
     </div>
   );

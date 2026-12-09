@@ -19,7 +19,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
   };
 
   return (
-    <div role="group" aria-label={props.label} class={`inline-flex gap-0.5 rounded-md border border-control-border bg-subtle p-0.5 ${props.class ?? ""}`}>
+    <div role="group" aria-label={props.label} class={`inline-flex max-w-full flex-wrap gap-0.5 rounded-md border border-control-border bg-subtle p-0.5 ${props.class ?? ""}`}>
       <For each={props.options}>
         {(option, index) => {
           const on = () => props.values.includes(option.value);
@@ -28,7 +28,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
               ref={(element) => (buttons[index()] = element)}
               type="button"
               aria-pressed={on()}
-              class={`ds-ring inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-base transition-colors duration-[var(--aui-duration-instant)] ${
+              class={`ds-ring inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base transition-colors duration-[var(--aui-duration-instant)] ${
                 on() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
               }`}
               onClick={() =>

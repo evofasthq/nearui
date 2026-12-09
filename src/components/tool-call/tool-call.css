@@ -1,5 +1,6 @@
 /* Tool call card: status header, expandable detail, payload sections. */
 .ds-tool-call {
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--aui-border);
   border-radius: var(--aui-radius-lg);
@@ -19,8 +20,8 @@
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 8px;
-  padding: 7px 8px 7px 10px;
+  gap: var(--aui-space-8);
+  padding: 7px var(--aui-space-8) 7px 10px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -90,7 +91,7 @@ button.ds-tool-call__header:focus-visible {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--aui-space-6);
 }
 
 .ds-tool-call__duration {
@@ -108,7 +109,7 @@ button.ds-tool-call__header:focus-visible {
   align-items: center;
   gap: 3px;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 var(--aui-space-6);
   border-radius: 999px;
   background: var(--ds-tool-status-wash);
   color: var(--ds-tool-status-tone);
@@ -160,7 +161,7 @@ button.ds-tool-call__header:focus-visible {
 
 .ds-tool-call__error-peek {
   margin: 0;
-  padding: 0 10px 8px 42px;
+  padding: 0 10px var(--aui-space-8) 42px;
   overflow: hidden;
   color: var(--aui-danger);
   font-family: var(--aui-font-mono);
@@ -175,7 +176,7 @@ button.ds-tool-call__header:focus-visible {
   gap: 10px;
   padding: 10px;
   border-top: 1px solid var(--aui-border);
-  background: color-mix(in srgb, var(--aui-subtle) 55%, transparent);
+  background: var(--aui-subtle);
   animation: ds-tool-call-reveal var(--aui-duration-quick) var(--aui-ease);
 }
 
@@ -189,14 +190,14 @@ button.ds-tool-call__header:focus-visible {
 .ds-tool-call__section {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: var(--aui-space-4);
 }
 
 .ds-tool-call__section-head {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: var(--aui-space-6);
 }
 
 .ds-tool-call__section-label {
@@ -222,7 +223,7 @@ button.ds-tool-call__header:focus-visible {
 .ds-tool-call__payload {
   max-height: 240px;
   margin: 0;
-  padding: 8px 10px;
+  padding: var(--aui-space-8) 10px;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--aui-border);

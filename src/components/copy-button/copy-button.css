@@ -1,10 +1,11 @@
 /* Copy affordance shared by CodeBlock and ToolCall. */
 .ds-copy-button {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 24px;
+  gap: var(--aui-space-4);
+  height: var(--aui-control-sm);
   padding: 0 7px;
   border: 0;
   border-radius: var(--aui-radius-sm);
@@ -67,6 +68,13 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .ds-copy-button[data-icon-only="true"] {
+    width: var(--aui-control-sm);
+    height: var(--aui-control-sm);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

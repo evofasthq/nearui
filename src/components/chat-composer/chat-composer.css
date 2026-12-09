@@ -1,45 +1,16 @@
 /*
  * Chat composer — ported from affectUI's chat-composer.
- * Geometry, durations, easings and token values are the measured originals
- * (extracted from the live DOM, not re-typed by hand).
+ * Geometry and durations are the measured originals (extracted from the live
+ * DOM, not re-typed by hand). Color, radius, shadow, focus and easing values
+ * come from the shared --aui-* layer in design/tokens.css.
  *
- * Scoped under .ccc so it drops into any Tailwind v4 app. Restyle by
- * re-declaring the --ccc-* custom properties, not by editing these rules.
+ * Scoped under .ccc so it drops into any Tailwind v4 app. The two remaining
+ * locals derive from tokens and can be overridden on .ccc: --ccc-fill is the
+ * interactive fill and --ccc-tray the surface behind the write area.
  */
 .ccc {
-  --ccc-card: var(--aui-surface);
-  --ccc-strong: #000000;
-  --ccc-ink: var(--aui-ink);
-  --ccc-text: var(--aui-muted);
-  --ccc-muted: var(--aui-muted);
-  --ccc-faint: var(--aui-placeholder);
-  --ccc-hint: var(--aui-placeholder);
-  --ccc-icon: var(--aui-muted);
-  --ccc-line: var(--aui-border);
-  --ccc-fill: rgba(0, 0, 0, 0.06);
-  --ccc-wash: rgba(0, 0, 0, 0.03);
-  --ccc-tray: #f5f5f5;
-  --ccc-tray-hover: rgba(0, 0, 0, 0.04);
-  --ccc-solid: var(--aui-primary);
-  --ccc-on-solid: var(--aui-on-primary);
-  --ccc-accent: rgba(0, 96, 226, 0.765);
-  --ccc-alert: var(--aui-danger);
-  --ccc-alert-wash: color-mix(
-    in srgb,
-    var(--aui-red) 8%,
-    transparent
-  );
-  --ccc-info: var(--aui-info);
-  --ccc-info-soft: var(--aui-info-soft);
-  --ccc-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1),
-    0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --ccc-shadow-pop:
-    0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 28px -10px rgba(0, 0, 0, 0.16),
-    0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --ccc-focus: var(--aui-focus);
-  --ccc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ccc-ease-pop: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ccc-fill: color-mix(in srgb, var(--aui-ink) 7%, transparent);
+  --ccc-tray: color-mix(in srgb, var(--aui-ink) 4%, var(--aui-surface));
   position: relative;
   container-type: inline-size;
   width: 100%;
@@ -50,13 +21,13 @@
   display: flow-root;
   border-radius: 16px;
   background: var(--ccc-tray);
-  box-shadow: var(--ccc-shadow);
+  box-shadow: var(--aui-shadow-card);
   /* No fallback on purpose: the host app must provide --aui-font. */
   font-family: var(--aui-font);
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
   font-weight: 400;
-  color: var(--ccc-text);
+  color: var(--aui-muted);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -82,18 +53,16 @@
   max-width: none;
 }
 .ccc__body button:focus-visible {
-  outline: 2px solid var(--ccc-focus);
-  outline-offset: 2px;
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
 }
 .ccc__write {
   position: relative;
   z-index: 2;
   padding: 14px 10px 10px;
   border-radius: calc(var(--aui-radius) + 9px);
-  background: var(--ccc-card);
-  box-shadow:
-    0 0 0 0.5px var(--ccc-line),
-    0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  background: var(--aui-surface);
+  box-shadow: var(--aui-shadow-card);
   cursor: text;
 }
 .ccc__plan {
@@ -103,8 +72,8 @@
   min-height: 24px;
   margin: 6px 8px 2px;
   padding: 0 4px;
-  color: var(--ccc-muted);
-  animation: ccc-notice-in 280ms var(--ccc-ease) both;
+  color: var(--aui-muted);
+  animation: ccc-notice-in 280ms var(--aui-ease) both;
 }
 .ccc__plan-icon {
   display: grid;
@@ -112,7 +81,7 @@
   flex: none;
   width: 14px;
   height: 14px;
-  color: var(--ccc-info);
+  color: var(--aui-info);
 }
 .ccc__plan-icon svg {
   width: 14px;
@@ -120,36 +89,36 @@
 }
 .ccc__plan-title {
   flex: none;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 16px;
   font-weight: 500;
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
 }
 .ccc__plan-desc {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 16px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
 }
 .ccc__plan-off {
   flex: none;
   height: 22px;
   padding: 0 6px;
-  border-radius: 5px;
-  font-size: 12px;
+  border-radius: var(--aui-radius-sm);
+  font-size: var(--aui-text-sm);
   line-height: 16px;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
   transition:
     background-color 160ms ease,
     color 160ms ease;
 }
 .ccc__plan-off:hover {
-  background: var(--ccc-wash);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__attachments {
   display: flex;
@@ -163,16 +132,16 @@
   gap: 7px;
   max-width: 100%;
   padding: 4px 4px 4px 5px;
-  border-radius: 9px;
-  background: var(--ccc-wash);
-  box-shadow: inset 0 0 0 0.5px var(--ccc-line);
-  animation: ccc-chip-in 260ms var(--ccc-ease) both;
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-subtle);
+  box-shadow: inset 0 0 0 0.5px var(--aui-border);
+  animation: ccc-chip-in 260ms var(--aui-ease) both;
 }
 .ccc__attach-thumb {
   flex: none;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--aui-radius-sm);
   object-fit: cover;
   background: var(--ccc-fill);
 }
@@ -182,7 +151,7 @@
   flex: none;
   width: 26px;
   height: 26px;
-  color: var(--ccc-icon);
+  color: var(--aui-muted);
 }
 .ccc__attach-icon svg {
   width: 22px;
@@ -198,14 +167,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 15px;
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
 }
 .ccc__attach-size {
-  font-size: 11px;
+  font-size: var(--aui-text-xs);
   line-height: 13px;
-  color: var(--ccc-hint);
+  color: var(--aui-placeholder);
 }
 .ccc__attach-remove {
   display: grid;
@@ -213,15 +182,15 @@
   flex: none;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
-  color: var(--ccc-icon);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-muted);
   transition:
     background-color 160ms ease,
     color 160ms ease;
 }
 .ccc__attach-remove:hover {
   background: var(--ccc-fill);
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
 }
 .ccc__attach-remove svg {
   width: 12px;
@@ -236,9 +205,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1.5px dashed color-mix(in srgb, var(--ccc-info) 55%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--aui-info) 55%, transparent);
   border-radius: inherit;
-  background: color-mix(in srgb, var(--ccc-info) 7%, var(--ccc-card));
+  background: color-mix(in srgb, var(--aui-info) 7%, var(--aui-surface));
   pointer-events: none;
   animation: ccc-drop-in 160ms ease-out both;
 }
@@ -247,9 +216,9 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 9px;
-  background: var(--ccc-info-soft);
-  color: var(--ccc-info);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-info-soft);
+  color: var(--aui-info);
 }
 .ccc__drop-icon svg {
   width: 16px;
@@ -262,15 +231,15 @@
   gap: 1px;
 }
 .ccc__drop-title {
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 18px;
   font-weight: 500;
-  color: var(--ccc-strong);
+  color: var(--aui-ink);
 }
 .ccc__drop-desc {
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 16px;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
 }
 .ccc__field {
   position: relative;
@@ -285,9 +254,9 @@
   padding: 0;
   border: 0;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
-  color: var(--ccc-strong);
+  color: var(--aui-ink);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   text-align: start;
@@ -298,14 +267,14 @@
   resize: none;
   overflow-y: auto;
   scrollbar-width: none;
-  caret-color: var(--ccc-accent);
-  transition: height 260ms var(--ccc-ease);
+  caret-color: var(--aui-info);
+  transition: height 260ms var(--aui-ease);
 }
 .ccc__message::-webkit-scrollbar {
   display: none;
 }
 .ccc__message::placeholder {
-  color: var(--ccc-hint);
+  color: var(--aui-placeholder);
   opacity: 1;
 }
 .ccc__message:focus-visible {
@@ -320,7 +289,7 @@
   visibility: hidden;
 }
 .ccc__heard {
-  color: var(--ccc-faint);
+  color: var(--aui-placeholder);
 }
 .ccc__body[data-recording="true"] .ccc__draft {
   visibility: visible;
@@ -360,12 +329,12 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  color: var(--ccc-icon);
+  border-radius: var(--aui-radius);
+  color: var(--aui-muted);
   transition:
     background-color 160ms ease,
     color 160ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__icon-btn svg {
   width: 16px;
@@ -375,8 +344,8 @@
   fill: currentColor;
 }
 .ccc__icon-btn:hover {
-  background: var(--ccc-wash);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__icon-btn:active {
   transform: scale(0.94);
@@ -389,19 +358,19 @@
   height: 28px;
   padding: 0 10px 0 8px;
   overflow: clip;
-  border-radius: 8px;
+  border-radius: var(--aui-radius);
   font-weight: 400;
   white-space: nowrap;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
   transition:
     background-color 200ms ease,
     color 160ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__approval:hover,
 .ccc__approval[aria-expanded="true"] {
-  background: var(--ccc-wash);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__approval:active {
   transform: scale(0.97);
@@ -423,7 +392,7 @@
   place-items: center;
   width: 16px;
   height: 16px;
-  color: var(--ccc-icon);
+  color: var(--aui-muted);
 }
 .ccc__approval-icon svg {
   width: 100%;
@@ -431,14 +400,14 @@
 }
 .ccc__approval[data-tone="alert"],
 .ccc__approval[data-tone="alert"] .ccc__approval-icon {
-  color: var(--ccc-alert);
+  color: var(--aui-danger);
 }
 .ccc__approval[data-tone="alert"]:is(:hover, [aria-expanded="true"]) {
-  background: var(--ccc-alert-wash);
+  background: var(--aui-danger-soft);
 }
 .ccc__icon-btn[aria-expanded="true"] {
-  background: var(--ccc-wash);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__model {
   display: inline-flex;
@@ -449,19 +418,19 @@
   max-width: 100%;
   padding: 0 6px 0 8px;
   overflow: clip;
-  border-radius: 8px;
+  border-radius: var(--aui-radius);
   font-weight: 400;
   white-space: nowrap;
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
   transition:
     background-color 160ms ease,
     color 160ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__model:hover,
 .ccc__model[aria-expanded="true"] {
-  background: var(--ccc-wash);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__model:active {
   transform: scale(0.97);
@@ -489,7 +458,7 @@
   place-items: center;
   width: 14px;
   height: 14px;
-  color: var(--ccc-strong);
+  color: var(--aui-ink);
 }
 .ccc__model-logo svg,
 .ccc__option-logo svg {
@@ -502,12 +471,12 @@
   place-items: center;
   width: 16px;
   height: 16px;
-  color: var(--ccc-icon);
+  color: var(--aui-muted);
 }
 .ccc__chevron svg {
   width: 14px;
   height: 14px;
-  transition: transform 220ms var(--ccc-ease);
+  transition: transform 220ms var(--aui-ease);
 }
 .ccc__model[aria-expanded="true"] .ccc__chevron svg {
   transform: rotate(180deg);
@@ -519,13 +488,13 @@
   width: 28px;
   height: 28px;
   margin-left: 2px;
-  border-radius: 8px;
-  background: var(--ccc-solid) !important;
-  color: var(--ccc-on-solid);
+  border-radius: var(--aui-radius);
+  background: var(--aui-primary) !important;
+  color: var(--aui-on-primary);
   transition:
     background-color 200ms ease,
     color 200ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__send svg {
   width: 16px;
@@ -533,7 +502,7 @@
 }
 .ccc__send:disabled {
   background: var(--ccc-fill) !important;
-  color: var(--ccc-faint);
+  color: var(--aui-placeholder);
   cursor: default;
 }
 .ccc__send:not(:disabled):active {
@@ -542,7 +511,7 @@
 .ccc__group--end {
   transition:
     opacity 220ms ease-out,
-    transform 320ms var(--ccc-ease);
+    transform 320ms var(--aui-ease);
 }
 .ccc__group--voice {
   gap: 6px;
@@ -572,7 +541,7 @@
   flex: none;
   width: 2px;
   border-radius: 1px;
-  background: var(--ccc-accent);
+  background: var(--aui-info);
   transition: height 110ms ease-out;
 }
 .ccc__button {
@@ -580,16 +549,16 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: var(--ccc-card) !important;
-  box-shadow: var(--ccc-shadow);
-  color: var(--ccc-ink);
+  border-radius: var(--aui-radius);
+  background: var(--aui-surface) !important;
+  box-shadow: var(--aui-shadow-card);
+  color: var(--aui-ink);
   transition:
     background-color 160ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__button:hover {
-  background: #fafafa !important;
+  background: color-mix(in srgb, var(--aui-ink) 3%, var(--aui-surface)) !important;
 }
 .ccc__button:active {
   transform: scale(0.94);
@@ -612,10 +581,10 @@
   gap: 1px;
   margin: 8px 8px 0;
   padding: 4px 5px 5px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ccc-card) 70%, transparent);
-  box-shadow: inset 0 0 0 0.5px var(--ccc-line);
-  animation: ccc-notice-in 280ms var(--ccc-ease) both;
+  border-radius: var(--aui-radius-lg);
+  background: color-mix(in srgb, var(--aui-surface) 70%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--aui-border);
+  animation: ccc-notice-in 280ms var(--aui-ease) both;
 }
 .ccc__goals-head {
   display: flex;
@@ -629,14 +598,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--aui-text-xs);
   line-height: 16px;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
 }
 .ccc__goals-label svg {
   width: 13px;
   height: 13px;
-  color: var(--ccc-icon);
+  color: var(--aui-muted);
 }
 .ccc__goals-count {
   min-width: 16px;
@@ -646,22 +615,22 @@
   text-align: center;
   font-size: 10px;
   line-height: 14px;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
 }
 .ccc__goals-add {
   display: grid;
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
-  color: var(--ccc-icon);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-muted);
   transition:
     background-color 160ms ease,
     color 160ms ease;
 }
 .ccc__goals-add:hover {
-  background: var(--ccc-wash);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__goals-add svg {
   width: 13px;
@@ -681,11 +650,11 @@
   gap: 7px;
   min-height: 28px;
   padding: 4px 3px 4px 4px;
-  border-radius: 7px;
+  border-radius: var(--aui-radius);
   transition: background-color 160ms ease;
 }
 .ccc__goal:hover {
-  background: var(--ccc-wash);
+  background: var(--aui-subtle);
 }
 .ccc__goal-icon {
   display: grid;
@@ -693,7 +662,7 @@
   flex: none;
   width: 16px;
   height: 18px;
-  color: var(--ccc-icon);
+  color: var(--aui-muted);
 }
 .ccc__goal-icon svg {
   width: 14px;
@@ -702,9 +671,9 @@
 .ccc__goal-text {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 18px;
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
   overflow-wrap: anywhere;
 }
 .ccc__goal-remove {
@@ -714,15 +683,15 @@
   width: 20px;
   height: 20px;
   margin-top: -1px;
-  border-radius: 5px;
-  color: var(--ccc-faint);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-placeholder);
   transition:
     background-color 160ms ease,
     color 160ms ease;
 }
 .ccc__goal-remove:hover {
   background: var(--ccc-fill);
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
 }
 .ccc__goal-remove svg {
   width: 11px;
@@ -739,21 +708,21 @@
   height: 28px;
   padding: 0 8px;
   border: 0;
-  border-radius: 7px;
-  background: var(--ccc-card);
-  box-shadow: inset 0 0 0 0.5px var(--ccc-line);
+  border-radius: var(--aui-radius);
+  background: var(--aui-surface);
+  box-shadow: inset 0 0 0 0.5px var(--aui-border);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
-  color: var(--ccc-strong);
+  color: var(--aui-ink);
   outline: 0;
 }
 .ccc__goal-input::placeholder {
-  color: var(--ccc-hint);
+  color: var(--aui-placeholder);
   opacity: 1;
 }
 .ccc__goal-input:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--ccc-focus);
+  box-shadow: inset 0 0 0 1px var(--aui-focus);
 }
 .ccc__goal-submit {
   display: grid;
@@ -761,13 +730,13 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
-  background: var(--ccc-solid) !important;
-  color: var(--ccc-on-solid);
+  border-radius: var(--aui-radius);
+  background: var(--aui-primary) !important;
+  color: var(--aui-on-primary);
   transition:
     background-color 200ms ease,
     color 200ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__goal-submit svg {
   width: 15px;
@@ -775,14 +744,14 @@
 }
 .ccc__goal-submit:disabled {
   background: var(--ccc-fill) !important;
-  color: var(--ccc-faint);
+  color: var(--aui-placeholder);
   cursor: default;
 }
 .ccc__goal-submit:not(:disabled):active {
   transform: scale(0.94);
 }
 .ccc[data-tray="off"] .ccc__body {
-  background: var(--ccc-card);
+  background: var(--aui-surface);
 }
 .ccc[data-tray="off"] .ccc__write {
   box-shadow: none;
@@ -799,20 +768,20 @@
   min-width: 0;
   height: 26px;
   padding: 0 8px 0 7px;
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: var(--aui-radius);
+  font-size: var(--aui-text-sm);
   line-height: 16px;
   white-space: nowrap;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
   transition:
     background-color 160ms ease,
     color 160ms ease,
-    transform 160ms var(--ccc-ease);
+    transform 160ms var(--aui-ease);
 }
 .ccc__row:hover,
 .ccc__row[aria-expanded="true"] {
-  background: var(--ccc-tray-hover);
-  color: var(--ccc-ink);
+  background: var(--aui-subtle);
+  color: var(--aui-ink);
 }
 .ccc__row:active {
   transform: scale(0.97);
@@ -874,9 +843,9 @@
   display: flex;
   flex-direction: column;
   padding: 4px;
-  border-radius: 10px;
-  background: var(--ccc-card);
-  box-shadow: var(--ccc-shadow-pop);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface);
+  box-shadow: var(--aui-shadow-popover);
   outline: none;
   clip-path: inset(-40px -40px -40px -40px round 10px);
   transition: clip-path var(--morph);
@@ -898,7 +867,7 @@
 .ccc__menu-panel > * {
   transition:
     opacity 220ms ease-out 100ms,
-    transform 360ms var(--ccc-ease) 60ms;
+    transform 360ms var(--aui-ease) 60ms;
 }
 .ccc__menu[data-open="false"] .ccc__menu-panel > * {
   opacity: 0;
@@ -915,7 +884,7 @@
 }
 .ccc__menu[data-above] .ccc__menu-panel {
   border-radius: 16px;
-  box-shadow: var(--ccc-shadow);
+  box-shadow: var(--aui-shadow-card);
 }
 .ccc__menu[data-above]:not([data-open="false"]) .ccc__menu-panel {
   clip-path: inset(-2px round 16px);
@@ -929,8 +898,8 @@
   margin: -28px -4px -4px;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--ccc-card) 0%, transparent),
-    var(--ccc-card) 90%
+    color-mix(in srgb, var(--aui-surface) 0%, transparent),
+    var(--aui-surface) 90%
   );
   pointer-events: none;
 }
@@ -939,7 +908,7 @@
   left: 4px;
   right: 4px;
   top: 0;
-  border-radius: 6px;
+  border-radius: var(--aui-radius-sm);
   background: var(--ccc-fill);
   pointer-events: none;
   transition:
@@ -956,7 +925,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--aui-radius-sm);
   cursor: pointer;
 }
 .ccc__option-logo {
@@ -966,7 +935,7 @@
   width: 16px;
   height: 16px;
   margin-top: 2px;
-  color: var(--ccc-icon);
+  color: var(--aui-muted);
 }
 .ccc__option-text {
   display: flex;
@@ -977,33 +946,33 @@
 .ccc__option-name {
   overflow: hidden;
   text-align: start;
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   font-weight: 400;
   line-height: 20px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
 }
 .ccc__option[aria-selected="true"] .ccc__option-name {
-  color: var(--ccc-strong);
+  color: var(--aui-ink);
 }
 .ccc__option-desc {
   text-align: start;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 16px;
-  color: var(--ccc-hint);
+  color: var(--aui-placeholder);
 }
 .ccc__option-check {
   flex: none;
   width: 16px;
   height: 16px;
   margin-top: 2px;
-  color: var(--ccc-ink);
+  color: var(--aui-ink);
   opacity: 0;
   transform: scale(0.6);
   transition:
     opacity 160ms ease-out,
-    transform 260ms var(--ccc-ease-pop);
+    transform 260ms var(--aui-spring);
 }
 .ccc__option-check svg {
   width: 100%;
@@ -1015,7 +984,7 @@
 }
 .ccc__option[data-tone="alert"]
   :is(.ccc__option-logo, .ccc__option-name) {
-  color: var(--ccc-alert);
+  color: var(--aui-danger);
 }
 .ccc__menu[data-inline] .ccc__option-text {
   flex-direction: row;
@@ -1024,7 +993,7 @@
 }
 .ccc__menu[data-inline] .ccc__option-desc {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1035,18 +1004,18 @@
   justify-content: space-between;
   gap: 12px;
   padding: 6px 8px 4px;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 16px;
-  color: var(--ccc-hint);
+  color: var(--aui-placeholder);
 }
 .ccc__menu-link {
   flex: none;
-  font-size: 12px;
-  color: var(--ccc-muted) !important;
+  font-size: var(--aui-text-sm);
+  color: var(--aui-muted) !important;
   transition: color 140ms ease;
 }
 .ccc__menu-link:hover {
-  color: var(--ccc-ink) !important;
+  color: var(--aui-ink) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1059,9 +1028,9 @@
 }
 .ccc__menu-title {
   padding: 6px 8px 2px;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 16px;
-  color: var(--ccc-muted);
+  color: var(--aui-muted);
 }
 .ccc__sr-only {
   position: absolute;
@@ -1173,36 +1142,4 @@
 }
 .ccc textarea:focus-visible {
   outline: none;
-}
-:where(.dark, [data-theme="dark"]) .ccc {
-  --ccc-card: var(--aui-surface);
-  --ccc-strong: #ffffff;
-  --ccc-ink: var(--aui-ink);
-  --ccc-text: var(--aui-muted);
-  --ccc-muted: var(--aui-muted);
-  --ccc-faint: var(--aui-placeholder);
-  --ccc-hint: var(--aui-placeholder);
-  --ccc-icon: var(--aui-muted);
-  --ccc-line: var(--aui-border);
-  --ccc-fill: rgba(255, 255, 255, 0.08);
-  --ccc-wash: rgba(255, 255, 255, 0.04);
-  --ccc-tray: #161618;
-  --ccc-tray-hover: rgba(255, 255, 255, 0.05);
-  --ccc-solid: var(--aui-primary);
-  --ccc-on-solid: var(--aui-on-primary);
-  --ccc-accent: var(--aui-blue);
-  --ccc-alert: var(--aui-danger);
-  --ccc-alert-wash: color-mix(
-    in srgb,
-    var(--aui-red) 14%,
-    transparent
-  );
-  --ccc-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ccc-shadow-pop:
-    0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
-  --ccc-focus: var(--aui-focus);
-}
-:where(.dark, [data-theme="dark"]) .ccc__button:hover {
-  background: #232326 !important;
 }

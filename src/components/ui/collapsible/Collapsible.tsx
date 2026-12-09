@@ -134,7 +134,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       aria-disabled={isDisabled() || undefined}
       data-state={context.open() ? "open" : "closed"}
       data-disabled={isDisabled() ? "true" : undefined}
-      class={`ds-ring flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${local.class ?? ""}`}
+      class={`ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${local.class ?? ""}`}
       onClick={(event) => {
         if (isDisabled()) {
           event.preventDefault();
@@ -190,7 +190,7 @@ export function CollapsibleContent(props: CollapsibleContentProps) {
       aria-labelledby={local["aria-labelledby"] ?? context.triggerId}
       hidden={!context.open()}
       data-state={context.open() ? "open" : "closed"}
-      class={`ds-collapsible-content text-base text-muted ${local.class ?? ""}`}
+      class={`ds-collapsible-content min-w-0 text-base text-muted [overflow-wrap:anywhere] ${local.class ?? ""}`}
     >
       {local.children}
     </div>

@@ -6,13 +6,13 @@ export type BreadcrumbProps = { items: Crumb[]; label?: string; class?: string }
 
 export function Breadcrumb(props: BreadcrumbProps) {
   return (
-    <nav aria-label={props.label ?? "Breadcrumb"} class={props.class}>
-      <ol class="flex flex-wrap items-center gap-1.5 text-sm">
+    <nav aria-label={props.label ?? "Breadcrumb"} class={`min-w-0 ${props.class ?? ""}`}>
+      <ol class="flex flex-wrap items-center gap-1.5 text-sm [overflow-wrap:anywhere]">
         <For each={props.items}>
           {(item, index) => {
             const last = () => index() === props.items.length - 1;
             return (
-              <li class="inline-flex items-center gap-1.5">
+              <li class="inline-flex max-w-full min-w-0 items-center gap-1.5">
                 <Show
                   when={!last() && item.href}
                   fallback={

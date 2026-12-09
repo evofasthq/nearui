@@ -12,7 +12,7 @@
   background: var(--aui-surface);
   color: var(--aui-ink);
   font-family: var(--aui-font);
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -44,7 +44,7 @@
   background: var(--aui-border-strong);
 }
 .cnv__viewport:focus-visible {
-  outline: 2px solid var(--aui-focus);
+  outline: var(--aui-focus-width) solid var(--aui-focus);
   outline-offset: -3px;
 }
 
@@ -116,7 +116,7 @@
   width: 42px;
   height: 42px;
   margin-bottom: 6px;
-  border-radius: 12px;
+  border-radius: var(--aui-radius-lg);
   background: var(--aui-subtle);
   color: var(--aui-muted);
 }
@@ -126,7 +126,7 @@
 }
 .cnv__empty-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--aui-text-md);
   line-height: 20px;
   font-weight: 500;
   color: var(--aui-ink);
@@ -134,7 +134,7 @@
 .cnv__empty-desc {
   max-width: 280px;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 18px;
   color: var(--aui-muted);
 }
@@ -145,7 +145,7 @@
   gap: 2px;
   min-width: 0;
   font-family: var(--aui-font);
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
   animation: msg-enter 200ms var(--aui-ease) both;
 }
@@ -174,12 +174,13 @@
 .msg__content {
   min-width: 0;
   max-width: 100%;
+  overflow-wrap: anywhere;
   color: var(--aui-ink);
 }
 .msg[data-from="user"] .msg__content {
   max-width: 84%;
   padding: 9px 13px;
-  border-radius: 14px 14px 5px 14px;
+  border-radius: 14px 14px var(--aui-radius-sm) 14px;
   background: var(--aui-subtle);
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -212,15 +213,15 @@
   margin-top: 0;
 }
 .msg__response h2.msg__heading {
-  font-size: 16px;
+  font-size: var(--aui-text-lg);
   line-height: 22px;
 }
 .msg__response h3.msg__heading {
-  font-size: 14px;
+  font-size: var(--aui-text-md);
   line-height: 20px;
 }
 .msg__response h4.msg__heading {
-  font-size: 13px;
+  font-size: var(--aui-text-base);
   line-height: 20px;
 }
 .msg__list {
@@ -236,10 +237,10 @@
 }
 .msg__inline-code {
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: var(--aui-radius-sm);
   background: color-mix(in srgb, var(--aui-ink) 7%, transparent);
   font-family: var(--aui-font-mono);
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
 }
 .msg strong {
   font-weight: 600;
@@ -263,7 +264,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 5px;
+  border-radius: var(--aui-radius-sm);
   color: var(--aui-muted);
   cursor: pointer;
   transition:
@@ -297,10 +298,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 240px;
+  min-width: 0;
+  max-width: min(240px, 100%);
   padding: 5px 9px 5px 6px;
   border: 1px solid var(--aui-border);
-  border-radius: 8px;
+  border-radius: var(--aui-radius);
   background: var(--aui-surface);
 }
 .msg__attachment-icon {
@@ -309,7 +311,7 @@
   flex: none;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--aui-radius-sm);
   background: var(--aui-subtle);
   color: var(--aui-muted);
 }
@@ -325,14 +327,14 @@
 .msg__attachment-name {
   max-width: 178px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--aui-text-sm);
   line-height: 15px;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--aui-ink);
 }
 .msg__attachment-meta {
-  font-size: 11px;
+  font-size: var(--aui-text-xs);
   line-height: 13px;
   color: var(--aui-muted);
 }
@@ -341,7 +343,7 @@
   width: 72px;
   height: 72px;
   border: 1px solid var(--aui-border);
-  border-radius: 9px;
+  border-radius: var(--aui-radius-lg);
   object-fit: cover;
   background: var(--aui-subtle);
 }
@@ -370,8 +372,8 @@
 }
 .cnv button:focus-visible,
 .msg button:focus-visible {
-  outline: 2px solid var(--aui-focus);
-  outline-offset: 2px;
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
 }
 
 @keyframes cnv-rise {

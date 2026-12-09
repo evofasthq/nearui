@@ -43,7 +43,7 @@ export function FormField(props: FormFieldProps) {
 
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
-      <label for={props.id ?? generated} class="text-base font-medium text-ink">
+      <label for={props.id ?? generated} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
         {props.label}
         <Show when={props.required}>
           <span class="text-danger" aria-hidden="true"> *</span>
@@ -51,7 +51,7 @@ export function FormField(props: FormFieldProps) {
       </label>
       {props.children(control)}
       <Show when={props.error || props.hint}>
-        <p id={`${props.id ?? generated}-message`} class={`text-sm ${props.error ? "text-danger" : "text-muted"}`}>
+        <p id={`${props.id ?? generated}-message`} class={`text-sm [overflow-wrap:anywhere] ${props.error ? "text-danger" : "text-muted"}`}>
           {props.error ?? props.hint}
         </p>
       </Show>

@@ -63,18 +63,24 @@ export default function Menu(props: MenuProps) {
 
   const rows = () => props.sections.flatMap((section) => section.rows);
 
-  function place() {
+  /** Measure and apply the panel geometry. Safe to re-run on resize. */
+  function position() {
     const triggerEl = props.trigger();
     const rootEl = props.root();
     if (!triggerEl || !rootEl || !menuEl || !panelEl) return;
 
     const view = { top: 0, left: 0, right: innerWidth, bottom: innerHeight };
     const rootRect = rootEl.getBoundingClientRect();
-    const scale = rootRect.width / (rootEl.offsetWidth || rootRect.width) || 1;
+    const rootWidth = rootEl.offsetWidth || rootRect.width;
+    const scale = rootRect.width / rootWidth || 1;
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
 
+    // Never wider than the composer: narrower than the viewport is not enough,
+    // because the composer may sit inside a clipping ancestor (a card with
+    // overflow: hidden) at mobile widths.
     const width = Math.min(
-      props.wide ? rootEl.offsetWidth : (props.width ?? 260),
+      props.wide ? rootWidth : (props.width ?? 260),
+      rootWidth,
       (view.right - view.left) / scale - 16,
     );
     menuEl.style.width = `${width}px`;
@@ -101,15 +107,15 @@ export default function Menu(props: MenuProps) {
       view.top + gap,
       view.bottom - gap - available,
     );
-    const left = clamp(
-      props.wide
-        ? rootRect.left
-        : props.align === "start"
-          ? triggerRect.left
-          : triggerRect.right - panelW,
-      view.left + gap,
-      view.right - gap - panelW,
-    );
+    const desiredLeft = props.wide
+      ? rootRect.left
+      : props.align === "start"
+        ? triggerRect.left
+        : triggerRect.right - panelW;
+    const minLeft = Math.max(view.left + gap, rootRect.left);
+    const maxLeft = Math.min(view.right - gap - panelW, rootRect.right - panelW);
+    const left =
+      maxLeft >= minLeft ? clamp(desiredLeft, minLeft, maxLeft) : rootRect.left;
 
     panelEl.style.maxHeight = `${available / scale}px`;
 
@@ -128,8 +134,6 @@ export default function Menu(props: MenuProps) {
     void panelEl.getBoundingClientRect();
     setPlacing(false);
     setOpenAttr(true);
-    const checked = rows().findIndex((row) => row.checked);
-    setIndex(checked > 0 ? checked : 0);
   }
 
   createEffect(
@@ -144,10 +148,39 @@ export default function Menu(props: MenuProps) {
         }
         setHidden(false);
         const frame = requestAnimationFrame(() => {
-          place();
+          position();
+          const checked = rows().findIndex((row) => row.checked);
+          setIndex(checked > 0 ? checked : 0);
           panelEl?.focus({ preventScroll: true });
         });
         onCleanup(() => cancelAnimationFrame(frame));
+      },
+    ),
+  );
+
+  // Keep the anchored panel inside the composer and the viewport when the
+  // window, visual viewport, composer or trigger resizes (rotation, drawers).
+  createEffect(
+    on(
+      () => props.open,
+      (isOpen) => {
+        if (!isOpen) return;
+        const update = position;
+        window.addEventListener("resize", update);
+        window.visualViewport?.addEventListener("resize", update);
+        let observer: ResizeObserver | undefined;
+        if (typeof ResizeObserver !== "undefined") {
+          observer = new ResizeObserver(update);
+          const root = props.root();
+          const trigger = props.trigger();
+          if (root) observer.observe(root);
+          if (trigger) observer.observe(trigger);
+        }
+        onCleanup(() => {
+          window.removeEventListener("resize", update);
+          window.visualViewport?.removeEventListener("resize", update);
+          observer?.disconnect();
+        });
       },
     ),
   );
@@ -228,7 +261,7 @@ export default function Menu(props: MenuProps) {
         "--from-top": `${placement().fromTop}px`,
         "--from-left": `${placement().fromLeft}px`,
         "--from-bottom": placement().up ? "0px" : "calc(100% - 12px)",
-        "--from-radius": "6px",
+        "--from-radius": "var(--aui-radius-sm)",
       }}
       inert={!openAttr()}
     >

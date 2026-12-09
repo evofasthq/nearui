@@ -1,5 +1,5 @@
 import { splitProps, type JSX } from "solid-js";
-import "./select.css";
+import { ChevronDown } from "lucide-solid";
 
 export type SelectProps = JSX.SelectHTMLAttributes<HTMLSelectElement> & {
   label: string;
@@ -14,20 +14,28 @@ export function Select(props: SelectProps) {
 
   return (
     <div class="grid gap-1.5">
-      <label for={id} class="text-base font-medium text-ink">
+      <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
         {local.label}
         {local.required && <span class="text-danger"> *</span>}
       </label>
-      <select
-        {...selectProps}
-        id={id}
-        required={local.required}
-        aria-invalid={local.error ? "true" : undefined}
-        aria-describedby={local.error || local.hint ? messageId : undefined}
-        class={`ds-select ds-ring-inside h-9 w-full appearance-none rounded-md border ${local.error ? "border-danger" : "border-control-border"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
-      />
+      <div class="relative">
+        <select
+          {...selectProps}
+          id={id}
+          required={local.required}
+          aria-invalid={local.error ? "true" : undefined}
+          aria-describedby={local.error || local.hint ? messageId : undefined}
+          class={`ds-ring-inside h-9 w-full appearance-none rounded-md border ${local.error ? "border-danger" : "border-control-border"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+        />
+        <ChevronDown
+          size={12}
+          stroke-width={3}
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted"
+        />
+      </div>
       {(local.error || local.hint) && (
-        <p id={messageId} class={`text-sm ${local.error ? "text-danger" : "text-muted"}`}>
+        <p id={messageId} class={`text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
           {local.error ?? local.hint}
         </p>
       )}

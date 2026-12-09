@@ -12,11 +12,11 @@ export default function Spacing() {
         <div class="divide-y divide-border rounded-lg border border-border">
           <For each={spacingSteps}>
             {(step) => (
-              <div class="grid grid-cols-[4rem_4rem_1fr] items-center gap-4 px-4 py-3">
+              <div class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[4rem_4rem_1fr]">
                 <span class="font-mono text-sm text-ink">{step.value}</span>
                 <span class="font-mono text-xs text-muted">{step.rem}</span>
-                <span class="flex items-center gap-3">
-                  <span class="h-2 bg-ink" style={{ width: step.value }} />
+                <span class="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+                  <span class="h-2 shrink-0 bg-ink" style={{ width: step.value }} />
                   <span class="text-sm text-muted">{step.usage}</span>
                 </span>
               </div>

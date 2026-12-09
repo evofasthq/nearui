@@ -19,9 +19,9 @@ export function EmptyState(props: EmptyStateProps) {
           {props.icon}
         </span>
       )}
-      <p class="text-base font-medium text-ink">{props.title}</p>
-      <p class="max-w-sm text-sm text-muted">{props.description}</p>
-      {props.action && <div class="mt-1.5">{props.action}</div>}
+      <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{props.title}</p>
+      <p class="max-w-sm text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>
+      {props.action && <div class="mt-1.5 flex max-w-full flex-wrap justify-center gap-2">{props.action}</div>}
     </div>
   );
 }

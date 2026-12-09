@@ -34,6 +34,7 @@
     --aui-surface: #ffffff;
     --aui-subtle: rgba(0, 0, 0, 0.03);
     --aui-overlay: #ffffff;
+    --aui-backdrop: rgba(0, 0, 0, 0.4);
 
     /* borders */
     --aui-border: rgba(0, 0, 0, 0.08);

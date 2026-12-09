@@ -8,14 +8,16 @@
   bottom: calc(100% + 6px);
   left: 50%;
   z-index: 10;
-  max-width: 240px;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 16px));
   padding: 4px 8px;
   border-radius: var(--aui-radius-sm);
   background: var(--aui-ink);
   color: var(--aui-surface);
   font-size: var(--aui-text-sm);
   line-height: 16px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

@@ -1,3 +1,8 @@
+.ds-toaster {
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
 .ds-toast-stack {
   position: relative;
   display: flex;
@@ -74,8 +79,6 @@
 }
 
 .ds-toast-close:focus-visible {
-  outline: var(--aui-focus-width) solid var(--aui-focus);
-  outline-offset: 1px;
   opacity: 1;
 }
 
@@ -110,8 +113,6 @@
 }
 
 .ds-toast-dismiss-all:focus-visible {
-  outline: var(--aui-focus-width) solid var(--aui-focus);
-  outline-offset: 1px;
   opacity: 1;
 }
 

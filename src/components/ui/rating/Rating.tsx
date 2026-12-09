@@ -117,7 +117,7 @@ export function Rating(props: RatingProps) {
             tabIndex={tabIndex(index())}
             disabled={props.disabled}
             data-filled={star <= value() ? "true" : "false"}
-            class="ds-rating__star"
+            class="ds-ring ds-rating__star"
             onClick={() => emit(value() === star ? 0 : star)}
             onKeyDown={(event) => onKeyDown(event, index())}
           >

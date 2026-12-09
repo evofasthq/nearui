@@ -9,9 +9,9 @@ export type SwitchProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type"
 export function Switch(props: SwitchProps) {
   const [local, inputProps] = splitProps(props, ["label", "description", "class", "disabled"]);
   return (
-    <label class={`inline-flex cursor-pointer items-center gap-3 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
-      <input {...inputProps} type="checkbox" disabled={local.disabled} role="switch" class="ds-switch" />
-      <span class="grid gap-0.5">
+    <label class={`inline-flex max-w-full cursor-pointer items-center gap-3 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
+      <input {...inputProps} type="checkbox" disabled={local.disabled} role="switch" class="ds-ring ds-switch" />
+      <span class="grid min-w-0 gap-0.5 [overflow-wrap:anywhere]">
         <span class="text-base font-medium text-ink">{local.label}</span>
         {local.description && <span class="text-sm text-muted">{local.description}</span>}
       </span>
