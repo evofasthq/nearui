@@ -23,7 +23,7 @@ export function AlertDialogPreview() {
   return (
     <Page
       title="Alert dialog"
-      lede="A short confirmation that traps focus, starts on Cancel, and treats Escape or the backdrop as a cancel."
+      lede="A short confirmation that traps focus, starts on Cancel, and dismisses only through its actions: Escape and the backdrop stay inert."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Button variant="danger" onClick={() => setOpen(true)}>

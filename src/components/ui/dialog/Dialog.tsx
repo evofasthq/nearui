@@ -1,5 +1,6 @@
-import { createEffect, createUniqueId, onCleanup, Show, type JSX } from "solid-js";
+import { createUniqueId, Show, type JSX } from "solid-js";
 import { X } from "lucide-solid";
+import { useModalFocus } from "../use-modal-focus";
 
 export type DialogProps = {
   open: boolean;
@@ -12,47 +13,14 @@ export type DialogProps = {
   class?: string;
 };
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-
 export function Dialog(props: DialogProps) {
   const id = createUniqueId();
   let panel: HTMLDivElement | undefined;
 
-  createEffect(() => {
-    if (!props.open) return;
-
-    const previous = document.activeElement as HTMLElement | null;
-    const focusables = () => Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
-    (focusables()[0] ?? panel)?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        props.onClose();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const items = focusables();
-      if (items.length === 0) {
-        event.preventDefault();
-        return;
-      }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    onCleanup(() => {
-      document.removeEventListener("keydown", onKeyDown);
-      previous?.focus();
-    });
+  useModalFocus({
+    open: () => props.open,
+    onEscape: () => props.onClose(),
+    panel: () => panel,
   });
 
   return (

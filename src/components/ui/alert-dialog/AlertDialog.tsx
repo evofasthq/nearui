@@ -30,7 +30,8 @@ export function AlertDialog(props: AlertDialogProps) {
 
   useModalFocus({
     open: () => props.open,
-    onEscape: cancel,
+    // Escape stays swallowed: only the actions can dismiss an alert.
+    onEscape: () => {},
     panel: () => panel,
     initialFocus: () => cancelButton,
   });
@@ -38,13 +39,7 @@ export function AlertDialog(props: AlertDialogProps) {
   return (
     <Show when={props.open}>
       <div class="fixed inset-0 z-40 flex items-center justify-center p-4">
-        <button
-          type="button"
-          aria-label="Cancel and close dialog"
-          tabindex={-1}
-          class="ds-fade-in absolute inset-0 cursor-pointer bg-backdrop"
-          onClick={cancel}
-        />
+        <div aria-hidden="true" class="ds-fade-in absolute inset-0 bg-backdrop backdrop-blur-sm" />
         <div
           ref={panel}
           role="alertdialog"
