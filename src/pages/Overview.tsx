@@ -193,11 +193,11 @@ export default function Overview() {
           <span class="min-w-0 flex-1">
             <span class="flex flex-wrap items-center gap-2">
               <span class="text-md font-medium">Match your brand in one file</span>
-              <span class="rounded-full bg-white/20 px-2 py-0.5 font-mono text-xs">
+              <span class="rounded-full bg-black/25 px-2 py-0.5 font-mono text-xs">
                 design/tokens.css
               </span>
             </span>
-            <span class="mt-1 block text-sm text-white/85">
+            <span class="mt-1 block text-sm text-white">
               Edit the <code class="font-mono">--aui-*</code> values — colors, font and radius
               follow your brand, in light and dark alike.
             </span>

@@ -79,6 +79,8 @@
     --aui-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14),
       0 2px 6px -2px rgba(0, 0, 0, 0.06);
 
+    --aui-shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+
     /* spacing — a 2px grid */
     --aui-space-2: 2px;
     --aui-space-4: 4px;
@@ -107,17 +109,30 @@
     --aui-focus-offset: 2px;
   }
 
+  /*
+   * A subtree can pin itself to light mode with .light or
+   * [data-theme="light"] inside a dark page (and vice versa below).
+   * color-scheme is declared on BOTH selectors so native controls
+   * (range, select, checkbox) follow the subtree they live in,
+   * not the page root.
+   */
+  .light,
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
   .dark,
   [data-theme="dark"] {
     color-scheme: dark;
 
     --aui-ink: rgba(255, 255, 255, 0.9);
     --aui-muted: rgba(255, 255, 255, 0.62);
-    --aui-placeholder: rgba(255, 255, 255, 0.3);
+    --aui-placeholder: rgba(255, 255, 255, 0.5);
 
     --aui-surface: #1c1c1e;
     --aui-subtle: rgba(255, 255, 255, 0.04);
     --aui-overlay: #1c1c1e;
+    --aui-backdrop: rgba(0, 0, 0, 0.55);
 
     --aui-border: rgba(255, 255, 255, 0.08);
     --aui-border-strong: rgba(255, 255, 255, 0.16);
@@ -140,6 +155,7 @@
     --aui-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     --aui-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12),
       0 12px 28px -10px rgba(0, 0, 0, 0.6);
+    --aui-shadow-pressed: inset 0 1px 2px rgba(255, 255, 255, 0.14);
   }
 
   @media (pointer: coarse) {
@@ -345,4 +361,11 @@
       translate: 0 0;
     }
   }
+}
+
+/* Pressed/active inset: ink-based so it stays visible in both modes.
+   Unlayered on purpose: it must win over shadow utilities (shadow-card,
+   shadow-none) that components also carry in their pressed state. */
+.ds-pressed {
+  box-shadow: var(--aui-shadow-pressed);
 }

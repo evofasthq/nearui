@@ -28,7 +28,7 @@ export function IconButton(props: IconButtonProps) {
       type={buttonProps.type ?? "button"}
       aria-label={local.label}
       aria-pressed={(local.pressed ? "true" : "false")}
-      class={`ds-ring ds-press inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md select-none disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${variants[local.variant ?? "ghost"]} ${local.pressed ? "bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" : ""} ${local.class ?? ""}`}
+      class={`ds-ring ds-press inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md select-none disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${variants[local.variant ?? "ghost"]} ${local.pressed ? "bg-subtle text-ink ds-pressed" : ""} ${local.class ?? ""}`}
     >
       {local.children}
     </button>

@@ -29,7 +29,7 @@ export function Toggle(props: ToggleProps) {
       aria-pressed={(isPressed() ? "true" : "false")}
       class={`ds-ring ds-press inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-md border font-medium select-none [overflow-wrap:anywhere] disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${
         isPressed()
-          ? "border-border-strong bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]"
+          ? "border-border-strong bg-subtle text-ink ds-pressed"
           : "border-control-border bg-surface text-muted shadow-card hover:bg-subtle hover:text-ink"
       } ${local.class ?? ""}`}
       onClick={(event) => {

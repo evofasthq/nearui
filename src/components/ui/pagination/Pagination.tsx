@@ -50,7 +50,7 @@ export function Pagination(props: PaginationProps) {
               aria-label={`Page ${entry}`}
               class={`ds-ring ds-press h-7 min-w-7 cursor-pointer rounded-md px-2 text-sm tabular-nums select-none ${
                 entry === current()
-                  ? "border border-control-border bg-subtle font-medium text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]"
+                  ? "border border-control-border bg-subtle font-medium text-ink ds-pressed"
                   : "text-muted hover:bg-subtle hover:text-ink"
               }`}
               onClick={() => go(entry as number)}

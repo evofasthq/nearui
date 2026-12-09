@@ -113,7 +113,7 @@ export function Menubar(props: MenubarProps) {
               aria-expanded={(openMenu() === menuIndex() ? "true" : "false")}
               aria-controls={openMenu() === menuIndex() ? `${id}}-menu-${menuIndex()}` : undefined}
               class={`ds-ring ds-press cursor-pointer rounded-sm px-2.5 py-1 text-base select-none ${
-                openMenu() === menuIndex() ? "bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" : "text-ink hover:bg-subtle"
+                openMenu() === menuIndex() ? "bg-subtle text-ink ds-pressed" : "text-ink hover:bg-subtle"
               }`}
               onFocus={() => setFocusIndex(menuIndex())}
               onPointerEnter={() => {
