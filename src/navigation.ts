@@ -15,9 +15,13 @@ import MessagePage from "./pages/MessagePage";
 import { CodeBlockDemo } from "./components/code-block/CodeBlockDemo";
 import { ToolCallDemo } from "./components/tool-call/ToolCallDemo";
 import ReasoningDemoPage from "./components/reasoning/ReasoningDemoPage";
+import { SnippetDemo } from "./components/snippet/SnippetDemo";
+import { TerminalDemo } from "./components/terminal/TerminalDemo";
+import { ContextMeterDemo } from "./components/context-meter/ContextMeterDemo";
+import { QuestionPanelDemo } from "./components/question-panel/QuestionPanelDemo";
 
 type DesignPageId = "overview" | "colors" | "typography" | "radius" | "shadows" | "spacing" | "motion" | "focus" | "layers";
-type PageId = DesignPageId | PrimitiveId | "composer" | "conversation" | "message" | "code-block" | "tool-call" | "reasoning";
+type PageId = DesignPageId | PrimitiveId | "composer" | "conversation" | "message" | "code-block" | "tool-call" | "reasoning" | "snippet" | "terminal" | "context-meter" | "question-panel";
 type NavItem = { id: PageId; label: string; path: string; view: Component; code?: string };
 type NavGroup = { group: string; preview?: boolean; items: NavItem[] };
 
@@ -49,6 +53,10 @@ export const nav: NavGroup[] = [
       { id: "code-block", label: "Code block", path: "/code-block", view: CodeBlockDemo },
       { id: "tool-call", label: "Tool call", path: "/tool-call", view: ToolCallDemo },
       { id: "reasoning", label: "Reasoning & steps", path: "/reasoning", view: ReasoningDemoPage },
+      { id: "snippet", label: "Snippet", path: "/snippet", view: SnippetDemo },
+      { id: "terminal", label: "Terminal", path: "/terminal", view: TerminalDemo },
+      { id: "context-meter", label: "Context meter", path: "/context-meter", view: ContextMeterDemo },
+      { id: "question-panel", label: "Question panel", path: "/question-panel", view: QuestionPanelDemo },
     ],
   },
 ];

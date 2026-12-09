@@ -1,0 +1,219 @@
+/* ContextMeter: composer ring + hover panel. Colours come from the repo
+   status tokens; the matrix/legend repeat the figure, so they stay muted
+   until the meter crosses the warn/danger thresholds. */
+
+.ds-context-meter__trigger {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  gap: var(--aui-space-6);
+  border: 0;
+  border-radius: var(--aui-radius);
+  background: transparent;
+  padding: 0 var(--aui-space-6);
+  cursor: pointer;
+  transition: background-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-context-meter__trigger:hover {
+  background: var(--aui-subtle);
+}
+
+.ds-context-meter__pct {
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+  line-height: 1;
+}
+
+.ds-context-meter__pct--unknown {
+  color: var(--aui-placeholder);
+}
+
+.ds-context-meter__pct--ok {
+  color: var(--aui-muted);
+}
+
+.ds-context-meter__pct--warn {
+  color: var(--aui-warning);
+}
+
+.ds-context-meter__pct--danger {
+  color: var(--aui-danger);
+}
+
+.ds-context-meter__ring {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.ds-context-meter__ring-track {
+  stroke: var(--aui-border-strong);
+}
+
+.ds-context-meter__panel {
+  width: 352px;
+  padding: 0;
+}
+
+.ds-context-meter__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-8);
+  border-bottom: 1px solid var(--aui-border);
+  padding: var(--aui-space-8) var(--aui-space-12);
+}
+
+.ds-context-meter__title {
+  margin: 0;
+  font-size: var(--aui-text-sm);
+  font-weight: 500;
+  color: var(--aui-ink);
+}
+
+.ds-context-meter__threshold {
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-subtle);
+  padding: 2px var(--aui-space-6);
+  font-family: var(--aui-font-mono);
+  font-size: 10px;
+  color: var(--aui-muted);
+  white-space: nowrap;
+}
+
+.ds-context-meter__body {
+  padding: 10px 14px 0;
+}
+
+.ds-context-meter__unknown {
+  margin: 0;
+  padding: var(--aui-space-16) 0;
+  text-align: center;
+  font-size: var(--aui-text-sm);
+  color: var(--aui-muted);
+}
+
+.ds-context-meter__headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-6);
+}
+
+.ds-context-meter__used {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--aui-ink);
+}
+
+.ds-context-meter__of {
+  font-size: var(--aui-text-xs);
+  color: var(--aui-muted);
+}
+
+.ds-context-meter__badge {
+  margin-left: auto;
+  border-radius: var(--aui-radius-sm);
+  padding: 2px var(--aui-space-6);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+}
+
+.ds-context-meter__badge--neutral {
+  background: var(--aui-subtle);
+  color: var(--aui-muted);
+}
+
+.ds-context-meter__badge--warn {
+  background: var(--aui-warning-soft);
+  color: var(--aui-warning);
+}
+
+.ds-context-meter__badge--danger {
+  background: var(--aui-danger-soft);
+  color: var(--aui-danger);
+}
+
+.ds-context-meter__matrix {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.ds-context-meter__cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+
+.ds-context-meter__legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-6);
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-context-meter__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-8);
+}
+
+.ds-context-meter__swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transform: translateY(1px);
+  border-radius: 2px;
+}
+
+.ds-context-meter__label {
+  font-size: var(--aui-text-sm);
+  color: var(--aui-muted);
+}
+
+.ds-context-meter__detail {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--aui-font-mono);
+  font-size: 10px;
+  color: color-mix(in srgb, var(--aui-placeholder) 85%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-context-meter__tokens {
+  margin-left: auto;
+  flex: none;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+  color: var(--aui-muted);
+}
+
+.ds-context-meter__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-8);
+  margin-top: 12px;
+  border-top: 1px solid var(--aui-border);
+  padding: var(--aui-space-8) var(--aui-space-12);
+}
+
+.ds-context-meter__free {
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+  color: var(--aui-warning);
+  white-space: nowrap;
+}
+
+.ds-context-meter__counts {
+  font-family: var(--aui-font-mono);
+  font-size: 10px;
+  color: color-mix(in srgb, var(--aui-placeholder) 85%, transparent);
+  white-space: nowrap;
+}

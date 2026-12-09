@@ -13,6 +13,8 @@ export type CopyButtonProps = {
   /** Accessible name; use when the visible label lacks context (e.g. "Copy code"). */
   ariaLabel?: string;
   iconOnly?: boolean;
+  /** How long the copied/error state stays visible, in ms. Defaults to 1600. */
+  timeout?: number;
   disabled?: boolean;
   class?: string;
   /** Called only after a successful copy, with the copied value. */
@@ -53,7 +55,7 @@ export function CopyButton(props: CopyButtonProps) {
     timer = window.setTimeout(() => {
       setState("idle");
       timer = undefined;
-    }, RESET_MS);
+    }, props.timeout ?? RESET_MS);
     if (copied) props.onCopy?.(value);
   };
 
