@@ -1,6 +1,7 @@
 import { createContext, createSignal, createUniqueId, Show, useContext } from "solid-js";
 import type { JSX } from "solid-js";
 import { ComponentReference } from "./ComponentReference";
+import { CodeBlock } from "../code-block/CodeBlock";
 import type { ComponentDoc } from "../../pages/primitives/componentDocs";
 
 const PreviewCodeContext = createContext<() => string | undefined>(() => undefined);
@@ -16,32 +17,6 @@ export function PreviewCodeProvider(props: { code?: string; doc?: ComponentDoc; 
 
 export function usePreviewCode() {
   return useContext(PreviewCodeContext);
-}
-
-function CodeBlock(props: { code: string }) {
-  const [copied, setCopied] = createSignal(false);
-
-  return (
-    <div class="overflow-hidden rounded-lg border border-border bg-surface">
-      <div class="flex items-center justify-between gap-4 border-b border-border px-3 py-2">
-        <span class="font-mono text-xs text-muted">tsx</span>
-        <button
-          type="button"
-          class="ds-ring cursor-pointer rounded-sm px-2 py-1 text-sm text-muted transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle hover:text-ink"
-          onClick={async () => {
-            await navigator.clipboard.writeText(props.code);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1400);
-          }}
-        >
-          {copied() ? "Copied" : "Copy"}
-        </button>
-      </div>
-      <pre class="overflow-x-auto px-4 py-3 font-mono text-sm leading-6 text-ink">
-        <code>{props.code}</code>
-      </pre>
-    </div>
-  );
 }
 
 export function Page(props: { title: string; lede: string; children: JSX.Element }) {
@@ -122,7 +97,7 @@ export function Page(props: { title: string; lede: string; children: JSX.Element
           aria-labelledby={codeTab}
           hidden={view() === "preview"}
         >
-          <CodeBlock code={code()!} />
+          <CodeBlock code={code()!} language="tsx" showLineNumbers />
         </div>
       </Show>
       <Show when={doc()}>{(reference) => <ComponentReference doc={reference()} />}</Show>
