@@ -4,6 +4,8 @@ import {
   Button,
   Card,
   Checkbox,
+  ColorPicker,
+  ColorPickerPanel,
   FormField,
   NumberInput,
   Radio,
@@ -104,19 +106,128 @@ export function SelectPreview() {
 
 export function CheckboxPreview() {
   const { digest, setDigest } = usePrimitives();
+  const [topics, setTopics] = createSignal<string[]>(["mentions"]);
+  const [termsOk, setTermsOk] = createSignal(false);
+  const [showError, setShowError] = createSignal(false);
+  const all = ["mentions", "approvals", "summary"];
+
+  const toggleTopic = (id: string, checked: boolean) =>
+    setTopics((p) => (checked ? [...p, id] : p.filter((x) => x !== id)));
+  const toggleAll = () =>
+    setTopics(topics().length === all.length ? [] : all);
 
   return (
     <Page
       title="Checkbox"
-      lede="A single boolean choice with a label and a description attached."
+      lede="A label and second line, a some-of-them state for Select all, an error, and a card row. The check draws itself."
     >
-      <div class="max-w-md">
+      <div class="grid max-w-md gap-6">
         <Checkbox
           label="Include weekly digest"
           description="Send a compact summary every Monday."
           checked={digest()}
           onChange={(event) => setDigest(event.currentTarget.checked)}
         />
+        <fieldset class="grid gap-2">
+          <legend class="mb-1 text-base font-medium text-ink">Email me about</legend>
+          <Checkbox
+            label="Everything"
+            checked={topics().length === all.length}
+            indeterminate={topics().length > 0 && topics().length < all.length}
+            onChange={toggleAll}
+          />
+          <For each={all}>
+            {(id) => (
+              <Checkbox
+                label={id}
+                checked={topics().includes(id)}
+                onChange={(event) => toggleTopic(id, event.currentTarget.checked)}
+              />
+            )}
+          </For>
+        </fieldset>
+        <div class="grid gap-3">
+          <label class="flex items-center gap-2 text-base text-ink">
+            <input
+              type="checkbox"
+              checked={showError()}
+              onChange={(event) => setShowError(event.currentTarget.checked)}
+              class="ds-ring h-4 w-4 accent-(--aui-primary)"
+            />
+            Show error state
+          </label>
+          <Checkbox
+            label="Agree to the terms"
+            checked={termsOk()}
+            onChange={(event) => setTermsOk(event.currentTarget.checked)}
+            error={showError() && !termsOk() ? "You must agree before continuing." : undefined}
+          />
+        </div>
+        <div class="grid gap-2">
+          <Checkbox
+            variant="card"
+            label="Weekly digest"
+            description="A compact summary every Monday."
+            checked={digest()}
+            onChange={(event) => setDigest(event.currentTarget.checked)}
+          />
+          <Checkbox
+            variant="card"
+            label="Product news"
+            description="Occasional updates, no more than monthly."
+            checked={false}
+            disabled
+          />
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+const COLOR_PRESETS = [
+  { value: "#0190fe", label: "Blue" },
+  { value: "#13b3a0", label: "Teal" },
+  { value: "#e8b000", label: "Amber" },
+  { value: "#a651f0", label: "Purple" },
+  { value: "#f04438", label: "Red" },
+  { value: "#5fc88a", label: "Green" },
+];
+
+export function ColorPickerPreview() {
+  const [color, setColor] = createSignal("#0190fe");
+  const [panelColor, setPanelColor] = createSignal("#13b3a0");
+  const [alphaColor, setAlphaColor] = createSignal("#a651f0cc");
+  const [saved, setSaved] = createSignal("");
+
+  return (
+    <Page
+      title="Color picker"
+      lede="A swatch button that opens a color card: saturation and brightness, hue and optional opacity, a hex field that also reads rgb(), and named presets."
+    >
+      <div class="grid max-w-md gap-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <ColorPicker
+            label="Agent color"
+            value={color()}
+            onValueChange={setColor}
+            onOpenChange={(open) => !open && setSaved(color())}
+            presets={COLOR_PRESETS}
+            align="end"
+          />
+          <ColorPicker label="Swatch only" value={color()} onValueChange={setColor} showValue={false} />
+          <ColorPicker label="Small" value={color()} onValueChange={setColor} size="sm" />
+        </div>
+        <p class="text-sm text-muted" role="status">
+          {saved() ? `Saved on close: ${saved()}` : "Close the agent color card to see the saved value."}
+        </p>
+        <div>
+          <p class="mb-2 text-base font-medium text-ink">With opacity</p>
+          <ColorPicker label="Highlight" value={alphaColor()} onValueChange={setAlphaColor} alpha presets={COLOR_PRESETS} />
+        </div>
+        <div>
+          <p class="mb-2 text-base font-medium text-ink">Panel in a form</p>
+          <ColorPickerPanel value={panelColor()} onValueChange={setPanelColor} presets={COLOR_PRESETS} />
+        </div>
       </div>
     </Page>
   );

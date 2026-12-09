@@ -20,6 +20,7 @@ import {
 } from "./primitives/FeedbackPreviews";
 import {
   CheckboxPreview,
+  ColorPickerPreview,
   FormFieldPreview,
   FormExamplePreview,
   NumberInputPreview,
@@ -96,6 +97,7 @@ export type PrimitiveId =
   | "text-area"
   | "select"
   | "checkbox"
+  | "color-picker"
   | "switch"
   | "radio"
   | "number-input"
@@ -273,16 +275,47 @@ const [region, setRegion] = createSignal("eu-west");
         label: "Checkbox",
         view: CheckboxPreview,
         code: `import { createSignal } from "solid-js";
+import { For } from "solid-js";
 import { Checkbox } from "../../components/ui";
 
 const [digest, setDigest] = createSignal(true);
+const [topics, setTopics] = createSignal<string[]>(["mentions"]);
+const all = ["mentions", "approvals", "summary"];
 
 <Checkbox
   label="Include weekly digest"
   description="Send a compact summary every Monday."
   checked={digest()}
   onChange={(event) => setDigest(event.currentTarget.checked)}
-/>`,
+/>
+<Checkbox
+  label="Everything"
+  checked={topics().length === all.length}
+  indeterminate={topics().length > 0 && topics().length < all.length}
+  onChange={() => setTopics(topics().length === all.length ? [] : all)}
+/>
+<Checkbox
+  label="Agree to the terms"
+  error={!agreed() ? "You must agree before continuing." : undefined}
+/>
+<Checkbox variant="card" label="Weekly digest" description="A compact summary every Monday." />`,
+      },
+      { id: "color-picker",
+        label: "Color picker",
+        view: ColorPickerPreview,
+        code: `import { createSignal } from "solid-js";
+import { ColorPicker, ColorPickerPanel } from "../../components/ui";
+
+const [color, setColor] = createSignal("#0190fe");
+
+<ColorPicker
+  label="Agent color"
+  value={color()}
+  onValueChange={setColor}
+  presets={[{ value: "#0190fe", label: "Blue" }, { value: "#13b3a0", label: "Teal" }]}
+  align="end"
+/>
+<ColorPickerPanel value={color()} onValueChange={setColor} alpha />`,
       },
       { id: "switch",
         label: "Switch",

@@ -14,6 +14,7 @@ export * from "./card/Card";
 export * from "./carousel/Carousel";
 export * from "./chart/Chart";
 export * from "./checkbox/Checkbox";
+export * from "./color-picker/ColorPicker";
 export * from "./combobox/Combobox";
 export * from "./command/Command";
 export * from "./context-menu/ContextMenu";
