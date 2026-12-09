@@ -1,9 +1,16 @@
-import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
+import { Moon, Search, Sun } from "lucide-solid";
 import { PreviewCodeProvider } from "./components/docs/Doc";
-import { AppShell } from "./components/app-shell/AppShell";
 import { BrandMark } from "./components/app-shell/BrandMark";
-import { Button } from "./components/ui/button/Button";
+import { Breadcrumb, type Crumb } from "./components/ui/breadcrumb/Breadcrumb";
+import { Command, type CommandItem } from "./components/ui/command/Command";
+import { Dialog } from "./components/ui/dialog/Dialog";
+import { IconButton } from "./components/ui/icon-button/IconButton";
+import { Kbd } from "./components/ui/kbd/Kbd";
+import { Separator } from "./components/ui/separator/Separator";
+import { Sidebar, type SidebarGroup } from "./components/ui/sidebar/Sidebar";
+import { Tooltip } from "./components/ui/tooltip/Tooltip";
 import Overview from "./pages/Overview";
 import { PrimitivesProvider, type PrimitiveId } from "./pages/Primitives";
 import { componentDocs } from "./pages/primitives/componentDocs";
@@ -17,7 +24,8 @@ function readRoute() {
 export default function App() {
   const [route, setRoute] = createSignal(readRoute());
   const [dark, setDark] = createSignal(true);
-  const [menuOpen, setMenuOpen] = createSignal(false);
+  const [paletteOpen, setPaletteOpen] = createSignal(false);
+  const [searchTrigger, setSearchTrigger] = createSignal<HTMLButtonElement | undefined>(undefined);
 
   createEffect(() => {
     document.documentElement.classList.toggle("dark", dark());
@@ -31,7 +39,7 @@ export default function App() {
 
   const current = () => allItems.find((item) => item.path === route());
   const currentGroup = () => nav.find((group) => group.items.some((item) => item.path === route()));
-  const isPrimitive = () => currentGroup()?.preview === true;
+  const isPrimitive = createMemo(() => currentGroup()?.preview === true);
 
   createEffect(() => {
     const item = current();
@@ -44,79 +52,178 @@ export default function App() {
     window.scrollTo(0, 0);
   });
 
-
   const go = (path: string) => {
     if (route() === path) {
       window.scrollTo(0, 0);
     } else {
       window.location.hash = path;
     }
-    setMenuOpen(false);
   };
 
-  return (
-    <AppShell
-      menuOpen={menuOpen()}
-      onMenuOpenChange={setMenuOpen}
-      sidebar={
-        <>
-        <div class="flex items-center gap-2.5 px-2">
-          <BrandMark class="h-8 w-8 shrink-0 text-ink" />
-          <div>
-            <div class="text-md font-semibold tracking-tight text-ink">nearui</div>
-            <div class="text-sm text-muted">Design system</div>
-          </div>
-        </div>
-        <nav class="flex flex-col gap-6" aria-label="Sections">
-          <For each={nav}>
-            {(group) => (
-              <div class="space-y-1">
-                <div class="px-2 text-xs uppercase tracking-wide text-muted">{group.group}</div>
-                <For each={group.items}>
-                  {(item) => (
-                    <button
-                      type="button"
-                      class={`ds-ring flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-left text-base transition-colors duration-[var(--aui-duration-instant)] ${
-                        route() === item.path
-                          ? "bg-subtle font-medium text-ink"
-                          : "text-muted hover:bg-subtle hover:text-ink"
-                      }`}
-                      aria-current={route() === item.path ? "page" : undefined}
-                      onClick={() => go(item.path)}
-                    >
-                      {item.label}
-                    </button>
-                  )}
-                </For>
-              </div>
-            )}
-          </For>
-        </nav>
-        </>
+  const openPalette = () => {
+    setSearchTrigger(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
+    setPaletteOpen(true);
+  };
+
+  const closePalette = () => {
+    setPaletteOpen(false);
+    const trigger = searchTrigger();
+    queueMicrotask(() => trigger?.focus());
+  };
+
+  createEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (paletteOpen()) closePalette();
+        else openPalette();
       }
-      header={
-        <div class="truncate text-sm text-muted">
-          <span class="hidden sm:inline">{currentGroup()?.group}</span>
-          <span class="hidden px-1.5 sm:inline">/</span>
-          <span class="text-ink">{current()?.label}</span>
-        </div>
-      }
-      actions={
-        <Button variant="secondary" size="sm" onClick={() => setDark((value) => !value)}>
-          {dark() ? "Light" : "Dark"}
-        </Button>
-      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+  });
+
+  const sidebarGroups: SidebarGroup[] = nav.map((group) => ({
+    label: group.group,
+    items: group.items.map((item) => ({
+      id: item.id,
+      label: item.label,
+      href: `#${item.path}`,
+      onSelect: () => go(item.path),
+    })),
+  }));
+
+  const commandItems = createMemo<CommandItem[]>(() =>
+    nav.flatMap((group) =>
+      group.items.map((item) => ({
+        label: item.label,
+        group: group.group,
+        keywords: [item.id, item.path],
+        hint: route() === item.path ? "Current" : undefined,
+        onSelect: () => {
+          go(item.path);
+          closePalette();
+        },
+      })),
+    ),
+  );
+
+  const crumbs = createMemo<Crumb[]>(() => {
+    const item = current();
+    const group = currentGroup();
+    if (!item || !group) return [];
+    return group.items.length > 1
+      ? [{ label: group.group, href: `#${group.items[0].path}` }, { label: item.label }]
+      : [{ label: item.label }];
+  });
+
+  const brand = (
+    <div class="flex min-w-0 items-center gap-2.5 px-1">
+      <BrandMark class="h-7 w-7 shrink-0 text-ink" />
+      <div class="min-w-0">
+        <div class="truncate text-md leading-tight font-semibold tracking-tight text-ink">nearui</div>
+        <div class="truncate text-xs text-muted">Design system</div>
+      </div>
+    </div>
+  );
+
+  const searchControl = (
+    <button
+      type="button"
+      class="ds-ring flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-2.5 text-left text-base text-placeholder shadow-card transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle sm:max-w-64"
+      aria-haspopup="dialog"
+      aria-expanded={paletteOpen()}
+      onClick={openPalette}
     >
-          <PreviewCodeProvider code={current()?.code} doc={isPrimitive() ? componentDocs[current()!.id as PrimitiveId] : undefined}>
-            <Show
-              when={isPrimitive()}
-              fallback={<Dynamic component={current()?.view ?? Overview} />}
+      <Search size={14} aria-hidden="true" class="shrink-0" />
+      <span class="min-w-0 flex-1 truncate">Search docs…</span>
+      <span class="hidden shrink-0 items-center gap-0.5 md:inline-flex">
+        <Kbd>Ctrl</Kbd>
+        <Kbd>K</Kbd>
+      </span>
+    </button>
+  );
+
+  return (
+    <div class="flex min-h-dvh bg-surface text-ink">
+      <Sidebar
+        class="shrink-0 md:sticky md:top-0 md:h-dvh"
+        label="Sections"
+        title="nearui"
+        header={brand}
+        current={current()?.id}
+        groups={sidebarGroups}
+      />
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-10 flex min-h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-6">
+          <div class="flex min-w-0 flex-1 items-center gap-3">
+            <Breadcrumb items={crumbs()} class="hidden min-w-0 sm:block" />
+            <span class="min-w-0 truncate text-sm text-ink sm:hidden">{current()?.label}</span>
+          </div>
+          <div class="hidden shrink-0 md:block">{searchControl}</div>
+          <div class="flex shrink-0 items-center gap-1 md:hidden">
+            <IconButton label="Search docs" variant="outline" onClick={openPalette}>
+              <Search size={16} aria-hidden="true" />
+            </IconButton>
+          </div>
+          <Separator vertical class="hidden md:inline-block" />
+          <Tooltip label={dark() ? "Switch to light" : "Switch to dark"} align="end">
+            <IconButton
+              label={dark() ? "Switch to light" : "Switch to dark"}
+              variant="outline"
+              pressed={dark()}
+              onClick={() => setDark((value) => !value)}
             >
+              <Show when={dark()} fallback={<Moon size={16} aria-hidden="true" />}>
+                <Sun size={16} aria-hidden="true" />
+              </Show>
+            </IconButton>
+          </Tooltip>
+        </header>
+
+        <main class="min-w-0 flex-1">
+          <PreviewCodeProvider code={current()?.code} doc={isPrimitive() ? componentDocs[current()!.id as PrimitiveId] : undefined}>
+            <Show when={isPrimitive()} fallback={<Dynamic component={current()?.view ?? Overview} />}>
               <PrimitivesProvider>
                 <Dynamic component={current()?.view ?? Overview} />
               </PrimitivesProvider>
             </Show>
           </PreviewCodeProvider>
-    </AppShell>
+        </main>
+      </div>
+
+      <Dialog
+        open={paletteOpen()}
+        onClose={closePalette}
+        title="Search nearui"
+        description="Jump to a page. Arrow keys move, Enter opens."
+        initialFocusSelector="input[role='combobox']"
+        class="sm:max-w-lg"
+      >
+        <div class="grid gap-2">
+          <Command
+            label="Search pages"
+            placeholder="Search pages…"
+            emptyMessage="No page matches your search."
+            items={commandItems()}
+          />
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-muted">
+            <span>{allItems.length} pages</span>
+            <For each={nav}>
+              {(group) => (
+                <button
+                  type="button"
+                  class="ds-ring cursor-pointer rounded-sm text-muted underline-offset-2 hover:text-ink hover:underline"
+                  onClick={() => go(group.items[0].path)}
+                >
+                  {group.group}
+                </button>
+              )}
+            </For>
+          </div>
+        </div>
+      </Dialog>
+    </div>
   );
 }

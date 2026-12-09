@@ -24,6 +24,8 @@ export type SidebarProps = {
   label?: string;
   /** Visible rail title. Falls back to the label. */
   title?: string;
+  /** Custom rail header (brand row), shown expanded only. Falls back to the title. */
+  header?: JSX.Element;
   collapsed?: boolean;
   defaultCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -106,7 +108,7 @@ export function Sidebar(props: SidebarProps) {
   });
 
   return (
-    <div class={`flex min-h-0 flex-col md:h-full md:flex-row ${props.class ?? ""}`}>
+    <div class={`flex min-h-0 flex-col md:flex-row ${props.class ?? ""}`}>
       <div class="flex items-center gap-2 border-b border-border px-2 py-1.5 md:hidden">
         <button
           ref={triggerEl}
@@ -149,9 +151,16 @@ export function Sidebar(props: SidebarProps) {
           }`}
         >
           <Show when={!railCollapsed()}>
-            <span class="min-w-0 flex-1 truncate px-1 text-base font-medium text-ink">
-              {props.title ?? props.label ?? "Navigation"}
-            </span>
+            <Show
+              when={props.header}
+              fallback={
+                <span class="min-w-0 flex-1 truncate px-1 text-base font-medium text-ink">
+                  {props.title ?? props.label ?? "Navigation"}
+                </span>
+              }
+            >
+              <span class="flex min-w-0 flex-1">{props.header}</span>
+            </Show>
           </Show>
           <button
             type="button"

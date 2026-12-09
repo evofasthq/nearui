@@ -10,6 +10,8 @@ export type DialogProps = {
   children?: JSX.Element;
   footer?: JSX.Element;
   closeLabel?: string;
+  /** CSS selector, scoped to the panel, for the element focused on open. */
+  initialFocusSelector?: string;
   class?: string;
 };
 
@@ -21,6 +23,8 @@ export function Dialog(props: DialogProps) {
     open: () => props.open,
     onEscape: () => props.onClose(),
     panel: () => panel,
+    initialFocus: () =>
+      props.initialFocusSelector ? panel?.querySelector<HTMLElement>(props.initialFocusSelector) : undefined,
   });
 
   return (

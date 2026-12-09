@@ -21,7 +21,7 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  translate: -50% 2px;
+  translate: var(--ds-tooltip-x, -50%) 2px;
   transition:
     opacity var(--aui-duration-instant) var(--aui-ease),
     translate var(--aui-duration-instant) var(--aui-ease);
@@ -31,7 +31,17 @@
 .ds-tooltip:focus-within .ds-tooltip-panel {
   opacity: 1;
   visibility: visible;
-  translate: -50% 0;
+  translate: var(--ds-tooltip-x, -50%) 0;
+}
+
+.ds-tooltip-panel[data-align="end"] {
+  --ds-tooltip-x: 0%;
+  right: 0;
+  left: auto;
+}
+
+.ds-tooltip-panel[data-align="start"] {
+  --ds-tooltip-x: 0%;
 }
 
 @media (prefers-reduced-motion: reduce) {
