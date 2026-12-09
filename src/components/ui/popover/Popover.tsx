@@ -1,0 +1,341 @@
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  Show,
+  splitProps,
+  useContext,
+  type Accessor,
+  type JSX,
+} from "solid-js";
+import { Portal } from "solid-js/web";
+import "./popover.css";
+
+export type PopoverPlacement =
+  | "top"
+  | "top-start"
+  | "top-end"
+  | "bottom"
+  | "bottom-start"
+  | "bottom-end"
+  | "left"
+  | "left-start"
+  | "left-end"
+  | "right"
+  | "right-start"
+  | "right-end";
+
+type PopoverSide = "top" | "bottom" | "left" | "right";
+type PopoverAlign = "start" | "center" | "end";
+
+type PopoverPosition = { top: number; left: number; side: PopoverSide };
+
+export type PopoverProps = {
+  /** Accessible name for the panel; it becomes the dialog's aria-label. */
+  label: string;
+  children: JSX.Element;
+  /** Controlled open state. Omit to let the primitive own it. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Preferred side/alignment; flips when there is not enough room. */
+  placement?: PopoverPlacement;
+  /** Distance in px between the trigger and the panel. Defaults to 6. */
+  offset?: number;
+  closeOnOutsideClick?: boolean;
+  closeOnEscape?: boolean;
+  /** Move focus into the panel when it opens. Defaults to true. */
+  autoFocus?: boolean;
+  class?: string;
+};
+
+export type PopoverTriggerProps = Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onClick" | "onKeyDown"
+> & {
+  onClick?: (event: MouseEvent) => void;
+  onKeyDown?: (event: KeyboardEvent) => void;
+};
+
+export type PopoverContentProps = {
+  children: JSX.Element;
+  class?: string;
+  id?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+};
+
+type PopoverContextValue = {
+  open: Accessor<boolean>;
+  label: string;
+  panelId: string;
+  triggerId: string;
+  position: Accessor<PopoverPosition>;
+  positioned: Accessor<boolean>;
+  toggle: () => void;
+  close: (restoreFocus?: boolean) => void;
+  setTriggerEl: (element: HTMLButtonElement) => void;
+  setPanelEl: (element: HTMLDivElement | undefined) => void;
+};
+
+const PopoverContext = createContext<PopoverContextValue>();
+
+function usePopoverContext() {
+  const context = useContext(PopoverContext);
+  if (!context) throw new Error("PopoverTrigger and PopoverContent must be used inside <Popover>.");
+  return context;
+}
+
+const VIEWPORT_PADDING = 8;
+
+export function Popover(props: PopoverProps) {
+  const base = createUniqueId();
+  const panelId = `${base}-panel`;
+  const triggerId = `${base}-trigger`;
+
+  const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false);
+  const [triggerEl, setTriggerEl] = createSignal<HTMLButtonElement>();
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+  const [position, setPosition] = createSignal<PopoverPosition>({ top: 0, left: 0, side: "bottom" });
+  const [positioned, setPositioned] = createSignal(false);
+
+  const isControlled = () => props.open !== undefined;
+  const open = () => (isControlled() ? Boolean(props.open) : internalOpen());
+
+  const requestOpen = (next: boolean) => {
+    if (next === open()) return;
+    if (!isControlled()) setInternalOpen(next);
+    props.onOpenChange?.(next);
+  };
+
+  const close = (restoreFocus = false) => {
+    requestOpen(false);
+    setPositioned(false);
+    setPanelEl(undefined);
+    if (restoreFocus) triggerEl()?.focus({ preventScroll: true });
+  };
+
+  const toggle = () => (open() ? close() : requestOpen(true));
+
+  createEffect(() => {
+    if (!open()) {
+      setPanelEl(undefined);
+      setPositioned(false);
+    }
+  });
+
+  const updatePosition = () => {
+    const trigger = triggerEl();
+    const panel = panelEl();
+    if (!trigger || !panel) return;
+
+    const gap = props.offset ?? 6;
+    const triggerRect = trigger.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const width = panelRect.width;
+    const height = panelRect.height;
+    const viewWidth = window.innerWidth;
+    const viewHeight = window.innerHeight;
+
+    const [preferredSide, preferredAlign = "center"] = (props.placement ?? "bottom").split("-") as [
+      PopoverSide,
+      PopoverAlign?,
+    ];
+
+    const spaceAbove = triggerRect.top - gap - VIEWPORT_PADDING;
+    const spaceBelow = viewHeight - triggerRect.bottom - gap - VIEWPORT_PADDING;
+    const spaceLeft = triggerRect.left - gap - VIEWPORT_PADDING;
+    const spaceRight = viewWidth - triggerRect.right - gap - VIEWPORT_PADDING;
+
+    let side = preferredSide;
+    if (preferredSide === "bottom" && height > spaceBelow && spaceAbove > spaceBelow) side = "top";
+    else if (preferredSide === "top" && height > spaceAbove && spaceBelow > spaceAbove) side = "bottom";
+    else if (preferredSide === "right" && width > spaceRight && spaceLeft > spaceRight) side = "left";
+    else if (preferredSide === "left" && width > spaceLeft && spaceRight > spaceLeft) side = "right";
+
+    const align: PopoverAlign = preferredAlign === "start" || preferredAlign === "end" ? preferredAlign : "center";
+    const centerX = triggerRect.left + triggerRect.width / 2 - width / 2;
+    const centerY = triggerRect.top + triggerRect.height / 2 - height / 2;
+
+    let top = 0;
+    let left = 0;
+
+    if (side === "bottom" || side === "top") {
+      top = side === "bottom" ? triggerRect.bottom + gap : triggerRect.top - height - gap;
+      left =
+        align === "start"
+          ? triggerRect.left
+          : align === "end"
+            ? triggerRect.right - width
+            : centerX;
+    } else {
+      left = side === "right" ? triggerRect.right + gap : triggerRect.left - width - gap;
+      top =
+        align === "start"
+          ? triggerRect.top
+          : align === "end"
+            ? triggerRect.bottom - height
+            : centerY;
+    }
+
+    const maxLeft = Math.max(VIEWPORT_PADDING, viewWidth - width - VIEWPORT_PADDING);
+    const maxTop = Math.max(VIEWPORT_PADDING, viewHeight - height - VIEWPORT_PADDING);
+    left = Math.max(VIEWPORT_PADDING, Math.min(left, maxLeft));
+    top = Math.max(VIEWPORT_PADDING, Math.min(top, maxTop));
+
+    setPosition({ top, left, side });
+    setPositioned(true);
+  };
+
+  createEffect(() => {
+    if (!open()) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || props.closeOnEscape === false) return;
+      event.preventDefault();
+      close(true);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (props.closeOnOutsideClick === false) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (triggerEl()?.contains(target) || panelEl()?.contains(target)) return;
+      close(false);
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (props.closeOnOutsideClick === false) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (triggerEl()?.contains(target) || panelEl()?.contains(target)) return;
+      close(false);
+    };
+
+    const onViewportChange = () => updatePosition();
+
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("focusin", onFocusIn, true);
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
+
+    onCleanup(() => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("focusin", onFocusIn, true);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
+    });
+  });
+
+  createEffect(() => {
+    const panel = panelEl();
+    if (!open() || !panel) return;
+
+    updatePosition();
+    if (props.autoFocus !== false) panel.focus({ preventScroll: true });
+
+    const trigger = triggerEl();
+    const observer = new ResizeObserver(() => updatePosition());
+    observer.observe(panel);
+    if (trigger) observer.observe(trigger);
+    onCleanup(() => observer.disconnect());
+  });
+
+  return (
+    <PopoverContext.Provider
+      value={{
+        open,
+        label: props.label,
+        panelId,
+        triggerId,
+        position,
+        positioned,
+        toggle,
+        close,
+        setTriggerEl,
+        setPanelEl,
+      }}
+    >
+      <div class={`relative inline-flex ${props.class ?? ""}`}>{props.children}</div>
+    </PopoverContext.Provider>
+  );
+}
+
+export function PopoverTrigger(props: PopoverTriggerProps) {
+  const context = usePopoverContext();
+  const [local, buttonProps] = splitProps(props, [
+    "class",
+    "children",
+    "type",
+    "onClick",
+    "onKeyDown",
+    "ref",
+  ]);
+
+  return (
+    <button
+      {...buttonProps}
+      ref={(element) => {
+        context.setTriggerEl(element);
+        const forwarded = local.ref;
+        if (typeof forwarded === "function") forwarded(element);
+      }}
+      type={local.type ?? "button"}
+      id={buttonProps.id ?? context.triggerId}
+      aria-haspopup="dialog"
+      aria-expanded={context.open()}
+      aria-controls={context.open() ? context.panelId : undefined}
+      class={`ds-ring inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink hover:bg-subtle ${local.class ?? ""}`}
+      onClick={(event) => {
+        local.onClick?.(event);
+        if (!event.defaultPrevented) context.toggle();
+      }}
+      onKeyDown={(event) => {
+        local.onKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!context.open()) context.toggle();
+        } else if (event.key === "Escape" && context.open()) {
+          event.preventDefault();
+          context.close(true);
+        }
+      }}
+    >
+      {local.children}
+    </button>
+  );
+}
+
+export function PopoverContent(props: PopoverContentProps) {
+  const context = usePopoverContext();
+
+  return (
+    <Show when={context.open()}>
+      <Portal>
+        <div
+          ref={(element) => context.setPanelEl(element)}
+          id={props.id ?? context.panelId}
+          role="dialog"
+          aria-label={props["aria-labelledby"] ? undefined : context.label}
+          aria-labelledby={props["aria-labelledby"]}
+          aria-describedby={props["aria-describedby"]}
+          tabindex={-1}
+          data-side={context.position().side}
+          data-ready={context.positioned() ? "true" : "false"}
+          class={`ds-popover fixed z-40 overflow-auto rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover ${props.class ?? ""}`}
+          style={{
+            top: `${context.position().top}px`,
+            left: `${context.position().left}px`,
+          }}
+        >
+          {props.children}
+        </div>
+      </Portal>
+    </Show>
+  );
+}

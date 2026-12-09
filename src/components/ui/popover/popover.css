@@ -1,0 +1,45 @@
+/*
+ * Popover surface motion. Color, border, radius and shadow come from the
+ * shared token layer; only the anchored entry animation lives here.
+ */
+.ds-popover {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  transform-origin: center top;
+  opacity: 0;
+  translate: 0 -2px;
+  transition:
+    opacity var(--aui-duration-quick) var(--aui-ease),
+    translate var(--aui-duration-quick) var(--aui-ease);
+}
+
+.ds-popover[data-side="top"] {
+  transform-origin: center bottom;
+  translate: 0 2px;
+}
+
+.ds-popover[data-side="left"] {
+  transform-origin: right center;
+  translate: 2px 0;
+}
+
+.ds-popover[data-side="right"] {
+  transform-origin: left center;
+  translate: -2px 0;
+}
+
+.ds-popover[data-ready="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.ds-popover:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-popover {
+    transition: none;
+    translate: 0 0;
+  }
+}
