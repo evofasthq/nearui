@@ -4,10 +4,8 @@
 }
 
 .ds-tooltip-panel {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 10;
+  position: fixed;
+  z-index: 50;
   width: max-content;
   max-width: min(240px, calc(100vw - 16px));
   padding: 4px 8px;
@@ -21,31 +19,36 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  translate: var(--ds-tooltip-x, -50%) 2px;
   transition:
     opacity var(--aui-duration-instant) var(--aui-ease),
     translate var(--aui-duration-instant) var(--aui-ease);
 }
 
-.ds-tooltip:hover .ds-tooltip-panel,
-.ds-tooltip:focus-within .ds-tooltip-panel {
+.ds-tooltip-panel[data-side="top"] {
+  translate: 0 2px;
+}
+
+.ds-tooltip-panel[data-side="bottom"] {
+  translate: 0 -2px;
+}
+
+.ds-tooltip-panel[data-side="left"] {
+  translate: 2px 0;
+}
+
+.ds-tooltip-panel[data-side="right"] {
+  translate: -2px 0;
+}
+
+.ds-tooltip-panel[data-ready="true"] {
   opacity: 1;
   visibility: visible;
-  translate: var(--ds-tooltip-x, -50%) 0;
-}
-
-.ds-tooltip-panel[data-align="end"] {
-  --ds-tooltip-x: 0%;
-  right: 0;
-  left: auto;
-}
-
-.ds-tooltip-panel[data-align="start"] {
-  --ds-tooltip-x: 0%;
+  translate: 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-tooltip-panel {
     transition: none;
+    translate: 0 0;
   }
 }

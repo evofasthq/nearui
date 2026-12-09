@@ -1,18 +1,193 @@
-import { createUniqueId, type JSX } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  Show,
+  type JSX,
+} from "solid-js";
+import { Portal } from "solid-js/web";
 import "./tooltip.css";
 
-export type TooltipProps = { label: string; children: JSX.Element; class?: string; align?: "start" | "center" | "end" };
+export type TooltipSide = "top" | "bottom" | "left" | "right";
+export type TooltipAlign = "start" | "center" | "end";
+
+export type TooltipProps = {
+  label: string;
+  children: JSX.Element;
+  class?: string;
+  style?: JSX.CSSProperties;
+  side?: TooltipSide;
+  align?: TooltipAlign;
+  /** Hover delay in ms before the panel appears. Focus opens immediately. */
+  delay?: number;
+};
+
+const GAP = 6;
+const VIEWPORT_PADDING = 8;
+
+type TooltipPosition = { top: number; left: number; side: TooltipSide };
 
 export function Tooltip(props: TooltipProps) {
   const id = createUniqueId();
+  const [open, setOpen] = createSignal(false);
+  const [triggerEl, setTriggerEl] = createSignal<HTMLElement>();
+  const [panelEl, setPanelEl] = createSignal<HTMLElement>();
+  const [position, setPosition] = createSignal<TooltipPosition>({ top: 0, left: 0, side: props.side ?? "top" });
+  const [ready, setReady] = createSignal(false);
+  let rootEl: HTMLElement | undefined;
+
+  let openTimer: number | undefined;
+  let closeTimer: number | undefined;
+
+  const cancelTimers = () => {
+    window.clearTimeout(openTimer);
+    window.clearTimeout(closeTimer);
+  };
+
+  const scheduleOpen = () => {
+    if (open()) return;
+    cancelTimers();
+    openTimer = window.setTimeout(() => setOpen(true), props.delay ?? 350);
+  };
+
+  const scheduleClose = () => {
+    cancelTimers();
+    if (!open()) return;
+    closeTimer = window.setTimeout(() => {
+      setOpen(false);
+      setReady(false);
+    }, 100);
+  };
+
+  onCleanup(cancelTimers);
+
+  const updatePosition = () => {
+    const trigger = triggerEl();
+    const panel = panelEl();
+    if (!trigger || !panel) return;
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const width = panelRect.width;
+    const height = panelRect.height;
+    const viewWidth = window.innerWidth;
+    const viewHeight = window.innerHeight;
+
+    const preferredSide = props.side ?? "top";
+    const spaceAbove = triggerRect.top - GAP - VIEWPORT_PADDING;
+    const spaceBelow = viewHeight - triggerRect.bottom - GAP - VIEWPORT_PADDING;
+    const spaceLeft = triggerRect.left - GAP - VIEWPORT_PADDING;
+    const spaceRight = viewWidth - triggerRect.right - GAP - VIEWPORT_PADDING;
+
+    let side = preferredSide;
+    if (preferredSide === "bottom" && height > spaceBelow && spaceAbove > spaceBelow) side = "top";
+    else if (preferredSide === "top" && height > spaceAbove && spaceBelow > spaceAbove) side = "bottom";
+    else if (preferredSide === "right" && width > spaceRight && spaceLeft > spaceRight) side = "left";
+    else if (preferredSide === "left" && width > spaceLeft && spaceRight > spaceLeft) side = "right";
+
+    const align = props.align ?? "center";
+    const centerX = triggerRect.left + triggerRect.width / 2 - width / 2;
+    const centerY = triggerRect.top + triggerRect.height / 2 - height / 2;
+
+    let top = 0;
+    let left = 0;
+    if (side === "bottom" || side === "top") {
+      top = side === "bottom" ? triggerRect.bottom + GAP : triggerRect.top - height - GAP;
+      left =
+        align === "start"
+          ? triggerRect.left
+          : align === "end"
+            ? triggerRect.right - width
+            : centerX;
+    } else {
+      left = side === "right" ? triggerRect.right + GAP : triggerRect.left - width - GAP;
+      top =
+        align === "start"
+          ? triggerRect.top
+          : align === "end"
+            ? triggerRect.bottom - height
+            : centerY;
+    }
+
+    const maxLeft = Math.max(VIEWPORT_PADDING, viewWidth - width - VIEWPORT_PADDING);
+    const maxTop = Math.max(VIEWPORT_PADDING, viewHeight - height - VIEWPORT_PADDING);
+    left = Math.max(VIEWPORT_PADDING, Math.min(left, maxLeft));
+    top = Math.max(VIEWPORT_PADDING, Math.min(top, maxTop));
+
+    setPosition({ top, left, side });
+    setReady(true);
+  };
+
+  createEffect(() => {
+    if (!open()) {
+      setPanelEl(undefined);
+      setReady(false);
+      return;
+    }
+    queueMicrotask(updatePosition);
+
+    const onViewportChange = () => updatePosition();
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
+
+    const observer = new ResizeObserver(updatePosition);
+    const panel = panelEl();
+    const trigger = triggerEl();
+    if (panel) observer.observe(panel);
+    if (trigger) observer.observe(trigger);
+
+    onCleanup(() => {
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
+      observer.disconnect();
+    });
+  });
+
+  createEffect(() => {
+    const target = rootEl?.querySelector<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    target?.setAttribute("aria-describedby", id);
+    onCleanup(() => target?.removeAttribute("aria-describedby"));
+  });
+
   return (
-    <span class={`ds-tooltip ${props.class ?? ""}`}>
-      <span aria-describedby={id} class="inline-flex">
+    <span
+      ref={(element) => {
+        rootEl = element;
+      }}
+      class={`ds-tooltip ${props.class ?? ""}`}
+      style={props.style}
+      onPointerEnter={scheduleOpen}
+      onPointerLeave={scheduleClose}
+      onFocusIn={() => {
+        cancelTimers();
+        setOpen(true);
+      }}
+      onFocusOut={(event) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || !event.currentTarget.contains(next)) scheduleClose();
+      }}
+    >
+      <span ref={setTriggerEl} class="inline-flex">
         {props.children}
       </span>
-      <span role="tooltip" id={id} data-align={props.align ?? "center"} class="ds-tooltip-panel">
-        {props.label}
-      </span>
+      <Show when={open()}>
+        <Portal>
+          <span
+            ref={setPanelEl}
+            role="tooltip"
+            id={id}
+            data-side={position().side}
+            data-ready={ready() ? "true" : "false"}
+            class="ds-tooltip-panel"
+            style={{ top: `${position().top}px`, left: `${position().left}px` }}
+          >
+            {props.label}
+          </span>
+        </Portal>
+      </Show>
     </span>
   );
 }

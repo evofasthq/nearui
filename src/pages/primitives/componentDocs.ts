@@ -1459,27 +1459,48 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
   },
 
   tooltip: {
-    dependencies: ["solid-js", "./tooltip.css"],
+    dependencies: ["solid-js", "solid-js/web (Portal)", "./tooltip.css"],
     props: [
       {
         name: "label",
         type: "string",
-        description: "Tooltip text revealed by the CSS panel.",
+        description: "Tooltip text shown in the portal panel.",
       },
       {
         name: "children",
         type: "JSX.Element",
-        description: "Trigger content wrapped by the tooltip.",
+        description: "Trigger content wrapped by the tooltip. The first focusable descendant is linked with aria-describedby.",
       },
       {
         name: "class",
         type: "string",
         description: "Extra classes applied to the tooltip wrapper.",
       },
+      {
+        name: "style",
+        type: "JSX.CSSProperties",
+        description: "Inline styles applied to the tooltip wrapper.",
+      },
+      {
+        name: "side",
+        type: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+        description: "Preferred side for the panel. Defaults to top; flips when the viewport has more space on the opposite side.",
+      },
+      {
+        name: "align",
+        type: "\"start\" | \"center\" | \"end\"",
+        description: "Alignment along the trigger on the cross axis. Defaults to center.",
+      },
+      {
+        name: "delay",
+        type: "number",
+        description: "Hover delay in milliseconds before the panel appears. Defaults to 350; keyboard focus opens immediately.",
+      },
     ],
     notes: [
+      "The panel renders through a portal with fixed positioning, so scroll containers (for example a collapsed sidebar rail) cannot clip it.",
       "The trigger is linked to the panel with aria-describedby; the panel uses role=\"tooltip\".",
-      "Visibility is handled entirely by tooltip.css and the ds-tooltip classes, with no JavaScript open state.",
+      "Position flips to the roomier side and clamps to the viewport on scroll and resize.",
     ],
   },
 

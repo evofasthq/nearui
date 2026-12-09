@@ -1,5 +1,6 @@
 import { createEffect, createSignal, createUniqueId, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-solid";
+import { Tooltip } from "../tooltip/Tooltip";
 
 export type SidebarItem = {
   id: string;
@@ -60,6 +61,32 @@ export function Sidebar(props: SidebarProps) {
     queueMicrotask(() => triggerEl?.focus());
   }
 
+  let swipeStart: { x: number; y: number; id: number } | undefined;
+
+  const onAsidePointerDown = (event: PointerEvent) => {
+    if (isDesktop() || !mobileOpen()) return;
+    swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  };
+
+  const onAsidePointerMove = (event: PointerEvent) => {
+    if (!swipeStart || swipeStart.id !== event.pointerId || isDesktop()) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    if (dx >= 0 || Math.abs(dx) <= Math.abs(dy)) return;
+    asideEl?.style.setProperty("transform", `translateX(${dx}px)`);
+  };
+
+  const onAsidePointerUp = (event: PointerEvent) => {
+    if (!swipeStart || swipeStart.id !== event.pointerId || isDesktop()) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    swipeStart = undefined;
+    asideEl?.style.removeProperty("transform");
+    if (dx < -56 && Math.abs(dx) > Math.abs(dy)) {
+      event.preventDefault();
+      closeMobile();
+    }
+  };
   onMount(() => {
     const query = window.matchMedia("(min-width: 768px)");
     const update = () => setIsDesktop(query.matches);
@@ -76,7 +103,9 @@ export function Sidebar(props: SidebarProps) {
     const focusables = () =>
       Array.from(aside.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((element) => element.getClientRects().length > 0);
 
-    queueMicrotask(() => focusables()[0]?.focus());
+    queueMicrotask(
+      () => aside.querySelector<HTMLElement>('button[aria-label="Close navigation"]')?.focus() ?? focusables()[0]?.focus(),
+    );
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -129,20 +158,24 @@ export function Sidebar(props: SidebarProps) {
           type="button"
           aria-label="Close navigation"
           tabindex={-1}
-          class="fixed inset-0 z-30 cursor-pointer bg-backdrop md:hidden"
+          class="ds-fade-in fixed inset-0 z-30 cursor-pointer bg-backdrop md:hidden"
           onClick={() => closeMobile()}
         />
       </Show>
 
       <aside
         ref={asideEl}
-        inert={!isDesktop() && !mobileOpen()}
+        inert={!isDesktop() && !mobileOpen() ? true : undefined}
         aria-hidden={!isDesktop() && !mobileOpen() ? "true" : undefined}
         role={!isDesktop() && mobileOpen() ? "dialog" : undefined}
         aria-modal={!isDesktop() && mobileOpen() ? "true" : undefined}
         aria-label={!isDesktop() && mobileOpen() ? (props.label ?? "Navigation") : undefined}
-        class={`flex h-full w-64 shrink-0 flex-col border-r border-border bg-surface transition-[width,transform] duration-[var(--aui-duration-standard)] ease-[var(--aui-ease)] motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-64 ${
-          mobileOpen() ? "max-md:translate-x-0" : "max-md:-translate-x-full"
+        onPointerDown={onAsidePointerDown}
+        onPointerMove={onAsidePointerMove}
+        onPointerUp={onAsidePointerUp}
+        onPointerCancel={onAsidePointerUp}
+        class={`flex h-full w-64 shrink-0 flex-col border-r border-border bg-surface transition-[width,transform] duration-[var(--aui-duration-standard)] ease-[var(--aui-ease)] motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[min(17rem,85vw)] max-md:touch-pan-y max-md:shadow-popover ${
+          mobileOpen() ? "max-md:[transform:translateX(0)]" : "max-md:[transform:translateX(-100%)]"
         } ${railCollapsed() ? "md:w-16" : "md:w-60"}`}
       >
         <div
@@ -162,19 +195,20 @@ export function Sidebar(props: SidebarProps) {
               <span class="flex min-w-0 flex-1">{props.header}</span>
             </Show>
           </Show>
-          <button
-            type="button"
-            aria-expanded={!collapsed()}
-            aria-controls={navId}
-            aria-label={collapsed() ? "Expand navigation" : "Collapse navigation"}
-            title={collapsed() ? "Expand navigation" : "Collapse navigation"}
-            class="ds-ring hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink md:flex"
-            onClick={() => setCollapsed(!collapsed())}
-          >
-            <Show when={railCollapsed()} fallback={<PanelLeftClose size={16} aria-hidden="true" />}>
-              <PanelLeftOpen size={16} aria-hidden="true" />
-            </Show>
-          </button>
+          <Tooltip label={collapsed() ? "Expand navigation" : "Collapse navigation"} side="right">
+            <button
+              type="button"
+              aria-expanded={!collapsed()}
+              aria-controls={navId}
+              aria-label={collapsed() ? "Expand navigation" : "Collapse navigation"}
+              class="ds-ring hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink md:flex"
+              onClick={() => setCollapsed(!collapsed())}
+            >
+              <Show when={railCollapsed()} fallback={<PanelLeftClose size={16} aria-hidden="true" />}>
+                <PanelLeftOpen size={16} aria-hidden="true" />
+              </Show>
+            </button>
+          </Tooltip>
           <button
             type="button"
             aria-label="Close navigation"
@@ -222,18 +256,22 @@ export function Sidebar(props: SidebarProps) {
                                   class="absolute top-1/2 left-0.5 h-4 w-0.5 -translate-y-1/2 rounded-full bg-primary"
                                 />
                               </Show>
-                              <span class="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
-                                <Show
-                                  when={item.icon}
-                                  fallback={
-                                    <span class="text-sm font-medium">
-                                      {item.label.trim().charAt(0).toUpperCase()}
-                                    </span>
-                                  }
-                                >
-                                  {item.icon}
-                                </Show>
-                              </span>
+                              <Show when={item.icon || railCollapsed()}>
+                                <span class="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                                  <Show
+                                    when={item.icon}
+                                    fallback={
+                                      railCollapsed() ? (
+                                        <span class="text-sm font-medium">
+                                          {item.label.trim().charAt(0).toUpperCase()}
+                                        </span>
+                                      ) : undefined
+                                    }
+                                  >
+                                    {item.icon}
+                                  </Show>
+                                </span>
+                              </Show>
                               <span class={railCollapsed() ? "sr-only" : "min-w-0 flex-1 truncate"}>{item.label}</span>
                               <Show when={!railCollapsed() && item.badge !== undefined}>
                                 <span class="shrink-0 rounded-sm bg-subtle px-1.5 py-0.5 text-xs text-muted">
@@ -249,39 +287,45 @@ export function Sidebar(props: SidebarProps) {
                             if (mobileOpen()) closeMobile();
                           };
 
-                          return (
-                            <li class="min-w-0">
-                              <Show
-                                when={item.href}
-                                fallback={
-                                  <button
-                                    type="button"
-                                    disabled={item.disabled}
-                                    aria-current={isCurrent() ? "page" : undefined}
-                                    title={item.label}
-                                    class={itemClass()}
-                                    onClick={activate}
-                                  >
-                                    {content}
-                                  </button>
-                                }
-                              >
-                                <a
-                                  href={item.disabled ? undefined : item.href}
+                          const control = (
+                            <Show
+                              when={item.href}
+                              fallback={
+                                <button
+                                  type="button"
+                                  disabled={item.disabled}
                                   aria-current={isCurrent() ? "page" : undefined}
-                                  aria-disabled={item.disabled ? "true" : undefined}
-                                  title={item.label}
                                   class={itemClass()}
-                                  onClick={(event) => {
-                                    if (item.disabled) {
-                                      event.preventDefault();
-                                      return;
-                                    }
-                                    activate();
-                                  }}
+                                  onClick={activate}
                                 >
                                   {content}
-                                </a>
+                                </button>
+                              }
+                            >
+                              <a
+                                href={item.disabled ? undefined : item.href}
+                                aria-current={isCurrent() ? "page" : undefined}
+                                aria-disabled={item.disabled ? "true" : undefined}
+                                class={itemClass()}
+                                onClick={(event) => {
+                                  if (item.disabled) {
+                                    event.preventDefault();
+                                    return;
+                                  }
+                                  activate();
+                                }}
+                              >
+                                {content}
+                              </a>
+                            </Show>
+                          );
+
+                          return (
+                            <li class="min-w-0">
+                              <Show when={railCollapsed()} fallback={control}>
+                                <Tooltip label={item.label} side="right" class="flex w-full">
+                                  {control}
+                                </Tooltip>
                               </Show>
                             </li>
                           );

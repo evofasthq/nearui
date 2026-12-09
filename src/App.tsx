@@ -145,7 +145,7 @@ export default function App() {
   );
 
   return (
-    <div class="flex min-h-dvh bg-surface text-ink">
+    <div class="flex min-h-dvh flex-col bg-surface text-ink md:flex-row">
       <Sidebar
         class="shrink-0 md:sticky md:top-0 md:h-dvh"
         label="Sections"
