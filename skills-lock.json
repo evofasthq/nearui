@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "reactivity-diagnostics": {
+      "computedHash": "c7971ef7dbc5ca1b417f80177e2f36bc6e039afe460a4a48ab37147dcc845550",
+      "skillPath": "skills/reactivity-diagnostics/SKILL.md",
+      "source": "solid-js",
+      "sourceType": "node_modules",
+      "version": "2.0.5"
+    },
+    "server-components": {
+      "computedHash": "3fea3c3443b4c56a0e405e50626c576b7f9398a19599c1b2dc54843ce02c49b0",
+      "skillPath": "skills/server-components/SKILL.md",
+      "source": "@solidjs/web",
+      "sourceType": "node_modules",
+      "version": "2.0.5"
+    },
+    "solid-2.0": {
+      "computedHash": "634a7ed28608d53a06256221f631c58932b8382dc56ae7a7101bf96e0b8fdf38",
+      "skillPath": "skills/solid-2.0/SKILL.md",
+      "source": "solid-js",
+      "sourceType": "node_modules",
+      "version": "2.0.5"
+    },
+    "solid-2.0-cheatsheet": {
+      "computedHash": "6b4af98e774ada9ee3d91c23db4d732b97a76cb160fa460a62fe8265641de031",
+      "skillPath": "skills/solid-2.0-cheatsheet/SKILL.md",
+      "source": "solid-js",
+      "sourceType": "node_modules",
+      "version": "2.0.5"
+    },
+    "tailwind-4-docs": {
+      "commit": "634ec184c36e495fae1d8cf7975df7e6969e3a89",
+      "computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee",
+      "skillPath": "skills/tailwind-4-docs/SKILL.md",
+      "source": "Lombiq/Tailwind-Agent-Skills",
+      "sourceType": "github"
+    },
+    "tailwindcss": {
+      "commit": "ffa1f904012f48f5bdf34ebb692daa09c778d47f",
+      "computedHash": "a7ad5b9be2a266f7f7c972bdc1d167c82088b1e11b64127ebe3037f0597d25c3",
+      "skillPath": "skills/tailwindcss/SKILL.md",
+      "source": "hairyf/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
