@@ -74,7 +74,7 @@ export function TableRow(props: TableRowProps) {
   return (
     <tr
       {...rowProps}
-      class={`border-b border-border last:border-0 ${local.hover ? "transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle" : ""} ${
+      class={`border-b border-border last:border-0 ${local.hover ? "transition-colors duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] hover:bg-subtle" : ""} ${
         local.selected ? "bg-subtle" : ""
       } ${local.class ?? ""}`}
     >

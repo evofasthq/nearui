@@ -166,7 +166,7 @@ export function MessageScroller(props: MessageScrollerProps) {
         <button
           type="button"
           aria-label={buttonLabel()}
-          class="ds-ring absolute bottom-3 left-1/2 z-10 flex h-11 w-11 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-ink shadow-popover transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle"
+          class="ds-ring ds-fade-in absolute bottom-3 left-1/2 z-10 flex h-11 w-11 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-ink shadow-popover transition-[background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] select-none hover:bg-subtle active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
           onClick={() => scrollToBottom("smooth")}
         >
           <ArrowDown size={16} aria-hidden="true" />

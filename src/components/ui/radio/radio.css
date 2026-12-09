@@ -10,7 +10,26 @@
   cursor: pointer;
   transition:
     background-color var(--aui-duration-instant) var(--aui-ease),
-    border-color var(--aui-duration-instant) var(--aui-ease);
+    border-color var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease),
+    scale var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-radio:not(:disabled):hover {
+  border-color: var(--aui-border-strong);
+}
+
+.ds-radio:not(:disabled):active {
+  scale: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-radio {
+    transition-duration: 1ms;
+  }
+  .ds-radio:not(:disabled):active {
+    scale: 1;
+  }
 }
 
 .ds-radio:checked {

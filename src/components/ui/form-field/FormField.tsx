@@ -51,7 +51,7 @@ export function FormField(props: FormFieldProps) {
       </label>
       {props.children(control)}
       <Show when={props.error || props.hint}>
-        <p id={`${props.id ?? generated}-message`} class={`text-sm [overflow-wrap:anywhere] ${props.error ? "text-danger" : "text-muted"}`}>
+        <p id={`${props.id ?? generated}-message`} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${props.error ? "text-danger" : "text-muted"}`}>
           {props.error ?? props.hint}
         </p>
       </Show>

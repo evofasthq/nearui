@@ -114,7 +114,7 @@ export function DatePicker(props: DatePickerProps) {
           aria-haspopup="dialog"
           aria-expanded={open()}
           aria-controls={open() ? panelId : undefined}
-          class={`ds-ring flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${
+          class={`ds-ring ds-press flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink shadow-card select-none hover:border-border-strong hover:bg-subtle focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
             selected() ? "pr-9" : ""
           }`}
           onClick={() => setOpen(!open())}
@@ -139,7 +139,7 @@ export function DatePicker(props: DatePickerProps) {
           <button
             type="button"
             aria-label={props.clearLabel ?? "Clear date"}
-            class="ds-ring absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle hover:text-ink"
+            class="ds-ring ds-press absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
             onClick={() => {
               emit(null);
               close(true);
@@ -156,7 +156,7 @@ export function DatePicker(props: DatePickerProps) {
             role="dialog"
             aria-label={`${props.label} calendar`}
             tabindex={-1}
-            class="absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover"
+            class="ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover"
           >
             <Calendar
               value={selected()}

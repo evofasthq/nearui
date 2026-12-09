@@ -34,6 +34,10 @@
   border-radius: 50%;
   background: var(--aui-surface);
   box-shadow: var(--aui-shadow-card);
+  transition:
+    scale var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease),
+    border-color var(--aui-duration-instant) var(--aui-ease);
 }
 
 .ds-slider::-moz-range-thumb {
@@ -42,6 +46,42 @@
   border: 1px solid var(--aui-border-strong);
   border-radius: 50%;
   background: var(--aui-surface);
+  box-shadow: var(--aui-shadow-card);
+  transition:
+    scale var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease),
+    border-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-slider:not(:disabled):hover::-webkit-slider-thumb {
+  scale: 1.12;
+  box-shadow: var(--aui-shadow-popover);
+}
+
+.ds-slider:not(:disabled):hover::-moz-range-thumb {
+  scale: 1.12;
+  box-shadow: var(--aui-shadow-popover);
+}
+
+.ds-slider:not(:disabled):active::-webkit-slider-thumb {
+  scale: 1.05;
+}
+
+.ds-slider:not(:disabled):active::-moz-range-thumb {
+  scale: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-slider::-webkit-slider-thumb,
+  .ds-slider::-moz-range-thumb {
+    transition: none;
+  }
+  .ds-slider:not(:disabled):hover::-webkit-slider-thumb,
+  .ds-slider:not(:disabled):hover::-moz-range-thumb,
+  .ds-slider:not(:disabled):active::-webkit-slider-thumb,
+  .ds-slider:not(:disabled):active::-moz-range-thumb {
+    scale: 1;
+  }
 }
 
 .ds-slider:disabled {

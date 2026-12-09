@@ -35,11 +35,11 @@ export function NumberInput(props: NumberInputProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">{props.label}</label>
-      <div class="ds-ring-inside flex h-9 w-fit max-w-full items-center overflow-hidden rounded-md border border-control-border bg-surface">
+      <div class="ds-ring-inside flex h-9 w-fit max-w-full items-center overflow-hidden rounded-md border border-control-border bg-surface shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
         <button
           type="button"
           aria-label={`Decrease ${props.label}`}
-          class="h-full w-8 cursor-pointer text-base text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+          class="ds-press h-full w-8 cursor-pointer text-base text-ink select-none hover:bg-subtle active:bg-border disabled:cursor-not-allowed disabled:opacity-40"
           disabled={props.value <= min()}
           onClick={() => bump(-1)}
         >
@@ -74,7 +74,7 @@ export function NumberInput(props: NumberInputProps) {
         <button
           type="button"
           aria-label={`Increase ${props.label}`}
-          class="h-full w-8 cursor-pointer text-base text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+          class="ds-press h-full w-8 cursor-pointer text-base text-ink select-none hover:bg-subtle active:bg-border disabled:cursor-not-allowed disabled:opacity-40"
           disabled={props.value >= max()}
           onClick={() => bump(1)}
         >
@@ -85,7 +85,7 @@ export function NumberInput(props: NumberInputProps) {
         </Show>
       </div>
       <Show when={props.hint}>
-        <p id={messageId} class="text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
+        <p id={messageId} class="ds-fade-in text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
       </Show>
     </div>
   );

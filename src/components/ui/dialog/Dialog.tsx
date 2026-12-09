@@ -62,7 +62,7 @@ export function Dialog(props: DialogProps) {
           type="button"
           aria-label="Close dialog"
           tabindex={-1}
-          class="absolute inset-0 cursor-pointer bg-backdrop"
+          class="ds-fade-in absolute inset-0 cursor-pointer bg-backdrop"
           onClick={() => props.onClose()}
         />
         <div
@@ -72,7 +72,7 @@ export function Dialog(props: DialogProps) {
           aria-labelledby={`${id}-title`}
           aria-describedby={props.description ? `${id}-description` : undefined}
           tabindex={-1}
-          class={`relative m-0 flex max-h-[85dvh] w-full flex-col rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-4 sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
+          class={`ds-enter-scale relative m-0 flex max-h-[85dvh] w-full flex-col rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-4 sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
         >
           <header class="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
             <div class="min-w-0">
@@ -84,7 +84,7 @@ export function Dialog(props: DialogProps) {
             <button
               type="button"
               aria-label={props.closeLabel ?? "Close"}
-              class="ds-ring -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted hover:bg-subtle hover:text-ink"
+              class="ds-ring ds-press -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
               onClick={() => props.onClose()}
             >
               <X size={16} aria-hidden="true" />

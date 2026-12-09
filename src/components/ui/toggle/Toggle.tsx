@@ -35,10 +35,10 @@ export function Toggle(props: ToggleProps) {
       type={local.type ?? "button"}
       disabled={local.disabled}
       aria-pressed={isPressed()}
-      class={`ds-ring inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-md border font-medium transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${
+      class={`ds-ring ds-press inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-md border font-medium select-none [overflow-wrap:anywhere] disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${
         isPressed()
-          ? "border-border-strong bg-subtle text-ink"
-          : "border-control-border bg-surface text-muted hover:bg-subtle hover:text-ink"
+          ? "border-border-strong bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]"
+          : "border-control-border bg-surface text-muted shadow-card hover:bg-subtle hover:text-ink"
       } ${local.class ?? ""}`}
       onClick={(event) => {
         if (typeof local.onClick === "function") local.onClick(event);

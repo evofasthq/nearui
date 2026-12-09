@@ -114,7 +114,7 @@ export function Resizable(props: ResizableProps) {
         >
           <span
             aria-hidden="true"
-            class={`h-8 w-px rounded-full ${dragging() ? "bg-primary" : "bg-border-strong group-hover:bg-muted"}`}
+            class={`h-8 w-px rounded-full transition-colors duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${dragging() ? "bg-primary" : "bg-border-strong group-hover:bg-muted"}`}
           />
         </div>
         <div id={endId} class="min-w-0 flex-1">

@@ -18,7 +18,12 @@
   cursor: pointer;
   transition:
     color var(--aui-duration-instant) var(--aui-ease),
-    background-color var(--aui-duration-instant) var(--aui-ease);
+    background-color var(--aui-duration-instant) var(--aui-ease),
+    scale var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-copy-button:not(:disabled):active {
+  scale: 0.95;
 }
 
 .ds-copy-button:hover {
@@ -80,5 +85,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-copy-button {
     transition: none;
+  }
+  .ds-copy-button:not(:disabled):active {
+    scale: 1;
   }
 }

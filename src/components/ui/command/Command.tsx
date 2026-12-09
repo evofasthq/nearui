@@ -133,7 +133,7 @@ export function Command(props: CommandProps) {
         <Show
           when={filtered().length > 0}
           fallback={
-            <div role="status" aria-live="polite" class="px-3 py-6 text-center text-sm text-muted [overflow-wrap:anywhere]">
+            <div role="status" aria-live="polite" class="ds-fade-in px-3 py-6 text-center text-sm text-muted [overflow-wrap:anywhere]">
               {props.emptyMessage ?? (query() ? `No commands match “${query()}”.` : "No commands available.")}
             </div>
           }
@@ -154,7 +154,7 @@ export function Command(props: CommandProps) {
                       aria-selected={activeIndex() === entry.index}
                       aria-disabled={entry.item.disabled || undefined}
                       data-command-index={entry.index}
-                      class={`flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base ${
+                      class={`flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${
                         entry.item.disabled ? "cursor-not-allowed opacity-50" : "text-ink"
                       } ${activeIndex() === entry.index ? "bg-subtle" : ""}`}
                       onPointerEnter={() => {

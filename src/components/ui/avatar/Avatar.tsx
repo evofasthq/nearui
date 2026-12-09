@@ -62,7 +62,7 @@ export function Avatar(props: AvatarProps) {
       <span
         role="img"
         aria-label={props.name}
-        class={`inline-flex items-center justify-center overflow-hidden rounded-full font-medium text-ink ${sizes[size()]}`}
+        class={`inline-flex items-center justify-center overflow-hidden rounded-full font-medium text-ink shadow-card ring-1 ring-border ring-inset ${sizes[size()]}`}
         style={{ background: `color-mix(in srgb, var(--aui-${tint()}) 30%, transparent)` }}
       >
         <Show when={props.src} fallback={<span aria-hidden="true">{initialsFor(props.name)}</span>}>

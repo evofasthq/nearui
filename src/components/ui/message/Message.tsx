@@ -19,7 +19,7 @@ export function Message(props: MessageProps) {
   return (
     <article
       aria-label={`${props.author}, ${isUser() ? "user" : "assistant"} message`}
-      class={`flex w-full min-w-0 items-start gap-2.5 [overflow-wrap:anywhere] ${isUser() ? "flex-row-reverse" : ""} ${props.class ?? ""}`}
+      class={`ds-fade-in flex w-full min-w-0 items-start gap-2.5 [overflow-wrap:anywhere] ${isUser() ? "flex-row-reverse" : ""} ${props.class ?? ""}`}
     >
       <div class="mt-0.5 shrink-0">
         <Show
@@ -27,7 +27,7 @@ export function Message(props: MessageProps) {
           fallback={
             <span
               aria-hidden="true"
-              class="flex h-7 w-7 items-center justify-center rounded-full bg-subtle text-sm font-medium text-muted"
+              class="flex h-7 w-7 items-center justify-center rounded-full bg-subtle text-sm font-medium text-muted shadow-card ring-1 ring-border ring-inset"
             >
               {initial()}
             </span>

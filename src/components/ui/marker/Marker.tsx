@@ -29,7 +29,7 @@ export function Marker(props: MarkerProps) {
           href={props.href}
           aria-label={props.label}
           title={props.label}
-          class={`${base} cursor-pointer hover:border-border-strong hover:text-ink`}
+          class={`${base} cursor-pointer select-none hover:border-border-strong hover:text-ink active:opacity-70`}
         >
           {content()}
         </a>

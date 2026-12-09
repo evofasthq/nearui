@@ -58,7 +58,7 @@ export function Questionnaire(props: QuestionnaireProps) {
 
   return (
     <form
-      class={`grid gap-4 rounded-lg border border-border bg-surface p-4 ${props.class ?? ""}`}
+      class={`grid gap-4 rounded-lg border border-border bg-surface p-4 shadow-card ${props.class ?? ""}`}
       aria-label={props.title ?? "Questionnaire"}
       noValidate
       onSubmit={(event) => {
@@ -129,7 +129,7 @@ export function Questionnaire(props: QuestionnaireProps) {
       </For>
 
       <Show when={touchedAny() && !complete()}>
-        <p id={validationId} role="status" class="text-sm text-danger [overflow-wrap:anywhere]">
+        <p id={validationId} role="status" class="ds-fade-in text-sm text-danger [overflow-wrap:anywhere]">
           {props.validationMessage ?? "Answer every required question before sending."}
         </p>
       </Show>

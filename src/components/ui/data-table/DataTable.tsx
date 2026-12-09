@@ -169,7 +169,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   >
                     <button
                       type="button"
-                      class="ds-ring -mx-1 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-left hover:text-ink"
+                      class="ds-ring ds-press -mx-1 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-left select-none hover:text-ink active:opacity-70"
                       onClick={() => toggleSort(column)}
                     >
                       <span class="min-w-0 [overflow-wrap:anywhere]">{column.header}</span>
@@ -235,7 +235,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       </Table>
       <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p class="text-sm tabular-nums text-muted" aria-live="polite">
-          {rangeLabel()}
+          <span class="ds-fade-in inline-block">{rangeLabel()}</span>
           <Show when={props.selectable && selectedCount() > 0}> · {selectedCount()} selected</Show>
         </p>
         <Show when={pageCount() > 1}>

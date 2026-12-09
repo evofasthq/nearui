@@ -42,7 +42,7 @@ export function AlertDialog(props: AlertDialogProps) {
           type="button"
           aria-label="Cancel and close dialog"
           tabindex={-1}
-          class="absolute inset-0 cursor-pointer bg-backdrop"
+          class="ds-fade-in absolute inset-0 cursor-pointer bg-backdrop"
           onClick={cancel}
         />
         <div
@@ -52,7 +52,7 @@ export function AlertDialog(props: AlertDialogProps) {
           aria-labelledby={`${id}-title`}
           aria-describedby={props.description || props.children ? `${id}-description` : undefined}
           tabindex={-1}
-          class={`relative flex max-h-[85dvh] w-full max-w-sm flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-popover ${props.class ?? ""}`}
+          class={`ds-pop-in relative flex max-h-[85dvh] w-full max-w-sm flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-popover ${props.class ?? ""}`}
         >
           <div class="flex min-h-0 gap-3 overflow-y-auto overscroll-contain px-4 pt-4">
             <Show when={props.destructive}>

@@ -226,6 +226,111 @@
     }
   }
 
+  /*
+   * Overlay entry and press feedback. An overlay fades in from 4px toward
+   * its anchor so it reads as coming from its trigger; a press scales a
+   * control 3% for 120ms so a click is felt, not just coloured.
+   */
+  @keyframes ds-enter {
+    from {
+      opacity: 0;
+      translate: var(--ds-enter-x, 0) var(--ds-enter-y, 4px);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes ds-enter-scale {
+    from {
+      opacity: 0;
+      scale: 0.97;
+      translate: 0 2px;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes ds-pop-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes ds-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .ds-enter {
+    animation: ds-enter var(--aui-duration-standard) var(--aui-ease);
+  }
+  .ds-enter-scale {
+    animation: ds-enter-scale var(--aui-duration-standard) var(--aui-ease);
+  }
+  .ds-pop-in {
+    animation: ds-pop-in var(--aui-duration-standard) var(--aui-spring);
+  }
+  .ds-fade-in {
+    animation: ds-fade-in var(--aui-duration-quick) var(--aui-ease);
+  }
+  .ds-enter-top {
+    --ds-enter-y: -4px;
+  }
+  .ds-enter-bottom {
+    --ds-enter-y: 4px;
+  }
+  .ds-enter-left {
+    --ds-enter-x: -4px;
+    --ds-enter-y: 0;
+  }
+  .ds-enter-right {
+    --ds-enter-x: 4px;
+    --ds-enter-y: 0;
+  }
+
+  /*
+   * Press feedback shared by buttons, icon buttons and toggles.
+   * Scale only: colour already comes from each component's own classes.
+   */
+  .ds-press {
+    transition:
+      scale var(--aui-duration-instant) var(--aui-ease),
+      background-color var(--aui-duration-instant) var(--aui-ease),
+      border-color var(--aui-duration-instant) var(--aui-ease),
+      box-shadow var(--aui-duration-instant) var(--aui-ease),
+      color var(--aui-duration-instant) var(--aui-ease),
+      opacity var(--aui-duration-instant) var(--aui-ease);
+  }
+  .ds-press:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-enter,
+    .ds-enter-scale,
+    .ds-pop-in,
+    .ds-fade-in {
+      animation: none !important;
+    }
+    .ds-press:not(:disabled):active {
+      scale: 1;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ds-motion-rise,
     .ds-motion-pop,

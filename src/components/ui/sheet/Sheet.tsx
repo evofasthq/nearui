@@ -17,10 +17,10 @@ export type SheetProps = {
 };
 
 const sides: Record<SheetSide, string> = {
-  right: "inset-y-0 right-0 h-full w-full max-w-sm border-l",
-  left: "inset-y-0 left-0 h-full w-full max-w-sm border-r",
-  top: "inset-x-0 top-0 max-h-[85dvh] w-full border-b",
-  bottom: "inset-x-0 bottom-0 max-h-[85dvh] w-full border-t",
+  right: "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l",
+  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r",
+  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b",
+  bottom: "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t",
 };
 
 export function Sheet(props: SheetProps) {
@@ -42,7 +42,7 @@ export function Sheet(props: SheetProps) {
           type="button"
           aria-label="Close panel"
           tabindex={-1}
-          class="absolute inset-0 cursor-pointer bg-backdrop"
+          class="ds-fade-in absolute inset-0 cursor-pointer bg-backdrop"
           onClick={close}
         />
         <div
@@ -53,7 +53,7 @@ export function Sheet(props: SheetProps) {
           aria-describedby={props.description ? `${id}-description` : undefined}
           tabindex={-1}
           data-side={props.side ?? "right"}
-          class={`absolute flex flex-col overflow-hidden bg-surface shadow-popover ${sides[props.side ?? "right"]} ${props.class ?? ""}`}
+          class={`ds-enter absolute flex flex-col overflow-hidden bg-surface shadow-popover ${sides[props.side ?? "right"]} ${props.class ?? ""}`}
         >
           <header class="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
             <div class="min-w-0">
@@ -69,7 +69,7 @@ export function Sheet(props: SheetProps) {
             <button
               type="button"
               aria-label={props.closeLabel ?? "Close"}
-              class="ds-ring -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted hover:bg-subtle hover:text-ink"
+              class="ds-ring ds-press -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
               onClick={close}
             >
               <X size={16} aria-hidden="true" />

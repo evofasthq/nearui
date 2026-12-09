@@ -18,24 +18,24 @@ export function Select(props: SelectProps) {
         {local.label}
         {local.required && <span class="text-danger"> *</span>}
       </label>
-      <div class="relative">
+      <div class="group relative">
         <select
           {...selectProps}
           id={id}
           required={local.required}
           aria-invalid={local.error ? "true" : undefined}
           aria-describedby={local.error || local.hint ? messageId : undefined}
-          class={`ds-ring-inside h-9 w-full appearance-none rounded-md border ${local.error ? "border-danger" : "border-control-border"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+          class={`ds-ring-inside h-9 w-full cursor-pointer appearance-none rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
         />
         <ChevronDown
           size={12}
           stroke-width={3}
           aria-hidden="true"
-          class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted"
+          class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-hover:text-ink group-focus-within:text-ink"
         />
       </div>
       {(local.error || local.hint) && (
-        <p id={messageId} class={`text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
+        <p id={messageId} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
           {local.error ?? local.hint}
         </p>
       )}

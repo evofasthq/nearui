@@ -57,13 +57,13 @@ export function Field(props: FieldProps) {
       <Show when={props.description}>
         <p
           id={`${controlId()}-description`}
-          class="text-sm text-muted [overflow-wrap:anywhere]"
+          class="ds-fade-in text-sm text-muted [overflow-wrap:anywhere]"
         >
           {props.description}
         </p>
       </Show>
       <Show when={props.error}>
-        <p id={`${controlId()}-error`} class="text-sm text-danger [overflow-wrap:anywhere]">
+        <p id={`${controlId()}-error`} class="ds-fade-in text-sm text-danger [overflow-wrap:anywhere]">
           {props.error}
         </p>
       </Show>

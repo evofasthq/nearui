@@ -26,8 +26,10 @@ const sizes: Record<LinkSize, string> = {
 };
 
 const underlines: Record<LinkUnderline, string> = {
-  always: "underline decoration-1 underline-offset-2",
-  hover: "underline-offset-2 hover:underline hover:decoration-1",
+  always:
+    "bg-[linear-gradient(currentcolor,currentcolor)] bg-[position:0_96%] bg-[size:100%_1px] bg-no-repeat",
+  hover:
+    "bg-[linear-gradient(currentcolor,currentcolor)] bg-[position:0_96%] bg-[size:0%_1px] bg-no-repeat transition-[background-size,color] duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] hover:bg-[size:100%_1px] motion-reduce:transition-none",
   none: "no-underline",
 };
 
@@ -68,7 +70,7 @@ export function Link(props: LinkProps) {
       href={local.href}
       target={target()}
       rel={rel()}
-      class={`ds-ring inline rounded-sm transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] ${variants[local.variant ?? "default"]} ${sizes[local.size ?? "md"]} ${underlines[local.underline ?? "hover"]} ${local.class ?? ""}`}
+      class={`ds-ring inline rounded-sm transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] active:opacity-70 ${variants[local.variant ?? "default"]} ${sizes[local.size ?? "md"]} ${underlines[local.underline ?? "hover"]} ${local.class ?? ""}`}
     >
       {local.children}
     </a>

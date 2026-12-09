@@ -9,8 +9,8 @@ export type IconButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants = {
   ghost: "text-muted hover:bg-subtle hover:text-ink",
-  outline: "border border-control-border bg-surface text-ink hover:bg-subtle",
-  solid: "bg-primary text-on-primary hover:opacity-90",
+  outline: "border border-control-border bg-surface text-ink shadow-card hover:bg-subtle hover:shadow-popover motion-reduce:hover:shadow-card",
+  solid: "bg-primary text-on-primary shadow-card hover:opacity-90 hover:shadow-popover motion-reduce:hover:shadow-card",
 };
 
 const sizes = {
@@ -26,7 +26,7 @@ export function IconButton(props: IconButtonProps) {
       type={buttonProps.type ?? "button"}
       aria-label={local.label}
       aria-pressed={local.pressed}
-      class={`ds-ring inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-[var(--aui-duration-instant)] disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${variants[local.variant ?? "ghost"]} ${local.pressed ? "bg-subtle text-ink" : ""} ${local.class ?? ""}`}
+      class={`ds-ring ds-press inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md select-none disabled:cursor-not-allowed disabled:opacity-50 ${sizes[local.size ?? "md"]} ${variants[local.variant ?? "ghost"]} ${local.pressed ? "bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" : ""} ${local.class ?? ""}`}
     >
       {local.children}
     </button>

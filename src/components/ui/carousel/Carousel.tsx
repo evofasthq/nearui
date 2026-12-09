@@ -67,7 +67,7 @@ export function Carousel(props: CarouselProps) {
       <Show
         when={count() > 0}
         fallback={
-          <p class="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+          <p class="ds-fade-in rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted shadow-card">
             No slides to show.
           </p>
         }
@@ -114,7 +114,7 @@ export function Carousel(props: CarouselProps) {
                 aria-label={`${index() + 1} of ${count()}: ${slide.label}`}
                 class="w-full shrink-0 snap-center"
               >
-                <div class="rounded-lg border border-border bg-surface p-4">{slide.content}</div>
+                <div class="rounded-lg border border-border bg-surface p-4 shadow-card">{slide.content}</div>
               </div>
             )}
           </For>

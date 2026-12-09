@@ -126,7 +126,7 @@ export function ContextMenu(props: ContextMenuProps) {
             role="menu"
             aria-label={props.label ?? "Context menu"}
             style={{ left: `${position().x}px`, top: `${position().y}px` }}
-            class="fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover"
+            class="ds-enter ds-enter-bottom fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover"
             onContextMenu={(event) => event.preventDefault()}
             onKeyDown={(event) => {
               const list = enabledIndices();
@@ -163,7 +163,7 @@ export function ContextMenu(props: ContextMenuProps) {
                     role="menuitem"
                     tabindex={-1}
                     disabled={item.disabled}
-                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
+                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                       item.danger ? "text-danger" : "text-ink"
                     } hover:bg-subtle focus:bg-subtle`}
                     onClick={() => {

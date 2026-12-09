@@ -220,7 +220,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
         role="dialog"
         aria-label={props.label}
         data-side={resolvedSide()}
-        class={`absolute z-20 max-h-[calc(100dvh_-_2rem)] w-72 max-w-[calc(100vw_-_2rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-3 shadow-popover ${sideClasses[resolvedSide()]} ${
+        class={`ds-fade-in absolute z-20 max-h-[calc(100dvh_-_2rem)] w-72 max-w-[calc(100vw_-_2rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-3 shadow-popover ${sideClasses[resolvedSide()]} ${
           (resolvedSide() === "top" || resolvedSide() === "bottom") && leftOffset() === null
             ? "left-1/2 -translate-x-1/2"
             : ""

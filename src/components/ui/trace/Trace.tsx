@@ -62,7 +62,7 @@ function StatusIcon(props: { status: TraceStatus }) {
 
 export function Trace(props: TraceProps) {
   return (
-    <Collapsible defaultOpen={props.defaultOpen} class={`rounded-lg border border-border bg-surface ${props.class ?? ""}`}>
+    <Collapsible defaultOpen={props.defaultOpen} class={`rounded-lg border border-border bg-surface shadow-card ${props.class ?? ""}`}>
       <CollapsibleTrigger class="group px-3 py-2">
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{props.title ?? "Execution trace"}</span>
         <span class="flex min-w-0 items-center gap-2">
@@ -72,7 +72,7 @@ export function Trace(props: TraceProps) {
           <ChevronDown
             size={14}
             aria-hidden="true"
-            class="shrink-0 text-muted transition-transform duration-[var(--aui-duration-quick)] motion-reduce:transition-none group-data-[state=open]:rotate-180"
+            class="shrink-0 text-muted transition-transform duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] motion-reduce:transition-none group-data-[state=open]:rotate-180"
           />
         </span>
       </CollapsibleTrigger>

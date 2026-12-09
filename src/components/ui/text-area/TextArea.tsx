@@ -25,11 +25,11 @@ export function TextArea(props: TextAreaProps) {
         maxLength={local.maxLength}
         aria-invalid={local.error ? "true" : undefined}
         aria-describedby={local.error || local.hint ? messageId : undefined}
-        class={`ds-ring-inside min-h-20 w-full min-w-0 resize-y rounded-md border ${local.error ? "border-danger" : "border-control-border"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+        class={`ds-ring-inside min-h-20 w-full min-w-0 resize-y rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
       />
       <div class="flex items-start justify-between gap-3">
         <Show when={local.error || local.hint}>
-          <p id={messageId} class={`min-w-0 text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
+          <p id={messageId} class={`ds-fade-in min-w-0 text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
             {local.error ?? local.hint}
           </p>
         </Show>

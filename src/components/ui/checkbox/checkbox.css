@@ -10,7 +10,25 @@
   cursor: pointer;
   transition:
     background-color var(--aui-duration-instant) var(--aui-ease),
-    border-color var(--aui-duration-instant) var(--aui-ease);
+    border-color var(--aui-duration-instant) var(--aui-ease),
+    scale var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-checkbox:not(:disabled):hover {
+  border-color: var(--aui-border-strong);
+}
+
+.ds-checkbox:not(:disabled):active {
+  scale: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-checkbox {
+    transition-duration: 1ms;
+  }
+  .ds-checkbox:not(:disabled):active {
+    scale: 1;
+  }
 }
 
 .ds-checkbox:checked {

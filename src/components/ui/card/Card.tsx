@@ -11,7 +11,7 @@ export type CardProps = {
 
 export function Card(props: CardProps) {
   return (
-    <section class={`rounded-lg border border-border bg-surface ${props.class ?? ""}`}>
+    <section class={`rounded-lg border border-border bg-surface shadow-card ${props.class ?? ""}`}>
       {(props.title || props.description || props.action) && (
         <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3">
           <div class="min-w-0">

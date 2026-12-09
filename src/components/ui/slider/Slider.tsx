@@ -46,7 +46,7 @@ export function Slider(props: SliderProps) {
         onChange={(event) => props.onChange(Number(event.currentTarget.value))}
       />
       <Show when={props.hint}>
-        <p id={`${id}-hint`} class="text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
+        <p id={`${id}-hint`} class="ds-fade-in text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
       </Show>
       <Show when={dragging()}>
         <span class="sr-only" aria-live="polite">{text()}</span>

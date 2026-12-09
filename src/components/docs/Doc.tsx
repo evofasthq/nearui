@@ -56,7 +56,7 @@ export function Page(props: { title: string; lede: string; children: JSX.Element
             aria-selected={view() === "preview"}
             aria-controls={previewPanel}
             tabindex={view() === "preview" ? 0 : -1}
-            class={`ds-ring -mb-px cursor-pointer border-b-2 px-3 py-2 text-base transition-colors duration-[var(--aui-duration-instant)] ${
+            class={`ds-ring -mb-px cursor-pointer select-none border-b-2 px-3 py-2 text-base transition-[border-color,color,opacity] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] active:opacity-70 motion-reduce:active:opacity-100 ${
               view() === "preview" ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
             onClick={() => setView("preview")}
@@ -70,7 +70,7 @@ export function Page(props: { title: string; lede: string; children: JSX.Element
             aria-selected={view() === "code"}
             aria-controls={codePanel}
             tabindex={view() === "code" ? 0 : -1}
-            class={`ds-ring -mb-px cursor-pointer border-b-2 px-3 py-2 text-base transition-colors duration-[var(--aui-duration-instant)] ${
+            class={`ds-ring -mb-px cursor-pointer select-none border-b-2 px-3 py-2 text-base transition-[border-color,color,opacity] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] active:opacity-70 motion-reduce:active:opacity-100 ${
               view() === "code" ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
             onClick={() => setView("code")}

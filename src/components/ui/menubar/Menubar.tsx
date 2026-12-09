@@ -108,8 +108,8 @@ export function Menubar(props: MenubarProps) {
               aria-haspopup="menu"
               aria-expanded={openMenu() === menuIndex()}
               aria-controls={openMenu() === menuIndex() ? `${id}-menu-${menuIndex()}` : undefined}
-              class={`ds-ring cursor-pointer rounded-sm px-2.5 py-1 text-base transition-colors duration-[var(--aui-duration-instant)] ${
-                openMenu() === menuIndex() ? "bg-subtle text-ink" : "text-ink hover:bg-subtle"
+              class={`ds-ring ds-press cursor-pointer rounded-sm px-2.5 py-1 text-base select-none ${
+                openMenu() === menuIndex() ? "bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" : "text-ink hover:bg-subtle"
               }`}
               onFocus={() => setFocusIndex(menuIndex())}
               onPointerEnter={() => {
@@ -153,7 +153,7 @@ export function Menubar(props: MenubarProps) {
                 id={`${id}-menu-${menuIndex()}`}
                 role="menu"
                 aria-label={`${menu.label} menu`}
-                class={`absolute top-full z-30 mt-1 min-w-48 max-w-[calc(100vw_-_1rem)] rounded-md border border-border bg-surface p-1 shadow-popover ${
+                class={`ds-enter ds-enter-bottom absolute top-full z-30 mt-1 min-w-48 max-w-[calc(100vw_-_1rem)] rounded-md border border-border bg-surface p-1 shadow-popover ${
                   menuIndex() === props.menus.length - 1 ? "right-0" : "left-0"
                 }`}
                 onKeyDown={(event) => {
@@ -217,7 +217,7 @@ export function Menubar(props: MenubarProps) {
                             ? `${id}-submenu-${menuIndex()}-${itemIndex()}`
                             : undefined
                         }
-                        class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
+                        class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                           item.danger ? "text-danger" : "text-ink"
                         } hover:bg-subtle focus:bg-subtle ${submenu() === itemIndex() ? "bg-subtle" : ""}`}
                         onPointerEnter={() => {
@@ -253,7 +253,7 @@ export function Menubar(props: MenubarProps) {
                           id={`${id}-submenu-${menuIndex()}-${itemIndex()}`}
                           role="menu"
                           aria-label={item.label}
-                          class={`mt-1 w-full min-w-0 rounded-md border border-border bg-surface p-1 shadow-popover sm:absolute sm:top-0 sm:z-40 sm:-mt-1 sm:w-auto sm:min-w-48 sm:max-w-[calc(100vw_-_1rem)] ${
+                          class={`ds-enter mt-1 w-full min-w-0 rounded-md border border-border bg-surface p-1 shadow-popover sm:absolute sm:top-0 sm:z-40 sm:-mt-1 sm:w-auto sm:min-w-48 sm:max-w-[calc(100vw_-_1rem)] ${
                             submenuSide() === "left" ? "sm:right-full sm:mr-1" : "sm:left-full sm:ml-1"
                           }`}
                           onKeyDown={(event) => {
@@ -302,7 +302,7 @@ export function Menubar(props: MenubarProps) {
                                 tabindex={-1}
                                 data-menubar-submenu={`${menuIndex()}-${itemIndex()}`}
                                 disabled={child.disabled}
-                                class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
+                                class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                                   child.danger ? "text-danger" : "text-ink"
                                 } hover:bg-subtle focus:bg-subtle`}
                                 onClick={() => {

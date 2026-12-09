@@ -8,10 +8,10 @@ export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants = {
-  primary: "bg-primary text-on-primary hover:opacity-90",
-  secondary: "border border-control-border bg-surface text-ink hover:bg-subtle",
+  primary: "bg-primary text-on-primary shadow-card hover:opacity-90 hover:shadow-popover motion-reduce:hover:shadow-card",
+  secondary: "border border-control-border bg-surface text-ink shadow-card hover:bg-subtle hover:shadow-popover motion-reduce:hover:shadow-card",
   ghost: "text-ink hover:bg-subtle",
-  danger: "bg-danger text-on-danger hover:opacity-90",
+  danger: "bg-danger text-on-danger shadow-card hover:opacity-90 hover:shadow-popover motion-reduce:hover:shadow-card",
 };
 
 const sizes = {
@@ -29,7 +29,7 @@ export function Button(props: ButtonProps) {
       type={local.type ?? "button"}
       disabled={local.disabled || local.loading}
       aria-busy={local.loading || undefined}
-      class={`ds-ring inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors duration-[var(--aui-duration-instant)] disabled:cursor-not-allowed ${local.loading ? "" : "disabled:opacity-50"} ${variants[local.variant ?? "primary"]} ${sizes[local.size ?? "md"]} ${local.class ?? ""}`}
+      class={`ds-ring ds-press inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none disabled:cursor-not-allowed ${local.loading ? "" : "disabled:opacity-50"} ${variants[local.variant ?? "primary"]} ${sizes[local.size ?? "md"]} ${local.class ?? ""}`}
     >
       {local.loading && <span class="ds-spinner" aria-hidden="true" />}
       {local.children}

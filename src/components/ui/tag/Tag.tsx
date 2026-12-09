@@ -22,14 +22,14 @@ export function Tag(props: TagProps) {
   return (
     <span
       {...tagProps}
-      class={`inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm px-2 py-0.5 text-sm [overflow-wrap:anywhere] ${tones[local.tone ?? "neutral"]} ${local.class ?? ""}`}
+      class={`ds-pop-in inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm px-2 py-0.5 text-sm ring-1 ring-border ring-inset [overflow-wrap:anywhere] ${tones[local.tone ?? "neutral"]} ${local.class ?? ""}`}
     >
       {local.children}
       <Show when={local.onRemove}>
         <button
           type="button"
           aria-label={local.removeLabel ?? "Remove"}
-          class="ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:bg-surface hover:opacity-100"
+          class="ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] hover:bg-surface hover:opacity-100 active:scale-90 motion-reduce:active:scale-100 motion-reduce:transition-none"
           onClick={() => local.onRemove?.()}
         >
           <X size={12} aria-hidden="true" />
@@ -58,7 +58,7 @@ export function TagInput(props: TagInputProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <label for={id} class="text-base font-medium text-ink">{props.label}</label>
-      <div class="ds-ring-inside flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1">
+      <div class="ds-ring-inside flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
         <For each={props.values}>
           {(value) => <Tag tone="neutral" removeLabel={`Remove ${value}`} onRemove={() => props.onRemove(value)}>{value}</Tag>}
         </For>

@@ -21,7 +21,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
                     </span>
                   }
                 >
-                  <a href={item.href} class="ds-ring rounded-sm text-muted underline-offset-2 hover:text-ink hover:underline">
+                  <a href={item.href} class="ds-ring rounded-sm text-muted underline-offset-2 transition-[color,opacity] duration-[var(--aui-duration-instant)] hover:text-ink hover:underline active:opacity-70">
                     {item.label}
                   </a>
                 </Show>

@@ -11,7 +11,16 @@
   cursor: pointer;
   transition:
     background-color var(--aui-duration-instant) var(--aui-ease),
-    border-color var(--aui-duration-instant) var(--aui-ease);
+    border-color var(--aui-duration-instant) var(--aui-ease),
+    scale var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-switch:not(:disabled):hover {
+  border-color: var(--aui-border-strong);
+}
+
+.ds-switch:not(:disabled):active {
+  scale: 0.95;
 }
 
 .ds-switch::after {
@@ -45,5 +54,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-switch::after {
     transition: none;
+  }
+  .ds-switch:not(:disabled):active {
+    scale: 1;
   }
 }

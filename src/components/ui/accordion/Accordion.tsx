@@ -22,7 +22,7 @@ export function Accordion(props: AccordionProps) {
   };
 
   return (
-    <div class={`divide-y divide-border rounded-lg border border-border bg-surface ${props.class ?? ""}`} aria-label={props.label}>
+    <div class={`divide-y divide-border rounded-lg border border-border bg-surface shadow-card ${props.class ?? ""}`} aria-label={props.label}>
       <For each={props.items}>
         {(item) => {
           const open = () => openIds().includes(item.id);
@@ -35,19 +35,19 @@ export function Accordion(props: AccordionProps) {
                   id={`accordion-${item.id}-trigger`}
                   aria-expanded={open()}
                   aria-controls={panelId}
-                  class="ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink"
+                  class="ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle active:bg-border"
                   onClick={() => toggle(item.id)}
                 >
                   <span class="min-w-0 [overflow-wrap:anywhere]">{item.title}</span>
                   <ChevronDown
                     size={14}
                     aria-hidden="true"
-                    class={`shrink-0 text-muted transition-transform duration-[var(--aui-duration-instant)] ${open() ? "rotate-180" : ""}`}
+                    class={`shrink-0 text-muted transition-transform duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] motion-reduce:transition-none ${open() ? "rotate-180" : ""}`}
                   />
                 </button>
               </h3>
               <Show when={open()}>
-                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class="min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere]">
+                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class="ds-fade-in min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere]">
                   {item.content}
                 </div>
               </Show>

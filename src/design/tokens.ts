@@ -155,6 +155,8 @@ export const patterns = [
   { name: "Pop", className: "ds-motion-pop", note: "Something chosen settles with a small overshoot." },
   { name: "Sheen", className: "ds-motion-sheen", note: "Loading: light sweeps across placeholders." },
   { name: "Twinkle", className: "ds-motion-twinkle", note: "An agent at work: its mark pulses." },
+  { name: "Enter", className: "ds-enter ds-enter-bottom", note: "Panels fade in 4px from their anchor side." },
+  { name: "Press", className: "ds-press", note: "Buttons and thumbs settle to 0.97 while held; disabled controls stay still." },
 ];
 
 export const focusRules = [

@@ -28,8 +28,8 @@ export function Tabs(props: TabsProps) {
               aria-selected={active() === item.id}
               aria-controls={`${base}-panel-${item.id}`}
               tabindex={active() === item.id ? 0 : -1}
-              class={`ds-ring -mb-px max-w-full cursor-pointer border-b-2 px-3 py-2 text-base transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] ${
-                active() === item.id ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink"
+              class={`ds-ring -mb-px max-w-full cursor-pointer border-b-2 px-3 py-2 text-base transition-[border-color,color] duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] [overflow-wrap:anywhere] active:opacity-70 ${
+                active() === item.id ? "border-primary text-ink" : "border-transparent text-muted hover:border-border-strong hover:text-ink"
               }`}
               onClick={() => setActive(item.id)}
               onKeyDown={(event) => {
@@ -61,7 +61,7 @@ export function Tabs(props: TabsProps) {
               id={`${base}-panel-${item.id}`}
               aria-labelledby={`${base}-tab-${item.id}`}
               tabindex={0}
-              class="min-w-0 pt-3 text-base text-muted [overflow-wrap:anywhere]"
+              class="ds-fade-in min-w-0 pt-3 text-base text-muted [overflow-wrap:anywhere]"
             >
               {item.content}
             </div>

@@ -31,7 +31,7 @@ export function Bubble(props: BubbleProps) {
   return (
     <div
       data-variant={variant()}
-      class={`min-w-0 max-w-full px-3 py-2 text-base leading-5 [overflow-wrap:anywhere] ${variants[variant()]} ${corners[corner()]} ${props.class ?? ""}`}
+      class={`ds-fade-in min-w-0 max-w-full px-3 py-2 text-base leading-5 [overflow-wrap:anywhere] ${variants[variant()]} ${corners[corner()]} ${props.class ?? ""}`}
     >
       {props.children}
     </div>

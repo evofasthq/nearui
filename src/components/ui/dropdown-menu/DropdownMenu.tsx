@@ -94,7 +94,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
         aria-haspopup="menu"
         aria-expanded={open()}
         aria-controls={open() ? `${id}-menu` : undefined}
-        class="ds-ring inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink hover:bg-subtle"
+        class="ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" && !open()) {
@@ -104,7 +104,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
         }}
       >
         {props.children}
-        <ChevronDown size={14} aria-hidden="true" class="text-muted" />
+        <ChevronDown size={14} aria-hidden="true" class={`text-muted transition-transform duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] motion-reduce:transition-none ${open() ? "rotate-180" : ""}`} />
       </button>
 
       <Show when={open()}>
@@ -113,7 +113,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
           id={`${id}-menu`}
           role="menu"
           aria-label={props.label}
-          class={`absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "bottom-full mb-1" : "top-full mt-1"} ${panelAlign() === "end" ? "right-0" : "left-0"}`}
+          class={`ds-enter ds-enter-bottom absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "ds-enter-top bottom-full mb-1" : "top-full mt-1"} ${panelAlign() === "end" ? "right-0" : "left-0"}`}
           onKeyDown={(event) => {
             const list = entries()
               .map((item, index) => ({ item, index }))

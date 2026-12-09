@@ -14,7 +14,7 @@ export type ItemProps = Omit<JSX.LiHTMLAttributes<HTMLLIElement>, "title" | "chi
 export function Item(props: ItemProps) {
   const [local, itemProps] = splitProps(props, ["title", "description", "media", "actions", "class"]);
   return (
-    <li {...itemProps} class={`flex min-w-0 items-start gap-3 px-4 py-3 ${local.class ?? ""}`}>
+    <li {...itemProps} class={`flex min-w-0 items-start gap-3 border-b border-border px-4 py-3 last:border-b-0 ${local.class ?? ""}`}>
       {local.media && <span class="flex shrink-0 items-center">{local.media}</span>}
       <div class="min-w-0 flex-1">
         <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{local.title}</p>
