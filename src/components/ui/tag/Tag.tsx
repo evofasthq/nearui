@@ -1,5 +1,6 @@
-import { For, Show, splitProps, type JSX } from "solid-js";
-import { X } from "lucide-solid";
+import { For, Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { X } from "@lucide/solid";
 
 export type TagProps = {
   children: JSX.Element;
@@ -18,7 +19,8 @@ const tones = {
 };
 
 export function Tag(props: TagProps) {
-  const [local, tagProps] = splitProps(props, ["children", "tone", "removeLabel", "onRemove", "class"]);
+  const local = props;
+  const tagProps = omit(props, "children", "tone", "removeLabel", "onRemove", "class");
   return (
     <span
       {...tagProps}

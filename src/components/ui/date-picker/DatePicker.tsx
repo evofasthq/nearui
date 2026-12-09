@@ -1,5 +1,5 @@
-import { createEffect, createSignal, createUniqueId, onCleanup, Show } from "solid-js";
-import { CalendarDays, X } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, Show } from "solid-js";
+import { CalendarDays, X } from "@lucide/solid";
 import { Calendar } from "../calendar/Calendar";
 import { Label } from "../label/Label";
 
@@ -59,8 +59,10 @@ export function DatePicker(props: DatePickerProps) {
     close(true);
   };
 
-  createEffect(() => {
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+    if (!isOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
@@ -86,21 +88,25 @@ export function DatePicker(props: DatePickerProps) {
     document.addEventListener("focusin", handleFocusIn, true);
     document.addEventListener("keydown", handleKeyDown);
 
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("pointerdown", handlePointerDown, true);
       document.removeEventListener("focusin", handleFocusIn, true);
       document.removeEventListener("keydown", handleKeyDown);
-    });
-  });
+    };
+    },
+  );
 
-  createEffect(() => {
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+    if (!isOpen) return;
     requestAnimationFrame(() => {
       if (!open()) return;
       const target = panelEl?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]');
       (target ?? panelEl)?.focus({ preventScroll: true });
     });
-  });
+    },
+  );
 
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
@@ -112,7 +118,7 @@ export function DatePicker(props: DatePickerProps) {
           type="button"
           disabled={props.disabled}
           aria-haspopup="dialog"
-          aria-expanded={open()}
+          aria-expanded={(open() ? "true" : "false")}
           aria-controls={open() ? panelId : undefined}
           class={`ds-ring ds-press flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink shadow-card select-none hover:border-border-strong hover:bg-subtle focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
             selected() ? "pr-9" : ""

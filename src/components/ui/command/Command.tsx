@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
-import { Search } from "lucide-solid";
+import { Search } from "@lucide/solid";
 
 export type CommandItem = {
   label: string;
@@ -63,13 +63,16 @@ export function Command(props: CommandProps) {
     setActiveIndex(entries[next].index);
   };
 
-  createEffect(() => {
-    const entries = filtered();
-    setActiveIndex(entries.findIndex((item) => !item.disabled));
-  });
+  createEffect(
+    () => filtered(),
+    (entries) => {
+      setActiveIndex(entries.findIndex((item) => !item.disabled));
+    },
+  );
 
-  createEffect(() => {
-    const index = activeIndex();
+  createEffect(
+    () => activeIndex(),
+    (index) => {
     queueMicrotask(() => {
       const option = list?.querySelector<HTMLElement>(`[data-command-index="${index}"]`);
       if (!list || !option) return;
@@ -78,7 +81,8 @@ export function Command(props: CommandProps) {
       if (optionRect.top < listRect.top) list.scrollTop -= listRect.top - optionRect.top;
       else if (optionRect.bottom > listRect.bottom) list.scrollTop += optionRect.bottom - listRect.bottom;
     });
-  });
+    },
+  );
 
   const run = (item: CommandItem) => {
     if (item.disabled) return;
@@ -151,8 +155,8 @@ export function Command(props: CommandProps) {
                     <div
                       id={`${base}-option-${entry.index}`}
                       role="option"
-                      aria-selected={activeIndex() === entry.index}
-                      aria-disabled={entry.item.disabled || undefined}
+                      aria-selected={(activeIndex() === entry.index ? "true" : "false")}
+                      aria-disabled={(entry.item.disabled ? "true" : undefined)}
                       data-command-index={entry.index}
                       class={`flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${
                         entry.item.disabled ? "cursor-not-allowed opacity-50" : "text-ink"

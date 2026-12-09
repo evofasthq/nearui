@@ -1,4 +1,5 @@
-import { createSignal, createUniqueId, For, Show, type JSX } from "solid-js";
+import { createSignal, createUniqueId, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type TabItem = { id: string; label: string; content: JSX.Element };
 
@@ -25,7 +26,7 @@ export function Tabs(props: TabsProps) {
               type="button"
               role="tab"
               id={`${base}-tab-${item.id}`}
-              aria-selected={active() === item.id}
+              aria-selected={(active() === item.id ? "true" : "false")}
               aria-controls={`${base}-panel-${item.id}`}
               tabindex={active() === item.id ? 0 : -1}
               class={`ds-ring -mb-px max-w-full cursor-pointer border-b-2 px-3 py-2 text-base transition-[border-color,color] duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] [overflow-wrap:anywhere] active:opacity-70 ${

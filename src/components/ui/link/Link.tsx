@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type LinkVariant = "default" | "muted" | "danger" | "inherit";
 export type LinkSize = "sm" | "md" | "lg";
@@ -34,26 +35,16 @@ const underlines: Record<LinkUnderline, string> = {
 };
 
 export function Link(props: LinkProps) {
-  const [local, anchorProps] = splitProps(props, [
-    "href",
-    "variant",
-    "size",
-    "underline",
-    "external",
-    "class",
-    "children",
-    "target",
-    "rel",
-    "ref",
-  ]);
+  const local = props;
+  const anchorProps = omit(props, "href", "variant", "size", "underline", "external", "class", "children", "target", "rel", "ref");
 
   const target = () => local.target ?? (local.external ? "_blank" : undefined);
 
   // A new tab must never hand the opener over or leak the referrer.
   const rel = () => {
-    if (target() !== "_blank") return local.rel;
+    if (target() !== "_blank") return typeof local.rel === "string" ? local.rel : undefined;
     const tokens = new Set(
-      (local.rel ?? "")
+      (typeof local.rel === "string" ? local.rel : "")
         .split(/\s+/)
         .filter((token) => token && token.toLowerCase() !== "opener")
         .map((token) => token.toLowerCase()),
@@ -70,7 +61,7 @@ export function Link(props: LinkProps) {
       href={local.href}
       target={target()}
       rel={rel()}
-      class={`ds-ring inline rounded-sm transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] active:opacity-70 ${variants[local.variant ?? "default"]} ${sizes[local.size ?? "md"]} ${underlines[local.underline ?? "hover"]} ${local.class ?? ""}`}
+      class={`ds-ring inline rounded-sm transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] active:opacity-70 ${variants[local.variant ?? "default"]} ${sizes[local.size ?? "md"]} ${underlines[local.underline ?? "hover"]} ${typeof local.class === "string" ? local.class : ""}`}
     >
       {local.children}
     </a>

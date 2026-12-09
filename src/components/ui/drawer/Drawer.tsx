@@ -1,5 +1,6 @@
-import { createUniqueId, Show, type JSX } from "solid-js";
-import { X } from "lucide-solid";
+import { createUniqueId, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { X } from "@lucide/solid";
 import { useModalFocus } from "../use-modal-focus";
 
 export type DrawerProps = {
@@ -40,7 +41,7 @@ export function Drawer(props: DrawerProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}
-          aria-describedby={props.description ? `${id}-description` : undefined}
+          aria-describedby={props.description ? `${id}}-description` : undefined}
           tabindex={-1}
           class={`ds-enter ds-enter-bottom relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-0 sm:h-fit sm:max-h-[80dvh] sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
         >

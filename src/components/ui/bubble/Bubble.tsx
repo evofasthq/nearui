@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type BubbleVariant = "user" | "assistant" | "system";
 export type BubbleCorner = "start" | "end" | "none";

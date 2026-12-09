@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, For } from "solid-js";
-import { ChevronLeft, ChevronRight } from "lucide-solid";
+import { ChevronLeft, ChevronRight } from "@lucide/solid";
 
 export type CalendarProps = {
   /** Controlled selected date. Omit to let the calendar own it. */
@@ -48,13 +48,15 @@ export function Calendar(props: CalendarProps) {
   };
   const todayKey = dateKey(startOfDay(new Date()));
 
-  createEffect(() => {
-    const value = props.value;
-    if (!value) return;
-    const day = startOfDay(value);
-    setFocused(day);
-    setVisibleMonth(startOfMonth(day));
-  });
+  createEffect(
+    () => props.value,
+    (value) => {
+      if (!value) return;
+      const day = startOfDay(value);
+      setFocused(day);
+      setVisibleMonth(startOfMonth(day));
+    },
+  );
 
   const days = createMemo(() => {
     const monthStart = startOfMonth(visibleMonth());
@@ -203,7 +205,7 @@ export function Calendar(props: CalendarProps) {
                       }}
                       type="button"
                       role="gridcell"
-                      aria-selected={isSelected()}
+                      aria-selected={(isSelected() ? "true" : "false")}
                       aria-current={isToday() ? "date" : undefined}
                       aria-label={day.toLocaleDateString(undefined, {
                         weekday: "long",

@@ -1,4 +1,5 @@
-import { For, type JSX } from "solid-js";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type ToggleOption = { value: string; label: string; icon?: JSX.Element };
 
@@ -27,7 +28,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
             <button
               ref={(element) => (buttons[index()] = element)}
               type="button"
-              aria-pressed={on()}
+              aria-pressed={(on() ? "true" : "false")}
               class={`ds-ring ds-press inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 on() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
               }`}

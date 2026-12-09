@@ -1,4 +1,5 @@
-import { createSignal, createUniqueId, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createSignal, createUniqueId, onCleanup, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type ResizableProps = {
   start: JSX.Element;
@@ -30,12 +31,12 @@ export function Resizable(props: ResizableProps) {
   const query = typeof window === "undefined" ? undefined : window.matchMedia("(min-width: 640px)");
   const [wide, setWide] = createSignal(query?.matches ?? true);
 
-  onMount(() => {
+  onSettled(() => {
     const media = query;
     if (!media) return;
     const update = () => setWide(media.matches);
     media.addEventListener("change", update);
-    onCleanup(() => media.removeEventListener("change", update));
+    return () => media.removeEventListener("change", update);
   });
 
   let container: HTMLDivElement | undefined;

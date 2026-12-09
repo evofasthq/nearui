@@ -9,7 +9,7 @@ import {
   FileVideo,
   Paperclip,
   X,
-} from "lucide-solid";
+} from "@lucide/solid";
 
 export type AttachmentKind =
   | "image"
@@ -75,7 +75,7 @@ function kindOf(file: AttachmentFile): AttachmentKind {
 }
 
 function AttachmentIcon(props: { kind: AttachmentKind }) {
-  const common = { size: 16, "aria-hidden": true, class: "text-muted" } as const;
+  const common = { size: 16, "aria-hidden": "true", class: "text-muted" } as const;
   switch (props.kind) {
     case "image":
       return <FileImage {...common} />;

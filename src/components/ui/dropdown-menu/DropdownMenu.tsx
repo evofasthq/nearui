@@ -1,5 +1,6 @@
-import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, type JSX } from "solid-js";
-import { Check, ChevronDown } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Check, ChevronDown } from "@lucide/solid";
 
 export type MenuItem = {
   label: string;
@@ -49,27 +50,33 @@ export function DropdownMenu(props: DropdownMenuProps) {
     setPanelSide(!fitsBelow && fitsAbove ? "above" : "below");
   };
 
-  createEffect(() => {
-    if (!open()) {
-      setPanelAlign("start");
-      setPanelSide("below");
-      return;
-    }
-    queueMicrotask(placePanel);
-    window.addEventListener("resize", placePanel);
-    onCleanup(() => window.removeEventListener("resize", placePanel));
-  });
-
-  createEffect(() => {
-    if (!open()) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (panel && !panel.contains(event.target as Node) && event.target !== trigger && !trigger?.contains(event.target as Node)) {
-        close(false);
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) {
+        setPanelAlign("start");
+        setPanelSide("below");
+        return;
       }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    onCleanup(() => document.removeEventListener("pointerdown", onPointerDown));
-  });
+      queueMicrotask(placePanel);
+      window.addEventListener("resize", placePanel);
+      return () => window.removeEventListener("resize", placePanel);
+    },
+  );
+
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
+      const onPointerDown = (event: PointerEvent) => {
+        if (panel && !panel.contains(event.target as Node) && event.target !== trigger && !trigger?.contains(event.target as Node)) {
+          close(false);
+        }
+      };
+      document.addEventListener("pointerdown", onPointerDown);
+      return () => document.removeEventListener("pointerdown", onPointerDown);
+    },
+  );
 
   const focusItem = (position: number) => {
     const list = entries()
@@ -82,9 +89,12 @@ export function DropdownMenu(props: DropdownMenuProps) {
     panel?.querySelector<HTMLButtonElement>(`[data-menu-index="${entry.index}"]`)?.focus();
   };
 
-  createEffect(() => {
-    if (open()) queueMicrotask(() => focusItem(0));
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (isOpen) queueMicrotask(() => focusItem(0));
+    },
+  );
 
   return (
     <div class={`relative inline-flex ${props.class ?? ""}`}>
@@ -92,8 +102,8 @@ export function DropdownMenu(props: DropdownMenuProps) {
         ref={trigger}
         type="button"
         aria-haspopup="menu"
-        aria-expanded={open()}
-        aria-controls={open() ? `${id}-menu` : undefined}
+        aria-expanded={(open() ? "true" : "false")}
+        aria-controls={open() ? `${id}}-menu` : undefined}
         class="ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
@@ -153,7 +163,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
                       data-menu-item
                       data-menu-index={entries().indexOf(item)}
                       disabled={item.disabled}
-                      aria-checked={item.checked === undefined ? undefined : item.checked}
+                      aria-checked={(item.checked === undefined) ? undefined : (item.checked ? "true" : "false")}
                       class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
                         item.danger ? "text-danger" : "text-ink"
                       } hover:bg-subtle focus:bg-subtle`}

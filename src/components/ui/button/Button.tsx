@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import "../spinner/spinner.css";
 
 export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -21,14 +22,15 @@ const sizes = {
 };
 
 export function Button(props: ButtonProps) {
-  const [local, buttonProps] = splitProps(props, ["variant", "size", "loading", "class", "children", "type", "disabled", "ref"]);
+  const local = props;
+  const buttonProps = omit(props, "variant", "size", "loading", "class", "children", "type", "disabled", "ref");
   return (
     <button
       {...buttonProps}
       ref={local.ref}
       type={local.type ?? "button"}
       disabled={local.disabled || local.loading}
-      aria-busy={local.loading || undefined}
+      aria-busy={(local.loading ? "true" : undefined)}
       class={`ds-ring ds-press inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none disabled:cursor-not-allowed ${local.loading ? "" : "disabled:opacity-50"} ${variants[local.variant ?? "primary"]} ${sizes[local.size ?? "md"]} ${local.class ?? ""}`}
     >
       {local.loading && <span class="ds-spinner" aria-hidden="true" />}

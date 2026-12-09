@@ -5,11 +5,9 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "types": ["vite/client"],
     "strict": true,
-    // Off deliberately: TS does not treat `use:reveal` as a reference to the
-    // imported `reveal`, so it flags every directive import as unused.
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,

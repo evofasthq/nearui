@@ -1,11 +1,12 @@
-import { createUniqueId, Show, type JSX } from "solid-js";
+import { createUniqueId, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Label } from "../label/Label";
 
 /** ARIA/id contract for the control rendered by the children render prop. */
 export type FieldControl = {
   id: string;
   required: boolean;
-  "aria-required": true | undefined;
+  "aria-required": "true" | undefined;
   "aria-invalid": "true" | undefined;
   "aria-describedby": string | undefined;
 };
@@ -33,7 +34,7 @@ export function Field(props: FieldProps) {
       return Boolean(props.required);
     },
     get "aria-required"() {
-      return props.required ? true : undefined;
+      return props.required ? "true" : undefined;
     },
     get "aria-invalid"() {
       return props.error ? "true" : undefined;

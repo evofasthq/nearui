@@ -1,4 +1,5 @@
-import { Show, splitProps, type JSX } from "solid-js";
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type LabelProps = JSX.LabelHTMLAttributes<HTMLLabelElement> & {
   /** Shows a danger-toned marker that is hidden from assistive technology. */
@@ -6,7 +7,8 @@ export type LabelProps = JSX.LabelHTMLAttributes<HTMLLabelElement> & {
 };
 
 export function Label(props: LabelProps) {
-  const [local, labelProps] = splitProps(props, ["required", "class", "children"]);
+  const local = props;
+  const labelProps = omit(props, "required", "class", "children");
 
   return (
     <label

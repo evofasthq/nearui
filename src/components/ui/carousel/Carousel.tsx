@@ -1,5 +1,6 @@
-import { createSignal, createUniqueId, For, Show, type JSX } from "solid-js";
-import { ChevronLeft, ChevronRight } from "lucide-solid";
+import { createSignal, createUniqueId, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import { IconButton } from "../icon-button/IconButton";
 
 export type CarouselSlide = {

@@ -1,5 +1,6 @@
-import { createUniqueId, Show, type JSX } from "solid-js";
-import { X } from "lucide-solid";
+import { createUniqueId, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { X } from "@lucide/solid";
 import { useModalFocus } from "../use-modal-focus";
 
 export type SheetSide = "left" | "right" | "top" | "bottom";
@@ -50,7 +51,7 @@ export function Sheet(props: SheetProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}
-          aria-describedby={props.description ? `${id}-description` : undefined}
+          aria-describedby={props.description ? `${id}}-description` : undefined}
           tabindex={-1}
           data-side={props.side ?? "right"}
           class={`ds-enter absolute flex flex-col overflow-hidden bg-surface shadow-popover ${sides[props.side ?? "right"]} ${props.class ?? ""}`}

@@ -11,16 +11,16 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "lucide-solid": "^1.89.0",
+    "@lucide/solid": "1.89.0",
+    "@solidjs/web": "^2.0.5",
     "shiki": "^4.6.1",
-    "solid-js": "^1.9.20",
-    "solid-transition-group": "^0.3.0"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^7.3.8",
-    "vite-plugin-solid": "^2.11.17"
+    "vite": "^8.4.2"
   }
 }

@@ -185,7 +185,7 @@ export const primitiveNav: PrimitiveGroup[] = [
         id: "icon-button",
         label: "Icon button",
         view: IconButtonPreview,
-        code: `import { Plus } from "lucide-solid";
+        code: `import { Plus } from "@lucide/solid";
 import { IconButton } from "../../components/ui";
 
 <IconButton label="Add member" variant="outline">
@@ -218,8 +218,7 @@ import { IconButton } from "../../components/ui";
   {(control) => <input {...control} />}
 </FormField>`,
       },
-      {
-        id: "text-field",
+      { id: "text-field",
         label: "Text field",
         view: TextFieldPreview,
         code: `import { createSignal } from "solid-js";
@@ -236,8 +235,7 @@ const [email, setEmail] = createSignal("");
   hint="Used only for workspace alerts."
 />`,
       },
-      {
-        id: "text-area",
+      { id: "text-area",
         label: "Text area",
         view: TextAreaPreview,
         code: `import { createSignal } from "solid-js";
@@ -253,8 +251,7 @@ const [note, setNote] = createSignal("");
   onInput={(event) => setNote(event.currentTarget.value)}
 />`,
       },
-      {
-        id: "select",
+      { id: "select",
         label: "Select",
         view: SelectPreview,
         code: `import { For, createSignal } from "solid-js";
@@ -272,8 +269,7 @@ const [region, setRegion] = createSignal("eu-west");
   </For>
 </Select>`,
       },
-      {
-        id: "checkbox",
+      { id: "checkbox",
         label: "Checkbox",
         view: CheckboxPreview,
         code: `import { createSignal } from "solid-js";
@@ -288,8 +284,7 @@ const [digest, setDigest] = createSignal(true);
   onChange={(event) => setDigest(event.currentTarget.checked)}
 />`,
       },
-      {
-        id: "switch",
+      { id: "switch",
         label: "Switch",
         view: SwitchPreview,
         code: `import { createSignal } from "solid-js";
@@ -304,8 +299,7 @@ const [live, setLive] = createSignal(false);
   onChange={(event) => setLive(event.currentTarget.checked)}
 />`,
       },
-      {
-        id: "radio",
+      { id: "radio",
         label: "Radio",
         view: RadioPreview,
         code: `import { createSignal } from "solid-js";
@@ -328,8 +322,7 @@ const [invite, setInvite] = createSignal("admins");
   onChange={() => setInvite("everyone")}
 />`,
       },
-      {
-        id: "number-input",
+      { id: "number-input",
         label: "Number input",
         view: NumberInputPreview,
         code: `import { createSignal } from "solid-js";
@@ -346,8 +339,7 @@ const [replicas, setReplicas] = createSignal(2);
   onChange={setReplicas}
 />`,
       },
-      {
-        id: "slider",
+      { id: "slider",
         label: "Slider",
         view: SliderPreview,
         code: `import { createSignal } from "solid-js";
@@ -365,8 +357,7 @@ const [threshold, setThreshold] = createSignal(65);
   onChange={setThreshold}
 />`,
       },
-      {
-        id: "tag-input",
+      { id: "tag-input",
         label: "Tag input",
         view: TagInputPreview,
         code: `import { createSignal } from "solid-js";
@@ -381,8 +372,7 @@ const [tags, setTags] = createSignal(["billing"]);
   onRemove={(value) => setTags(tags().filter((tag) => tag !== value))}
 />`,
       },
-      {
-        id: "toggle-group",
+      { id: "toggle-group",
         label: "Toggle group",
         view: ToggleGroupPreview,
         code: `import { createSignal } from "solid-js";
@@ -514,8 +504,7 @@ const [columns, setColumns] = createSignal(["density"]);
 <Badge tone="success" dot>Connected</Badge>
 <Badge tone="warning">Needs attention</Badge>`,
       },
-      {
-        id: "rating",
+      { id: "rating",
         label: "Rating",
         view: RatingPreview,
         code: `import { createSignal } from "solid-js";
@@ -600,8 +589,7 @@ pushToast({
       },
     ],
   },
-  {
-    group: "Disclosure",
+  { group: "Disclosure",
     preview: true,
     items: [
       {
@@ -620,8 +608,7 @@ const [open, setOpen] = createSignal(false);
       },
     ],
   },
-  {
-    group: "Navigation",
+  { group: "Navigation",
     preview: true,
     items: [
       {
@@ -671,8 +658,7 @@ const [view, setView] = createSignal("list");
   ]}
 />`,
       },
-      {
-        id: "pagination",
+      { id: "pagination",
         label: "Pagination",
         view: PaginationPreview,
         code: `import { createSignal } from "solid-js";
@@ -930,8 +916,7 @@ const [page, setPage] = createSignal(1);
       },
     ],
   },
-  {
-    group: "Overlays",
+  { group: "Overlays",
     preview: true,
     items: [
       {
@@ -986,7 +971,7 @@ const [open, setOpen] = createSignal(false);
         id: "tooltip",
         label: "Tooltip",
         view: TooltipPreview,
-        code: `import { Copy } from "lucide-solid";
+        code: `import { Copy } from "@lucide/solid";
 import { IconButton, Tooltip } from "../../components/ui";
 
 <Tooltip label="Copy link">

@@ -1,13 +1,11 @@
-import {
-  createContext,
+import { createContext,
   createEffect,
   createSignal,
   createUniqueId,
   onCleanup,
   Show,
-  useContext,
-  type JSX,
-} from "solid-js";
+  useContext } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type HoverCardSide = "top" | "bottom" | "left" | "right";
 
@@ -102,8 +100,10 @@ export function HoverCard(props: HoverCardProps) {
     }, props.closeDelay ?? 140);
   };
 
-  createEffect(() => {
-    if (!isOpen()) return;
+  createEffect(
+    () => isOpen(),
+    (isOpenNow) => {
+    if (!isOpenNow) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -119,11 +119,12 @@ export function HoverCard(props: HoverCardProps) {
 
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
-    });
-  });
+    };
+    },
+  );
 
   onCleanup(cancelTimers);
 
@@ -141,7 +142,7 @@ export function HoverCard(props: HoverCardProps) {
   };
 
   return (
-    <HoverCardContext.Provider value={context}>
+    <HoverCardContext value={context}>
       <div
         ref={setRoot}
         class={`relative inline-flex ${props.class ?? ""}`}
@@ -154,7 +155,7 @@ export function HoverCard(props: HoverCardProps) {
       >
         {props.children}
       </div>
-    </HoverCardContext.Provider>
+    </HoverCardContext>
   );
 }
 
@@ -183,9 +184,10 @@ export function HoverCardContent(props: HoverCardContentProps) {
   const [leftOffset, setLeftOffset] = createSignal<number | null>(null);
   let content: HTMLDivElement | undefined;
 
-  createEffect(() => {
-    if (!card.isOpen()) return;
-    const requested = props.side ?? "bottom";
+  createEffect(
+    () => ({ open: card.isOpen(), side: props.side ?? "bottom" }),
+    ({ open, side: requested }) => {
+    if (!open) return;
     setResolvedSide(requested);
     setLeftOffset(null);
     queueMicrotask(() => {
@@ -210,7 +212,8 @@ export function HoverCardContent(props: HoverCardContentProps) {
         setResolvedSide("right");
       }
     });
-  });
+    },
+  );
 
   return (
     <Show when={card.isOpen()}>

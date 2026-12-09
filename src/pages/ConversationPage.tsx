@@ -1,4 +1,4 @@
-import { createSignal, Index, onCleanup, Show } from "solid-js";
+import { createSignal, For, onCleanup, Show } from "solid-js";
 import type { ChainOfThoughtStep } from "../components/reasoning";
 import { ChainOfThought, Reasoning } from "../components/reasoning";
 import { ToolCall } from "../components/tool-call/ToolCall";
@@ -258,7 +258,7 @@ export default function ConversationPage() {
                   when={messages().length > 0}
                   fallback={<ConversationEmptyState />}
                 >
-                  <Index each={messages()}>
+                  <For each={messages()} keyed={false}>
                     {(message) => (
                       <Message from={message().role}>
                         <Show when={activityMessages().has(message().id)}>
@@ -297,7 +297,7 @@ export default function ConversationPage() {
                         </Show>
                       </Message>
                     )}
-                  </Index>
+                  </For>
                 </Show>
               </ConversationContent>
               <ConversationScrollButton />

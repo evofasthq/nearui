@@ -1,5 +1,6 @@
-import { For, type JSX } from "solid-js";
-import { Star } from "lucide-solid";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Star } from "@lucide/solid";
 import "./rating.css";
 
 export type RatingSize = "sm" | "md" | "lg";
@@ -101,8 +102,8 @@ export function Rating(props: RatingProps) {
       role="radiogroup"
       aria-label={label()}
       aria-orientation="horizontal"
-      aria-readonly={props.readOnly || undefined}
-      aria-disabled={props.disabled || undefined}
+      aria-readonly={(props.readOnly ? "true" : undefined)}
+      aria-disabled={(props.disabled ? "true" : undefined)}
       data-size={props.size ?? "md"}
       class={`ds-rating ${props.class ?? ""}`}
     >
@@ -112,9 +113,9 @@ export function Rating(props: RatingProps) {
             ref={(element) => (stars[index()] = element)}
             type="button"
             role="radio"
-            aria-checked={value() === star}
+            aria-checked={(value() === star ? "true" : "false")}
             aria-label={star === 1 ? "1 star" : `${star} stars`}
-            tabIndex={tabIndex(index())}
+            tabindex={tabIndex(index())}
             disabled={props.disabled}
             data-filled={star <= value() ? "true" : "false"}
             class="ds-ring ds-rating__star"

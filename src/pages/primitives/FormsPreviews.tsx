@@ -69,7 +69,7 @@ export function TextAreaPreview() {
           label="Run description"
           placeholder="What should this run do?"
           value={note()}
-          maxLength={160}
+          maxlength={160}
           hint="Shown in the run list."
           onInput={(event) => setNote(event.currentTarget.value)}
         />
@@ -308,7 +308,7 @@ export function FormExamplePreview() {
             label="Run description"
             placeholder="What should this run do?"
             value={note()}
-            maxLength={160}
+            maxlength={160}
             hint="Shown in the run list."
             onInput={(event) => setNote(event.currentTarget.value)}
           />

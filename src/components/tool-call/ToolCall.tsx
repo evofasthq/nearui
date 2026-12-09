@@ -1,4 +1,5 @@
-import { createSignal, createUniqueId, Match, Show, Switch, type JSX } from "solid-js";
+import { createSignal, createUniqueId, Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   Ban,
   ChevronDown,
@@ -7,7 +8,7 @@ import {
   Clock3,
   LoaderCircle,
   Wrench,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { CopyButton } from "../copy-button/CopyButton";
 import "./tool-call.css";
 
@@ -182,7 +183,7 @@ export function ToolCall(props: ToolCallProps) {
           type="button"
           class="ds-tool-call__header"
           id={headerId}
-          aria-expanded={expanded()}
+          aria-expanded={(expanded() ? "true" : "false")}
           aria-controls={panelId}
           onClick={toggle}
         >
@@ -219,7 +220,7 @@ export function ToolCall(props: ToolCallProps) {
                   />
                 </Show>
               </div>
-              <pre class="ds-tool-call__payload ds-tool-call__payload--error" tabIndex={0}>
+              <pre class="ds-tool-call__payload ds-tool-call__payload--error" tabindex={0}>
                 <code>{errorText()}</code>
               </pre>
             </section>
@@ -241,7 +242,7 @@ export function ToolCall(props: ToolCallProps) {
                   />
                 </Show>
               </div>
-              <pre class="ds-tool-call__payload" tabIndex={0}>
+              <pre class="ds-tool-call__payload" tabindex={0}>
                 <code>{stringifyPayload(props.input)}</code>
               </pre>
             </section>
@@ -263,7 +264,7 @@ export function ToolCall(props: ToolCallProps) {
                   />
                 </Show>
               </div>
-              <pre class="ds-tool-call__payload" tabIndex={0}>
+              <pre class="ds-tool-call__payload" tabindex={0}>
                 <code>{stringifyPayload(props.output)}</code>
               </pre>
             </section>

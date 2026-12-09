@@ -1,5 +1,5 @@
-import { createEffect, createSignal, createUniqueId, For, onCleanup, Show } from "solid-js";
-import { ChevronDown } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import { ChevronDown } from "@lucide/solid";
 
 export type NavigationMenuLink = {
   label: string;
@@ -41,8 +41,10 @@ export function NavigationMenu(props: NavigationMenuProps) {
     }
   };
 
-  createEffect(() => {
-    if (openIndex() === null) return;
+  createEffect(
+    () => openIndex(),
+    (index) => {
+    if (index === null) return;
 
     const onPointerDown = (event: PointerEvent) => {
       if (!nav?.contains(event.target as Node)) close(false);
@@ -56,11 +58,12 @@ export function NavigationMenu(props: NavigationMenuProps) {
 
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
-    });
-  });
+    };
+    },
+  );
 
   return (
     <nav ref={nav} aria-label={props.label} class={`min-w-0 ${props.class ?? ""}`}>
@@ -87,8 +90,8 @@ export function NavigationMenu(props: NavigationMenuProps) {
                     ref={(element) => (disclosureButtons[index()] = element)}
                     type="button"
                     aria-label={`Show ${item.label} links`}
-                    aria-expanded={openIndex() === index()}
-                    aria-controls={openIndex() === index() ? `${id}-panel-${index()}` : undefined}
+                    aria-expanded={(openIndex() === index() ? "true" : "false")}
+                    aria-controls={openIndex() === index() ? `${id}}-panel-${index()}` : undefined}
                     class="ds-ring ds-press inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
                     onClick={() => {
                       if (openIndex() === index()) close();

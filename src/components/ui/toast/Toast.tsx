@@ -1,5 +1,5 @@
 import { createSignal, For, Show } from "solid-js";
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-solid";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "@lucide/solid";
 import "./toast.css";
 
 export type ToastTone = "info" | "success" | "warning" | "danger";

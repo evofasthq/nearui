@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import "./chat-composer.css";
 import Menu from "./Menu";
 import type {
@@ -276,11 +276,14 @@ export default function ChatComposer(props: ChatComposerProps) {
     setLines(Math.min(maxLines(), Math.max(minLines(), Math.round(content / lineHeight))));
   }
 
-  createEffect(() => measureLines());
+  createEffect(
+    () => ({ text: value(), recording: props.recording }),
+    () => measureLines(),
+  );
 
   // Re-measure when the composer narrows or widens (rotation, split view),
   // otherwise the draft keeps the line count from its old width.
-  onMount(() => {
+  onSettled(() => {
     const input = visibleInput;
     if (!input || typeof ResizeObserver === "undefined") return;
     let lastWidth = input.offsetWidth;
@@ -291,12 +294,14 @@ export default function ChatComposer(props: ChatComposerProps) {
       measureLines();
     });
     observer.observe(input);
-    onCleanup(() => observer.disconnect());
+    return () => observer.disconnect();
   });
 
   // Recording: reveal transcript word by word (320ms) and feed the trace (120ms).
-  createEffect(() => {
-    if (!props.recording) {
+  createEffect(
+    () => props.recording,
+    (recording) => {
+    if (!recording) {
       setHeard("");
       setLevels(Array.from({ length: TRACE_BARS }, () => 0));
       return;
@@ -313,17 +318,19 @@ export default function ChatComposer(props: ChatComposerProps) {
         shown < words.length && Math.random() > 0.3 ? 0.3 + Math.random() * 0.7 : 0;
       setLevels((prev) => [...prev.slice(1), next]);
     }, 120);
-    onCleanup(() => {
+    return () => {
       clearInterval(wordTimer);
       clearInterval(levelTimer);
-    });
-  });
+    };
+    },
+  );
 
   // Model swap: morph the face and animate the button width (460ms).
   let lastModel: string | undefined;
-  createEffect(() => {
-    const id = currentModel().id;
-    if (lastModel === undefined) {
+  createEffect(
+    () => currentModel().id,
+    (id, previous) => {
+    if (previous === undefined || lastModel === undefined) {
       lastModel = id;
       return;
     }
@@ -331,7 +338,7 @@ export default function ChatComposer(props: ChatComposerProps) {
     lastModel = id;
     setMorph("model");
     const timer = setTimeout(() => setMorph(null), 520);
-    onCleanup(() => clearTimeout(timer));
+    const cleanupMorph = () => clearTimeout(timer);
 
     const button = modelBtn;
     if (!button) return;
@@ -345,21 +352,25 @@ export default function ChatComposer(props: ChatComposerProps) {
       }
     }
     lastModelWidth = width;
-  });
+    return cleanupMorph;
+    },
+  );
   let lastModelWidth = 0;
 
-  createEffect(() => {
-    const id = currentApproval().id;
-    if (lastApproval === undefined) {
+  createEffect(
+    () => currentApproval().id,
+    (id, previous) => {
+      if (previous === undefined || lastApproval === undefined) {
+        lastApproval = id;
+        return;
+      }
+      if (lastApproval === id) return;
       lastApproval = id;
-      return;
-    }
-    if (lastApproval === id) return;
-    lastApproval = id;
-    setMorph("approval");
-    const timer = setTimeout(() => setMorph(null), 520);
-    onCleanup(() => clearTimeout(timer));
-  });
+      setMorph("approval");
+      const timer = setTimeout(() => setMorph(null), 520);
+      return () => clearTimeout(timer);
+    },
+  );
   let lastApproval: string | undefined;
 
   function send() {
@@ -597,7 +608,7 @@ export default function ChatComposer(props: ChatComposerProps) {
               class="ccc__message"
               value={value()}
               readonly
-              tabIndex={-1}
+              tabindex={-1}
               aria-hidden="true"
               inert
               dir="auto"
@@ -640,7 +651,7 @@ export default function ChatComposer(props: ChatComposerProps) {
                 class="ccc__icon-btn"
                 aria-label="Add"
                 aria-haspopup="menu"
-                aria-expanded={openMenu() === "add"}
+                aria-expanded={(openMenu() === "add" ? "true" : "false")}
                 onClick={() => selectMenu("add")}
               >
                 <Plus />
@@ -650,7 +661,7 @@ export default function ChatComposer(props: ChatComposerProps) {
                 type="button"
                 class="ccc__approval"
                 aria-haspopup="listbox"
-                aria-expanded={openMenu() === "approval"}
+                aria-expanded={(openMenu() === "approval" ? "true" : "false")}
                 onClick={() => selectMenu("approval")}
               >
                 <span class="ccc__approval-face" data-morph={morph() === "approval" || undefined}>
@@ -672,7 +683,7 @@ export default function ChatComposer(props: ChatComposerProps) {
                   type="button"
                   class="ccc__model"
                   aria-haspopup="listbox"
-                  aria-expanded={openMenu() === "model"}
+                  aria-expanded={(openMenu() === "model" ? "true" : "false")}
                   onClick={() => selectMenu("model")}
                 >
                   <span class="ccc__model-face" data-morph={morph() === "model" || undefined}>
@@ -835,7 +846,7 @@ export default function ChatComposer(props: ChatComposerProps) {
             type="button"
             class="ccc__row ccc__row--folder"
             aria-haspopup="listbox"
-            aria-expanded={openMenu() === "folder"}
+            aria-expanded={(openMenu() === "folder" ? "true" : "false")}
             onClick={() => selectMenu("folder")}
           >
             <span class="ccc__folder" aria-hidden="true">
@@ -851,7 +862,7 @@ export default function ChatComposer(props: ChatComposerProps) {
               type="button"
               class="ccc__row ccc__row--apps"
               aria-haspopup="menu"
-              aria-expanded={openMenu() === "apps"}
+              aria-expanded={(openMenu() === "apps" ? "true" : "false")}
               onClick={() => selectMenu("apps")}
             >
               Connect apps

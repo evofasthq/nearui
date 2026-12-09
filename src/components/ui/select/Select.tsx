@@ -1,5 +1,6 @@
-import { splitProps, type JSX } from "solid-js";
-import { ChevronDown } from "lucide-solid";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChevronDown } from "@lucide/solid";
 
 export type SelectProps = JSX.SelectHTMLAttributes<HTMLSelectElement> & {
   label: string;
@@ -8,7 +9,8 @@ export type SelectProps = JSX.SelectHTMLAttributes<HTMLSelectElement> & {
 };
 
 export function Select(props: SelectProps) {
-  const [local, selectProps] = splitProps(props, ["label", "hint", "error", "class", "id", "required"]);
+  const local = props;
+  const selectProps = omit(props, "label", "hint", "error", "class", "id", "required");
   const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const messageId = `${id}-message`;
 
@@ -23,7 +25,7 @@ export function Select(props: SelectProps) {
           {...selectProps}
           id={id}
           required={local.required}
-          aria-invalid={local.error ? "true" : undefined}
+          aria-invalid={(local.error) ? "true" : undefined}
           aria-describedby={local.error || local.hint ? messageId : undefined}
           class={`ds-ring-inside h-9 w-full cursor-pointer appearance-none rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
         />

@@ -6,7 +6,7 @@ import {
   CircleDashed,
   CircleSlash,
   LoaderCircle,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible/Collapsible";
 
 export type TraceStatus = "pending" | "running" | "complete" | "error" | "skipped";

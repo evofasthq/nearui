@@ -1,5 +1,6 @@
-import { createEffect, createSignal, createUniqueId, onCleanup, Show, type JSX } from "solid-js";
-import { Brain, ChevronDown } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, onCleanup, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Brain, ChevronDown } from "@lucide/solid";
 import { createDisclosure, formatDuration } from "./utils";
 import "./reasoning.css";
 
@@ -58,11 +59,11 @@ export function Reasoning(props: ReasoningProps) {
 
   // Streaming lifecycle: start the clock on stream, record the duration and
   // auto-close the panel once when the stream finishes before the user sees it.
-  createEffect(() => {
-    const next = streaming();
-    if (next === lastStreaming) return;
-    const wasStreaming = lastStreaming;
-    lastStreaming = next;
+  createEffect(
+    () => streaming(),
+    (next, previous) => {
+    if (previous === undefined || next === previous) return;
+    const wasStreaming = previous;
 
     if (next) {
       window.clearTimeout(closeTimer);
@@ -86,7 +87,8 @@ export function Reasoning(props: ReasoningProps) {
       hasAutoClosed = true;
       setOpen(false);
     }, AUTO_CLOSE_DELAY);
-  });
+    },
+  );
 
   onCleanup(() => window.clearTimeout(closeTimer));
 
@@ -112,14 +114,13 @@ export function Reasoning(props: ReasoningProps) {
         type="button"
         class="ds-ring aui-reasoning__trigger"
         aria-label={`${props.label ?? "Reasoning"}: ${summary()}`}
-        aria-expanded={isOpen()}
+        aria-expanded={(isOpen() ? "true" : "false")}
         aria-controls={panelId}
         onClick={handleToggle}
       >
         <Brain class="aui-reasoning__icon" size={16} aria-hidden="true" />
         <span
-          class="aui-reasoning__summary"
-          classList={{ "aui-reasoning__summary--streaming": streaming() }}
+          class={`aui-reasoning__summary${streaming() ? " aui-reasoning__summary--streaming" : ""}`}
         >
           {summary()}
         </span>
@@ -132,7 +133,7 @@ export function Reasoning(props: ReasoningProps) {
           class="aui-reasoning__panel"
           role="region"
           aria-label={`${props.label ?? "Reasoning"} content`}
-          aria-busy={streaming()}
+          aria-busy={(streaming() ? "true" : "false")}
         >
           <div class="aui-reasoning__content">
             {typeof props.children === "string" ? (

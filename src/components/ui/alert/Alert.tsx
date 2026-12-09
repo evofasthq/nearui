@@ -1,5 +1,6 @@
-import { Show, splitProps, type JSX } from "solid-js";
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-solid";
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "@lucide/solid";
 
 export type AlertProps = {
   tone?: "info" | "success" | "warning" | "danger";
@@ -25,7 +26,8 @@ function ToneMark(props: { tone: NonNullable<AlertProps["tone"]> }) {
 }
 
 export function Alert(props: AlertProps) {
-  const [local, alertProps] = splitProps(props, ["tone", "title", "children", "action", "onDismiss", "class"]);
+  const local = props;
+  const alertProps = omit(props, "tone", "title", "children", "action", "onDismiss", "class");
   const tone = () => local.tone ?? "info";
 
   return (

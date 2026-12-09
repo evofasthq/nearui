@@ -1,5 +1,6 @@
-import { createEffect, createMemo, createSignal, For, Show, type JSX } from "solid-js";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-solid";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "@lucide/solid";
 import { EmptyState } from "../empty-state/EmptyState";
 import { Pagination } from "../pagination/Pagination";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "../table/Table";
@@ -80,18 +81,24 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   });
   const columnCount = () => props.columns.length + (props.selectable ? 1 : 0);
 
-  createEffect(() => {
-    if (page() > pageCount()) setPage(pageCount());
-  });
+  createEffect(
+    () => ({ page: page(), count: pageCount() }),
+    ({ page: current, count }) => {
+      if (current > count) setPage(count);
+    },
+  );
 
   const selectedCount = () => selected().size;
   const pageKeys = () => pageRows().map((row) => props.rowKey(row));
   const allSelected = () => pageKeys().length > 0 && pageKeys().every((key) => selected().has(key));
   const someSelected = () => pageKeys().some((key) => selected().has(key));
 
-  createEffect(() => {
-    if (selectAllRef) selectAllRef.indeterminate = someSelected() && !allSelected();
-  });
+  createEffect(
+    () => ({ some: someSelected(), all: allSelected() }),
+    ({ some, all }) => {
+      if (selectAllRef) selectAllRef.indeterminate = some && !all;
+    },
+  );
 
   const emitSelection = (next: Set<string>) => {
     setSelected(next);
@@ -196,7 +203,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             when={sortedRows().length > 0}
             fallback={
               <TableRow>
-                <TableCell colSpan={columnCount()}>
+                <TableCell colspan={columnCount()}>
                   <EmptyState title={empty().title} description={empty().description} action={empty().action} icon={empty().icon} />
                 </TableCell>
               </TableRow>
@@ -207,7 +214,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 <TableRow
                   hover
                   selected={props.selectable ? selected().has(props.rowKey(row)) : undefined}
-                  aria-selected={props.selectable ? selected().has(props.rowKey(row)) : undefined}
+                  aria-selected={(props.selectable) ? (selected().has(props.rowKey(row)) ? "true" : "false") : undefined}
                 >
                   <Show when={props.selectable}>
                     <TableCell class="w-10">

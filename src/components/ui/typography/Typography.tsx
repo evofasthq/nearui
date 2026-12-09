@@ -1,5 +1,5 @@
-import { For, splitProps, type JSX } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { For, omit } from "solid-js";
+import { dynamic, type JSX } from "@solidjs/web";
 
 export type TypographySize = "xs" | "sm" | "base" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
@@ -25,18 +25,18 @@ export type HeadingProps = JSX.HTMLAttributes<HTMLHeadingElement> & {
 };
 
 export function Heading(props: HeadingProps) {
-  const [local, headingProps] = splitProps(props, ["level", "size", "class", "children"]);
-  const tag = () => `h${local.level ?? 2}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  const local = props;
+  const headingProps = omit(props, "level", "size", "class", "children");
+  const Tag = dynamic(() => `h${local.level ?? 2}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6");
   const size = () => local.size ?? headingSizes[(local.level ?? 2) - 1];
 
   return (
-    <Dynamic
-      component={tag()}
+    <Tag
       {...headingProps}
       class={`${sizes[size()]} font-semibold tracking-tight text-ink [overflow-wrap:anywhere] ${local.class ?? ""}`}
     >
       {local.children}
-    </Dynamic>
+    </Tag>
   );
 }
 
@@ -47,7 +47,8 @@ export type ParagraphProps = JSX.HTMLAttributes<HTMLParagraphElement> & {
 };
 
 export function Paragraph(props: ParagraphProps) {
-  const [local, paragraphProps] = splitProps(props, ["size", "tone", "class", "children"]);
+  const local = props;
+  const paragraphProps = omit(props, "size", "tone", "class", "children");
   const tone = () => (local.tone === "muted" ? "text-muted" : "text-ink");
 
   return (
@@ -67,7 +68,8 @@ export type BlockquoteProps = JSX.BlockquoteHTMLAttributes<HTMLQuoteElement> & {
 };
 
 export function Blockquote(props: BlockquoteProps) {
-  const [local, quoteProps] = splitProps(props, ["attribution", "class", "children"]);
+  const local = props;
+  const quoteProps = omit(props, "attribution", "class", "children");
   return (
     <blockquote
       {...quoteProps}
@@ -89,7 +91,8 @@ export type InlineCodeProps = JSX.HTMLAttributes<HTMLElement> & {
 };
 
 export function InlineCode(props: InlineCodeProps) {
-  const [local, codeProps] = splitProps(props, ["class", "children"]);
+  const local = props;
+  const codeProps = omit(props, "class", "children");
   return (
     <code
       {...codeProps}
@@ -107,14 +110,14 @@ export type ListProps = {
 };
 
 export function List(props: ListProps) {
+  const Tag = dynamic(() => (props.ordered ? "ol" : "ul") as "ol" | "ul");
   return (
-    <Dynamic
-      component={props.ordered ? "ol" : "ul"}
+    <Tag
       class={`${props.ordered ? "list-decimal" : "list-disc"} space-y-1 pl-4 text-base text-ink marker:text-muted ${props.class ?? ""}`}
     >
       <For each={props.items}>
         {(item) => <li class="pl-0.5 [overflow-wrap:anywhere]">{item}</li>}
       </For>
-    </Dynamic>
+    </Tag>
   );
 }

@@ -1,5 +1,5 @@
 import { createSignal, For } from "solid-js";
-import { Bold, Search } from "lucide-solid";
+import { Bold, Search } from "@lucide/solid";
 import { Page } from "../../../components/docs/Doc";
 import { Button } from "../../../components/ui/button/Button";
 import { ButtonGroup } from "../../../components/ui/button-group/ButtonGroup";
@@ -174,7 +174,7 @@ export function ButtonGroupPreview() {
               <Button
                 variant={range() === option.value ? "primary" : "secondary"}
                 size="sm"
-                aria-pressed={range() === option.value}
+                aria-pressed={(range() === option.value ? "true" : "false")}
                 onClick={() => setRange(option.value)}
               >
                 {option.label}

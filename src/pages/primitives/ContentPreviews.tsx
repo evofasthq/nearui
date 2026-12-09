@@ -40,7 +40,7 @@ export function CardPreview() {
             <Button
               variant="ghost"
               size="sm"
-              aria-expanded={detailsOpen()}
+              aria-expanded={(detailsOpen() ? "true" : "false")}
               aria-controls="card-details"
               onClick={() => setDetailsOpen((open) => !open)}
             >

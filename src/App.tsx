@@ -1,6 +1,6 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
-import { Moon, Search, Sun } from "lucide-solid";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { dynamicComponent } from "@solidjs/web";
+import { Moon, Search, Sun } from "@lucide/solid";
 import { PreviewCodeProvider } from "./components/docs/Doc";
 import { BrandMark } from "./components/app-shell/BrandMark";
 import { Breadcrumb, type Crumb } from "./components/ui/breadcrumb/Breadcrumb";
@@ -27,30 +27,40 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = createSignal(false);
   const [searchTrigger, setSearchTrigger] = createSignal<HTMLButtonElement | undefined>(undefined);
 
-  createEffect(() => {
-    document.documentElement.classList.toggle("dark", dark());
-  });
+  createEffect(
+    () => dark(),
+    (value) => {
+      document.documentElement.classList.toggle("dark", value);
+    },
+  );
 
-  createEffect(() => {
-    const onHashChange = () => setRoute(readRoute());
-    window.addEventListener("hashchange", onHashChange);
-    onCleanup(() => window.removeEventListener("hashchange", onHashChange));
-  });
+  createEffect(
+    () => undefined,
+    () => {
+      const onHashChange = () => setRoute(readRoute());
+      window.addEventListener("hashchange", onHashChange);
+      return () => window.removeEventListener("hashchange", onHashChange);
+    },
+  );
 
   const current = () => allItems.find((item) => item.path === route());
   const currentGroup = () => nav.find((group) => group.items.some((item) => item.path === route()));
   const isPrimitive = createMemo(() => currentGroup()?.preview === true);
 
-  createEffect(() => {
-    const item = current();
-    if (!item) {
-      window.history.replaceState(null, "", "#/");
-      setRoute("/");
-      return;
-    }
-    document.title = `${item.label} · nearui`;
-    window.scrollTo(0, 0);
-  });
+  const CurrentView = dynamicComponent(() => current()?.view ?? Overview);
+
+  createEffect(
+    () => current(),
+    (item) => {
+      if (!item) {
+        window.history.replaceState(null, "", "#/");
+        setRoute("/");
+        return;
+      }
+      document.title = `${item.label} · nearui`;
+      window.scrollTo(0, 0);
+    },
+  );
 
   const go = (path: string) => {
     if (route() === path) {
@@ -71,17 +81,20 @@ export default function App() {
     queueMicrotask(() => trigger?.focus());
   };
 
-  createEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        if (paletteOpen()) closePalette();
-        else openPalette();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    onCleanup(() => window.removeEventListener("keydown", onKeyDown));
-  });
+  createEffect(
+    () => undefined,
+    () => {
+      const onKeyDown = (event: KeyboardEvent) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          if (paletteOpen()) closePalette();
+          else openPalette();
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    },
+  );
 
   const sidebarGroups: SidebarGroup[] = nav.map((group) => ({
     label: group.group,
@@ -132,7 +145,7 @@ export default function App() {
       type="button"
       class="ds-ring flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-2.5 text-left text-base text-placeholder shadow-card transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle sm:max-w-64"
       aria-haspopup="dialog"
-      aria-expanded={paletteOpen()}
+      aria-expanded={(paletteOpen() ? "true" : "false")}
       onClick={openPalette}
     >
       <Search size={14} aria-hidden="true" class="shrink-0" />
@@ -184,9 +197,9 @@ export default function App() {
 
         <main class="min-w-0 flex-1">
           <PreviewCodeProvider code={current()?.code} doc={isPrimitive() ? componentDocs[current()!.id as PrimitiveId] : undefined}>
-            <Show when={isPrimitive()} fallback={<Dynamic component={current()?.view ?? Overview} />}>
+            <Show when={isPrimitive()} fallback={<CurrentView />}>
               <PrimitivesProvider>
-                <Dynamic component={current()?.view ?? Overview} />
+                <CurrentView />
               </PrimitivesProvider>
             </Show>
           </PreviewCodeProvider>

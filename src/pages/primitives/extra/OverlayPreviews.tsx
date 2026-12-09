@@ -1,5 +1,5 @@
 import { createSignal, For } from "solid-js";
-import { Copy, Play, Trash2 } from "lucide-solid";
+import { Copy, Play, Trash2 } from "@lucide/solid";
 import { Page } from "../../../components/docs/Doc";
 import { Badge } from "../../../components/ui/badge/Badge";
 import { Button } from "../../../components/ui/button/Button";

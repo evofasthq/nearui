@@ -1,13 +1,11 @@
-import {
-  createContext,
+import { createContext,
   createRenderEffect,
   createSignal,
   createUniqueId,
-  splitProps,
+  omit,
   useContext,
-  type Accessor,
-  type JSX,
-} from "solid-js";
+  type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import "./collapsible.css";
 
 export type CollapsibleProps = {
@@ -92,7 +90,7 @@ export function Collapsible(props: CollapsibleProps) {
   };
 
   return (
-    <CollapsibleContext.Provider value={context}>
+    <CollapsibleContext value={context}>
       <div
         id={props.id}
         data-state={open() ? "open" : "closed"}
@@ -101,20 +99,14 @@ export function Collapsible(props: CollapsibleProps) {
       >
         {props.children}
       </div>
-    </CollapsibleContext.Provider>
+    </CollapsibleContext>
   );
 }
 
 export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   const context = useCollapsibleContext();
-  const [local, buttonProps] = splitProps(props, [
-    "class",
-    "children",
-    "onClick",
-    "onKeyDown",
-    "disabled",
-    "ref",
-  ]);
+  const local = props;
+  const buttonProps = omit(props, "class", "children", "onClick", "onKeyDown", "disabled", "ref");
 
   const isDisabled = () => context.disabled() || Boolean(local.disabled);
 
@@ -129,9 +121,9 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       type="button"
       id={context.triggerId}
       disabled={isDisabled()}
-      aria-expanded={context.open()}
+      aria-expanded={(context.open() ? "true" : "false")}
       aria-controls={context.contentId}
-      aria-disabled={isDisabled() || undefined}
+      aria-disabled={(isDisabled() ? "true" : undefined)}
       data-state={context.open() ? "open" : "closed"}
       data-disabled={isDisabled() ? "true" : undefined}
       class={`ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${local.class ?? ""}`}
@@ -160,22 +152,20 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
 
 export function CollapsibleContent(props: CollapsibleContentProps) {
   const context = useCollapsibleContext();
-  const [local, contentProps] = splitProps(props, [
-    "class",
-    "children",
-    "role",
-    "aria-labelledby",
-    "ref",
-  ]);
+  const local = props;
+  const contentProps = omit(props, "class", "children", "role", "aria-labelledby", "ref");
 
   let contentEl: HTMLDivElement | undefined;
 
-  createRenderEffect(() => {
-    if (context.open()) return;
+  createRenderEffect(
+    () => context.open(),
+    (isOpen) => {
+    if (isOpen) return;
     if (typeof document === "undefined" || !contentEl) return;
     const active = document.activeElement;
     if (active instanceof Node && contentEl.contains(active)) context.focusTrigger();
-  });
+    },
+  );
 
   return (
     <div

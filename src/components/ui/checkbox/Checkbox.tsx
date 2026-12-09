@@ -1,5 +1,6 @@
-import { splitProps, type JSX } from "solid-js";
-import { Check } from "lucide-solid";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Check } from "@lucide/solid";
 import "./checkbox.css";
 
 export type CheckboxProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type"> & {
@@ -8,7 +9,8 @@ export type CheckboxProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "typ
 };
 
 export function Checkbox(props: CheckboxProps) {
-  const [local, inputProps] = splitProps(props, ["label", "description", "class", "disabled"]);
+  const local = props;
+  const inputProps = omit(props, "label", "description", "class", "disabled");
   return (
     <label class={`group inline-flex max-w-full cursor-pointer items-start gap-2.5 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
       <span class="relative mt-0.5 inline-flex shrink-0">

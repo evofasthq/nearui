@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import { createEffect } from "solid-js";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -15,8 +15,10 @@ type ModalFocusOptions = {
  * to the element that opened it. Shared by AlertDialog, Sheet, and Drawer.
  */
 export function useModalFocus(options: ModalFocusOptions) {
-  createEffect(() => {
-    if (!options.open()) return;
+  createEffect(
+    () => options.open(),
+    (open) => {
+    if (!open) return;
 
     const previous = document.activeElement as HTMLElement | null;
     const items = Array.from(options.panel()?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
@@ -52,9 +54,10 @@ export function useModalFocus(options: ModalFocusOptions) {
     };
 
     document.addEventListener("keydown", onKeyDown);
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("keydown", onKeyDown);
       previous?.focus();
-    });
-  });
+    };
+    },
+  );
 }

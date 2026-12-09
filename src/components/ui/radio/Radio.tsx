@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import "./radio.css";
 
 export type RadioProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type"> & {
@@ -7,7 +8,8 @@ export type RadioProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type">
 };
 
 export function Radio(props: RadioProps) {
-  const [local, inputProps] = splitProps(props, ["label", "description", "class", "disabled"]);
+  const local = props;
+  const inputProps = omit(props, "label", "description", "class", "disabled");
   return (
     <label class={`group inline-flex max-w-full cursor-pointer items-start gap-2.5 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
       <input {...inputProps} type="radio" disabled={local.disabled} class="ds-ring ds-radio mt-0.5" />

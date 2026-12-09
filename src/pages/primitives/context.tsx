@@ -1,10 +1,8 @@
-import {
-  createContext,
+import { createContext,
   createSignal,
   useContext,
   type ParentProps,
-  type Setter,
-} from "solid-js";
+  type Setter } from "solid-js";
 import { Toaster } from "../../components/ui";
 
 export const regions = ["eu-west", "us-east", "ap-south"];
@@ -147,10 +145,10 @@ const PrimitivesContext = createContext<PrimitivesState>();
 export function PrimitivesProvider(props: ParentProps) {
   const state = createPrimitivesState();
   return (
-    <PrimitivesContext.Provider value={state}>
+    <PrimitivesContext value={state}>
       {props.children}
       <Toaster />
-    </PrimitivesContext.Provider>
+    </PrimitivesContext>
   );
 }
 

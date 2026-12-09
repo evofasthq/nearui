@@ -1,5 +1,6 @@
-import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, type JSX } from "solid-js";
-import { Portal } from "solid-js/web";
+import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import { Portal } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 
 export type ContextMenuItem = {
   label: string;
@@ -55,8 +56,10 @@ export function ContextMenu(props: ContextMenuProps) {
     buttons[list[next].index]?.focus();
   };
 
-  createEffect(() => {
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+    if (!isOpen) return;
 
     queueMicrotask(() => {
       if (!panel) return;
@@ -77,11 +80,12 @@ export function ContextMenu(props: ContextMenuProps) {
     };
     window.addEventListener("scroll", onScrollOrResize, true);
     window.addEventListener("resize", onScrollOrResize);
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("scroll", onScrollOrResize, true);
       window.removeEventListener("resize", onScrollOrResize);
-    });
-  });
+    };
+    },
+  );
 
   return (
     <div

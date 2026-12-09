@@ -1,4 +1,5 @@
-import { For, type JSX } from "solid-js";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type SegmentedOption = { value: string; label: string; icon?: JSX.Element };
 
@@ -29,7 +30,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
               ref={(element) => (buttons[index()] = element)}
               type="button"
               role="radio"
-              aria-checked={selected()}
+              aria-checked={(selected() ? "true" : "false")}
               tabindex={selected() ? 0 : -1}
               class={`ds-ring ds-press inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 selected() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"

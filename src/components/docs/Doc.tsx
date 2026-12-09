@@ -1,5 +1,5 @@
 import { createContext, createSignal, createUniqueId, Show, useContext } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { ComponentReference } from "./ComponentReference";
 import { CodeBlock } from "../code-block/CodeBlock";
 import type { ComponentDoc } from "../../pages/primitives/componentDocs";
@@ -9,9 +9,9 @@ const PreviewDocContext = createContext<() => ComponentDoc | undefined>(() => un
 
 export function PreviewCodeProvider(props: { code?: string; doc?: ComponentDoc; children: JSX.Element }) {
   return (
-    <PreviewCodeContext.Provider value={() => props.code}>
-      <PreviewDocContext.Provider value={() => props.doc}>{props.children}</PreviewDocContext.Provider>
-    </PreviewCodeContext.Provider>
+    <PreviewCodeContext value={() => props.code}>
+      <PreviewDocContext value={() => props.doc}>{props.children}</PreviewDocContext>
+    </PreviewCodeContext>
   );
 }
 
@@ -53,7 +53,7 @@ export function Page(props: { title: string; lede: string; children: JSX.Element
             id={previewTab}
             type="button"
             role="tab"
-            aria-selected={view() === "preview"}
+            aria-selected={(view() === "preview" ? "true" : "false")}
             aria-controls={previewPanel}
             tabindex={view() === "preview" ? 0 : -1}
             class={`ds-ring -mb-px cursor-pointer select-none border-b-2 px-3 py-2 text-base transition-[border-color,color,opacity] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] active:opacity-70 motion-reduce:active:opacity-100 ${
@@ -67,7 +67,7 @@ export function Page(props: { title: string; lede: string; children: JSX.Element
             id={codeTab}
             type="button"
             role="tab"
-            aria-selected={view() === "code"}
+            aria-selected={(view() === "code" ? "true" : "false")}
             aria-controls={codePanel}
             tabindex={view() === "code" ? 0 : -1}
             class={`ds-ring -mb-px cursor-pointer select-none border-b-2 px-3 py-2 text-base transition-[border-color,color,opacity] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] active:opacity-70 motion-reduce:active:opacity-100 ${

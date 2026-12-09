@@ -1,13 +1,10 @@
-import {
-  createEffect,
+import { createEffect,
   createMemo,
   createSignal,
   createUniqueId,
   For,
-  onCleanup,
-  Show,
-} from "solid-js";
-import { ChevronDown } from "lucide-solid";
+  Show } from "solid-js";
+import { ChevronDown } from "@lucide/solid";
 
 export type ComboboxOption = { value: string; label: string; disabled?: boolean };
 
@@ -45,10 +42,13 @@ export function Combobox(props: ComboboxProps) {
   let rootEl: HTMLDivElement | undefined;
   let inputEl: HTMLInputElement | undefined;
 
-  createEffect(() => {
-    if (open()) return;
-    setQuery(selectedLabel());
-  });
+  createEffect(
+    () => ({ open: open(), label: selectedLabel() }),
+    ({ open: isOpen, label }) => {
+      if (isOpen) return;
+      setQuery(label);
+    },
+  );
 
   const filtered = createMemo(() => {
     if (query() === selectedLabel()) return props.options;
@@ -57,10 +57,12 @@ export function Combobox(props: ComboboxProps) {
     return props.options.filter((option) => option.label.toLowerCase().includes(needle));
   });
 
-  createEffect(() => {
-    filtered();
-    setActive(0);
-  });
+  createEffect(
+    () => filtered(),
+    () => {
+      setActive(0);
+    },
+  );
 
   const emit = (next: string | null) => {
     if (props.value === undefined) setInternalValue(next);
@@ -75,24 +77,30 @@ export function Combobox(props: ComboboxProps) {
     inputEl?.focus();
   };
 
-  createEffect(() => {
-    if (!open()) return;
-    document.getElementById(`${base}-option-${active()}`)?.scrollIntoView({ block: "nearest" });
-  });
+  createEffect(
+    () => ({ open: open(), active: active() }),
+    ({ open: isOpen, active: current }) => {
+      if (!isOpen) return;
+      document.getElementById(`${base}-option-${current}`)?.scrollIntoView({ block: "nearest" });
+    },
+  );
 
-  createEffect(() => {
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (rootEl?.contains(target)) return;
-      setOpen(false);
-    };
+      const onPointerDown = (event: PointerEvent) => {
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (rootEl?.contains(target)) return;
+        setOpen(false);
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, true);
-    onCleanup(() => document.removeEventListener("pointerdown", onPointerDown, true));
-  });
+      document.addEventListener("pointerdown", onPointerDown, true);
+      return () => document.removeEventListener("pointerdown", onPointerDown, true);
+    },
+  );
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -146,7 +154,7 @@ export function Combobox(props: ComboboxProps) {
           role="combobox"
           autocomplete="off"
           spellcheck={false}
-          aria-expanded={open()}
+          aria-expanded={(open() ? "true" : "false")}
           aria-controls={open() ? listboxId : undefined}
           aria-haspopup="listbox"
           aria-autocomplete="list"
@@ -194,8 +202,8 @@ export function Combobox(props: ComboboxProps) {
                     <div
                       id={`${base}-option-${index()}`}
                       role="option"
-                      aria-selected={option.value === currentValue()}
-                      aria-disabled={option.disabled || undefined}
+                      aria-selected={(option.value === currentValue() ? "true" : "false")}
+                      aria-disabled={(option.disabled ? "true" : undefined)}
                       class={`mx-1 flex items-center gap-2 rounded-sm px-2 py-1.5 text-base transition-[background-color,color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] [overflow-wrap:anywhere] ${
                         option.disabled
                           ? "cursor-not-allowed text-muted opacity-50"

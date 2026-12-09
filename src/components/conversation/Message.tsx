@@ -1,4 +1,5 @@
-import { createMemo, For, Show, type JSX } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { FileText, ImageIcon } from "./icons";
 import { CodeBlock } from "../code-block/CodeBlock";
 export { copyText } from "../copy-button/clipboard";

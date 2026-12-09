@@ -1,16 +1,12 @@
-import {
-  createContext,
+import { createContext,
   createEffect,
   createSignal,
-  on,
-  onCleanup,
-  onMount,
+  onSettled,
   Show,
   useContext,
-  type Accessor,
-  type JSX,
-} from "solid-js";
-import { Portal } from "solid-js/web";
+  type Accessor } from "solid-js";
+import { Portal } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { ArrowDown, ChatBubble } from "./icons";
 import { createParticleField, type ParticleField } from "./particles";
 import "./conversation.css";
@@ -98,13 +94,11 @@ export function Conversation(props: ConversationProps) {
   }
 
   createEffect(
-    on(
-      () => props.followKey,
-      (value, previous) => {
-        if (previous === undefined || value === previous) return;
-        jumpToBottom(false);
-      },
-    ),
+    () => props.followKey,
+    (value, previous) => {
+      if (previous === undefined || value === previous) return;
+      jumpToBottom(false);
+    },
   );
 
   function onScroll() {
@@ -123,7 +117,7 @@ export function Conversation(props: ConversationProps) {
     stick = false;
   }
 
-  onMount(() => {
+  onSettled(() => {
     const viewport = viewportEl;
     if (!viewport) return;
 
@@ -152,7 +146,7 @@ export function Conversation(props: ConversationProps) {
     });
     observer.observe(viewport, { childList: true, characterData: true, subtree: true });
 
-    onCleanup(() => {
+    return () => {
       observer.disconnect();
       motion.removeEventListener("change", onMotionChange);
       if (followFrame) cancelAnimationFrame(followFrame);
@@ -161,20 +155,20 @@ export function Conversation(props: ConversationProps) {
       particleResponse?.removeAttribute("data-particle-active");
       field?.destroy();
       field = null;
-    });
+    };
   });
 
   const api: ConversationApi = { atBottom, overlay, scrollToBottom };
 
   return (
-    <ConversationContext.Provider value={api}>
+    <ConversationContext value={api}>
       <div class={`cnv ${props.class ?? ""}`}>
         <div
           ref={(el) => (viewportEl = el)}
           class="cnv__viewport"
           role="log"
           aria-label="Conversation"
-          tabIndex={0}
+          tabindex={0}
           onScroll={onScroll}
           onWheel={(event) => { if (event.deltaY < 0) interruptFollow(); }}
           onTouchStart={interruptFollow}
@@ -187,7 +181,7 @@ export function Conversation(props: ConversationProps) {
         </Show>
         <div ref={(el) => setOverlay(el)} class="cnv__overlay" />
       </div>
-    </ConversationContext.Provider>
+    </ConversationContext>
   );
 }
 

@@ -1,5 +1,6 @@
-import { createSignal, createUniqueId, For, Match, Show, Switch, type JSX } from "solid-js";
-import { Brain, Check, ChevronDown, CircleAlert, CircleDashed, LoaderCircle } from "lucide-solid";
+import { createSignal, createUniqueId, For, Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Brain, Check, ChevronDown, CircleAlert, CircleDashed, LoaderCircle } from "@lucide/solid";
 import { createDisclosure } from "./utils";
 import "./reasoning.css";
 
@@ -101,7 +102,7 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
       <button
         type="button"
         class="ds-ring aui-cot__header"
-        aria-expanded={isOpen()}
+        aria-expanded={(isOpen() ? "true" : "false")}
         aria-controls={panelId}
         onClick={toggle}
       >
@@ -147,7 +148,7 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
                         <button
                           type="button"
                           class="ds-ring aui-cot__step-toggle"
-                          aria-expanded={open()}
+                          aria-expanded={(open() ? "true" : "false")}
                           aria-controls={detailsId}
                           onClick={() => toggleStep(step)}
                         >

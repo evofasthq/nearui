@@ -1,5 +1,6 @@
-import { createEffect, createSignal, createUniqueId, For, onCleanup, onMount, Show, type JSX } from "solid-js";
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from "@lucide/solid";
 import { Tooltip } from "../tooltip/Tooltip";
 
 export type SidebarItem = {
@@ -87,16 +88,18 @@ export function Sidebar(props: SidebarProps) {
       closeMobile();
     }
   };
-  onMount(() => {
+  onSettled(() => {
     const query = window.matchMedia("(min-width: 768px)");
     const update = () => setIsDesktop(query.matches);
     update();
     query.addEventListener("change", update);
-    onCleanup(() => query.removeEventListener("change", update));
+    return () => query.removeEventListener("change", update);
   });
 
-  createEffect(() => {
-    if (!mobileOpen() || isDesktop()) return;
+  createEffect(
+    () => ({ open: mobileOpen(), desktop: isDesktop() }),
+    ({ open, desktop }) => {
+    if (!open || desktop) return;
     const aside = asideEl;
     if (!aside) return;
 
@@ -130,11 +133,12 @@ export function Sidebar(props: SidebarProps) {
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-    });
-  });
+    };
+    },
+  );
 
   return (
     <div class={`flex min-h-0 flex-col md:flex-row ${props.class ?? ""}`}>
@@ -143,7 +147,7 @@ export function Sidebar(props: SidebarProps) {
           ref={triggerEl}
           type="button"
           aria-label="Open navigation"
-          aria-expanded={mobileOpen()}
+          aria-expanded={(mobileOpen() ? "true" : "false")}
           aria-controls={navId}
           class="ds-ring flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink"
           onClick={() => setMobileOpen(true)}
@@ -166,9 +170,9 @@ export function Sidebar(props: SidebarProps) {
       <aside
         ref={asideEl}
         inert={!isDesktop() && !mobileOpen() ? true : undefined}
-        aria-hidden={!isDesktop() && !mobileOpen() ? "true" : undefined}
+        aria-hidden={(!isDesktop() && !mobileOpen()) ? "true" : undefined}
         role={!isDesktop() && mobileOpen() ? "dialog" : undefined}
-        aria-modal={!isDesktop() && mobileOpen() ? "true" : undefined}
+        aria-modal={(!isDesktop() && mobileOpen()) ? "true" : undefined}
         aria-label={!isDesktop() && mobileOpen() ? (props.label ?? "Navigation") : undefined}
         onPointerDown={onAsidePointerDown}
         onPointerMove={onAsidePointerMove}
@@ -198,7 +202,7 @@ export function Sidebar(props: SidebarProps) {
           <Tooltip label={collapsed() ? "Expand navigation" : "Collapse navigation"} side="right">
             <button
               type="button"
-              aria-expanded={!collapsed()}
+              aria-expanded={(!collapsed() ? "true" : "false")}
               aria-controls={navId}
               aria-label={collapsed() ? "Expand navigation" : "Collapse navigation"}
               class="ds-ring hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink md:flex"
@@ -305,7 +309,7 @@ export function Sidebar(props: SidebarProps) {
                               <a
                                 href={item.disabled ? undefined : item.href}
                                 aria-current={isCurrent() ? "page" : undefined}
-                                aria-disabled={item.disabled ? "true" : undefined}
+                                aria-disabled={(item.disabled) ? "true" : undefined}
                                 class={itemClass()}
                                 onClick={(event) => {
                                   if (item.disabled) {

@@ -1,5 +1,6 @@
-import { createSignal, For, Show, type JSX } from "solid-js";
-import { ChevronDown } from "lucide-solid";
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChevronDown } from "@lucide/solid";
 
 export type AccordionItem = { id: string; title: string; content: JSX.Element };
 
@@ -33,7 +34,7 @@ export function Accordion(props: AccordionProps) {
                 <button
                   type="button"
                   id={`accordion-${item.id}-trigger`}
-                  aria-expanded={open()}
+                  aria-expanded={(open() ? "true" : "false")}
                   aria-controls={panelId}
                   class="ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle active:bg-border"
                   onClick={() => toggle(item.id)}

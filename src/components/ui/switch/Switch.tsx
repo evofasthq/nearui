@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import "./switch.css";
 
 export type SwitchProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type"> & {
@@ -7,7 +8,8 @@ export type SwitchProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type"
 };
 
 export function Switch(props: SwitchProps) {
-  const [local, inputProps] = splitProps(props, ["label", "description", "class", "disabled"]);
+  const local = props;
+  const inputProps = omit(props, "label", "description", "class", "disabled");
   return (
     <label class={`inline-flex max-w-full cursor-pointer items-center gap-3 ${local.disabled ? "cursor-not-allowed opacity-50" : ""} ${local.class ?? ""}`}>
       <input {...inputProps} type="checkbox" disabled={local.disabled} role="switch" class="ds-ring ds-switch" />

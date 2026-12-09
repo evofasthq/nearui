@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { ChevronDown } from "lucide-solid";
+import { ChevronDown } from "@lucide/solid";
 import { Page } from "../../components/docs/Doc";
 import {
   Collapsible,

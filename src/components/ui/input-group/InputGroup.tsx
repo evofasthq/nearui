@@ -1,4 +1,5 @@
-import { Show, splitProps, type JSX } from "solid-js";
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type InputGroupProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "class"> & {
   /** Content rendered before the input, such as a scheme or an icon. */
@@ -11,7 +12,8 @@ export type InputGroupProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "c
 };
 
 export function InputGroup(props: InputGroupProps) {
-  const [local, inputProps] = splitProps(props, ["start", "end", "class", "inputClass"]);
+  const local = props;
+  const inputProps = omit(props, "start", "end", "class", "inputClass");
 
   return (
     <div

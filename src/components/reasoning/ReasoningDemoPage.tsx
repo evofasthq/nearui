@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onCleanup, onSettled } from "solid-js";
 import { Page, Section } from "../docs/Doc";
 import { Reasoning } from "./Reasoning";
 import { ChainOfThought, type ChainOfThoughtStep } from "./ChainOfThought";
@@ -82,7 +82,7 @@ export default function ReasoningDemoPage() {
     }, STEP_INTERVAL);
   };
 
-  onMount(() => {
+  onSettled(() => {
     startReasoningStream();
     startStepStream();
   });

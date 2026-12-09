@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { Copy, Pin, Plus } from "lucide-solid";
+import { Copy, Pin, Plus } from "@lucide/solid";
 import { Page } from "../../components/docs/Doc";
 import { Button, IconButton, Tooltip } from "../../components/ui";
 import { usePrimitives } from "./context";

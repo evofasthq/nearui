@@ -1,16 +1,13 @@
-import {
-  createContext,
+import { createContext,
   createEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
   Show,
-  splitProps,
+  omit,
   useContext,
-  type Accessor,
-  type JSX,
-} from "solid-js";
-import { Portal } from "solid-js/web";
+  type Accessor } from "solid-js";
+import { Portal } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import "./popover.css";
 
 export type PopoverPlacement =
@@ -119,12 +116,15 @@ export function Popover(props: PopoverProps) {
 
   const toggle = () => (open() ? close() : requestOpen(true));
 
-  createEffect(() => {
-    if (!open()) {
-      setPanelEl(undefined);
-      setPositioned(false);
-    }
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) {
+        setPanelEl(undefined);
+        setPositioned(false);
+      }
+    },
+  );
 
   const updatePosition = () => {
     const trigger = triggerEl();
@@ -189,8 +189,10 @@ export function Popover(props: PopoverProps) {
     setPositioned(true);
   };
 
-  createEffect(() => {
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+    if (!isOpen) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || props.closeOnEscape === false) return;
@@ -222,31 +224,34 @@ export function Popover(props: PopoverProps) {
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", onViewportChange, true);
 
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("focusin", onFocusIn, true);
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
-    });
-  });
+    };
+    },
+  );
 
-  createEffect(() => {
-    const panel = panelEl();
-    if (!open() || !panel) return;
+  createEffect(
+    () => panelEl(),
+    (panel) => {
+      if (!open() || !panel) return;
 
-    updatePosition();
-    if (props.autoFocus !== false) panel.focus({ preventScroll: true });
+      updatePosition();
+      if (props.autoFocus !== false) panel.focus({ preventScroll: true });
 
-    const trigger = triggerEl();
-    const observer = new ResizeObserver(() => updatePosition());
-    observer.observe(panel);
-    if (trigger) observer.observe(trigger);
-    onCleanup(() => observer.disconnect());
-  });
+      const trigger = triggerEl();
+      const observer = new ResizeObserver(() => updatePosition());
+      observer.observe(panel);
+      if (trigger) observer.observe(trigger);
+      return () => observer.disconnect();
+    },
+  );
 
   return (
-    <PopoverContext.Provider
+    <PopoverContext
       value={{
         open,
         label: props.label,
@@ -261,20 +266,14 @@ export function Popover(props: PopoverProps) {
       }}
     >
       <div class={`relative inline-flex ${props.class ?? ""}`}>{props.children}</div>
-    </PopoverContext.Provider>
+    </PopoverContext>
   );
 }
 
 export function PopoverTrigger(props: PopoverTriggerProps) {
   const context = usePopoverContext();
-  const [local, buttonProps] = splitProps(props, [
-    "class",
-    "children",
-    "type",
-    "onClick",
-    "onKeyDown",
-    "ref",
-  ]);
+  const local = props;
+  const buttonProps = omit(props, "class", "children", "type", "onClick", "onKeyDown", "ref");
 
   return (
     <button
@@ -287,7 +286,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
       type={local.type ?? "button"}
       id={buttonProps.id ?? context.triggerId}
       aria-haspopup="dialog"
-      aria-expanded={context.open()}
+      aria-expanded={(context.open() ? "true" : "false")}
       aria-controls={context.open() ? context.panelId : undefined}
       class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle ${local.class ?? ""}`}
       onClick={(event) => {

@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type ItemProps = Omit<JSX.LiHTMLAttributes<HTMLLIElement>, "title" | "children"> & {
   title: JSX.Element;
@@ -12,7 +13,8 @@ export type ItemProps = Omit<JSX.LiHTMLAttributes<HTMLLIElement>, "title" | "chi
 
 /** A row for a list of records: leading media, title, description and actions. */
 export function Item(props: ItemProps) {
-  const [local, itemProps] = splitProps(props, ["title", "description", "media", "actions", "class"]);
+  const local = props;
+  const itemProps = omit(props, "title", "description", "media", "actions", "class");
   return (
     <li {...itemProps} class={`flex min-w-0 items-start gap-3 border-b border-border px-4 py-3 last:border-b-0 ${local.class ?? ""}`}>
       {local.media && <span class="flex shrink-0 items-center">{local.media}</span>}

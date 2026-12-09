@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type TextFieldProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -7,7 +8,8 @@ export type TextFieldProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export function TextField(props: TextFieldProps) {
-  const [local, inputProps] = splitProps(props, ["label", "hint", "error", "class", "id", "required"]);
+  const local = props;
+  const inputProps = omit(props, "label", "hint", "error", "class", "id", "required");
   const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const messageId = `${id}-message`;
 
@@ -21,7 +23,7 @@ export function TextField(props: TextFieldProps) {
         {...inputProps}
         id={id}
         required={local.required}
-        aria-invalid={local.error ? "true" : undefined}
+        aria-invalid={(local.error) ? "true" : undefined}
         aria-describedby={local.error || local.hint ? messageId : undefined}
         class={`ds-ring-inside h-9 w-full min-w-0 rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface px-3 text-base text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
       />

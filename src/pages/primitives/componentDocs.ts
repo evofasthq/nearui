@@ -922,7 +922,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         description: "Extra classes applied to every bar.",
       },
     ],
-    notes: ["Skeleton is always aria-hidden and produces decorative placeholder bars only."],
+    notes: ['Skeleton is always aria-hidden="true" and produces decorative placeholder bars only.'],
   },
 
   progress: {

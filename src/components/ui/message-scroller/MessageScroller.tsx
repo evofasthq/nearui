@@ -1,5 +1,6 @@
-import { createEffect, createSignal, on, onCleanup, onMount, Show, type JSX } from "solid-js";
-import { ArrowDown } from "lucide-solid";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ArrowDown } from "@lucide/solid";
 
 export type MessageScrollerProps = {
   children: JSX.Element;
@@ -71,7 +72,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     setAtBottom(false);
   }
 
-  onMount(() => {
+  onSettled(() => {
     if (!viewportEl || !contentEl) return;
     if (autoScroll()) viewportEl.scrollTop = viewportEl.scrollHeight;
     setAtBottom(atEnd(viewportEl));
@@ -116,22 +117,20 @@ export function MessageScroller(props: MessageScrollerProps) {
     });
     mutationObserver.observe(contentEl, { childList: true, subtree: true });
 
-    onCleanup(() => {
+    return () => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       window.clearTimeout(scrollTimer);
       window.clearTimeout(announceTimer);
-    });
+    };
   });
 
   createEffect(
-    on(
-      () => props.followKey,
-      () => {
-        if (props.followKey !== undefined) scrollToBottom("smooth");
-      },
-      { defer: true },
-    ),
+    () => props.followKey,
+    (followKey) => {
+      if (followKey !== undefined) scrollToBottom("smooth");
+    },
+    { defer: true },
   );
 
   const buttonLabel = () =>

@@ -1,5 +1,5 @@
 import { For, createSignal, Show } from "solid-js";
-import { CircleHelp, Copy, FolderOpen, LayoutDashboard, ListChecks, RotateCcw, Settings } from "lucide-solid";
+import { CircleHelp, Copy, FolderOpen, LayoutDashboard, ListChecks, RotateCcw, Settings } from "@lucide/solid";
 import { Page } from "../../../components/docs/Doc";
 import { Avatar } from "../../../components/ui/avatar/Avatar";
 import { Attachment, type AttachmentFile } from "../../../components/ui/attachment/Attachment";

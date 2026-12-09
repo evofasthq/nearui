@@ -1,5 +1,6 @@
-import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, type JSX } from "solid-js";
-import { ChevronRight } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChevronRight } from "@lucide/solid";
 
 export type MenubarSubmenuItem = {
   label: string;
@@ -86,14 +87,17 @@ export function Menubar(props: MenubarProps) {
     });
   };
 
-  createEffect(() => {
-    if (openMenu() === null) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!root?.contains(event.target as Node)) closeAll(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    onCleanup(() => document.removeEventListener("pointerdown", onPointerDown));
-  });
+  createEffect(
+    () => openMenu(),
+    (menu) => {
+      if (menu === null) return;
+      const onPointerDown = (event: PointerEvent) => {
+        if (!root?.contains(event.target as Node)) closeAll(false);
+      };
+      document.addEventListener("pointerdown", onPointerDown);
+      return () => document.removeEventListener("pointerdown", onPointerDown);
+    },
+  );
 
   return (
     <div ref={root} role="menubar" aria-label={props.label} class={`relative inline-flex flex-wrap items-center gap-0.5 ${props.class ?? ""}`}>
@@ -106,8 +110,8 @@ export function Menubar(props: MenubarProps) {
               role="menuitem"
               tabindex={focusIndex() === menuIndex() ? 0 : -1}
               aria-haspopup="menu"
-              aria-expanded={openMenu() === menuIndex()}
-              aria-controls={openMenu() === menuIndex() ? `${id}-menu-${menuIndex()}` : undefined}
+              aria-expanded={(openMenu() === menuIndex() ? "true" : "false")}
+              aria-controls={openMenu() === menuIndex() ? `${id}}-menu-${menuIndex()}` : undefined}
               class={`ds-ring ds-press cursor-pointer rounded-sm px-2.5 py-1 text-base select-none ${
                 openMenu() === menuIndex() ? "bg-subtle text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" : "text-ink hover:bg-subtle"
               }`}
@@ -211,10 +215,9 @@ export function Menubar(props: MenubarProps) {
                         data-menubar-item={itemIndex()}
                         disabled={item.disabled}
                         aria-haspopup={item.items?.length ? "menu" : undefined}
-                        aria-expanded={item.items?.length ? submenu() === itemIndex() : undefined}
-                        aria-controls={
-                          item.items?.length && submenu() === itemIndex()
-                            ? `${id}-submenu-${menuIndex()}-${itemIndex()}`
+                        aria-expanded={(item.items?.length) ? (submenu() === itemIndex() ? "true" : "false") : undefined}
+                        aria-controls={item.items?.length && submenu() === itemIndex()
+                            ? `${id}}-submenu-${menuIndex()}-${itemIndex()}`
                             : undefined
                         }
                         class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${

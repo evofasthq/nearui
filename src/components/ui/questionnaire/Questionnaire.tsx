@@ -60,7 +60,7 @@ export function Questionnaire(props: QuestionnaireProps) {
     <form
       class={`grid gap-4 rounded-lg border border-border bg-surface p-4 shadow-card ${props.class ?? ""}`}
       aria-label={props.title ?? "Questionnaire"}
-      noValidate
+      novalidate
       onSubmit={(event) => {
         event.preventDefault();
         if (!complete()) return;
@@ -85,7 +85,7 @@ export function Questionnaire(props: QuestionnaireProps) {
           return (
             <fieldset
               class="grid min-w-0 gap-2 border-0 p-0"
-              aria-invalid={invalid() ? "true" : undefined}
+              aria-invalid={(invalid()) ? "true" : undefined}
             >
               <legend class="min-w-0 p-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
                 {question.prompt}

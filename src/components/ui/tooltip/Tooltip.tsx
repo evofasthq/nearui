@@ -1,12 +1,10 @@
-import {
-  createEffect,
+import { createEffect,
   createSignal,
   createUniqueId,
   onCleanup,
-  Show,
-  type JSX,
-} from "solid-js";
-import { Portal } from "solid-js/web";
+  Show } from "solid-js";
+import { Portal } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import "./tooltip.css";
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
@@ -119,38 +117,44 @@ export function Tooltip(props: TooltipProps) {
     setReady(true);
   };
 
-  createEffect(() => {
-    if (!open()) {
-      setPanelEl(undefined);
-      setReady(false);
-      return;
-    }
-    queueMicrotask(updatePosition);
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) {
+        setPanelEl(undefined);
+        setReady(false);
+        return;
+      }
+      queueMicrotask(updatePosition);
 
-    const onViewportChange = () => updatePosition();
-    window.addEventListener("resize", onViewportChange);
-    window.addEventListener("scroll", onViewportChange, true);
+      const onViewportChange = () => updatePosition();
+      window.addEventListener("resize", onViewportChange);
+      window.addEventListener("scroll", onViewportChange, true);
 
-    const observer = new ResizeObserver(updatePosition);
-    const panel = panelEl();
-    const trigger = triggerEl();
-    if (panel) observer.observe(panel);
-    if (trigger) observer.observe(trigger);
+      const observer = new ResizeObserver(updatePosition);
+      const panel = panelEl();
+      const trigger = triggerEl();
+      if (panel) observer.observe(panel);
+      if (trigger) observer.observe(trigger);
 
-    onCleanup(() => {
-      window.removeEventListener("resize", onViewportChange);
-      window.removeEventListener("scroll", onViewportChange, true);
-      observer.disconnect();
-    });
-  });
+      return () => {
+        window.removeEventListener("resize", onViewportChange);
+        window.removeEventListener("scroll", onViewportChange, true);
+        observer.disconnect();
+      };
+    },
+  );
 
-  createEffect(() => {
-    const target = rootEl?.querySelector<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    target?.setAttribute("aria-describedby", id);
-    onCleanup(() => target?.removeAttribute("aria-describedby"));
-  });
+  createEffect(
+    () => undefined,
+    () => {
+      const target = rootEl?.querySelector<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      target?.setAttribute("aria-describedby", id);
+      return () => target?.removeAttribute("aria-describedby");
+    },
+  );
 
   return (
     <span

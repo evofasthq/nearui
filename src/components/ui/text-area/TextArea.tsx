@@ -1,4 +1,5 @@
-import { Show, splitProps, type JSX } from "solid-js";
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type TextAreaProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
@@ -7,7 +8,8 @@ export type TextAreaProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & {
 };
 
 export function TextArea(props: TextAreaProps) {
-  const [local, areaProps] = splitProps(props, ["label", "hint", "error", "class", "id", "required", "maxLength"]);
+  const local = props;
+  const areaProps = omit(props, "label", "hint", "error", "class", "id", "required", "maxlength");
   const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const messageId = `${id}-message`;
   const used = () => (typeof areaProps.value === "string" ? areaProps.value.length : undefined);
@@ -22,8 +24,8 @@ export function TextArea(props: TextAreaProps) {
         {...areaProps}
         id={id}
         required={local.required}
-        maxLength={local.maxLength}
-        aria-invalid={local.error ? "true" : undefined}
+        maxlength={local.maxlength}
+        aria-invalid={(local.error) ? "true" : undefined}
         aria-describedby={local.error || local.hint ? messageId : undefined}
         class={`ds-ring-inside min-h-20 w-full min-w-0 resize-y rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
       />
@@ -33,9 +35,9 @@ export function TextArea(props: TextAreaProps) {
             {local.error ?? local.hint}
           </p>
         </Show>
-        <Show when={local.maxLength && used() !== undefined}>
+        <Show when={local.maxlength && used() !== undefined}>
           <span class="ml-auto shrink-0 text-sm text-muted" aria-hidden="true">
-            {used()}/{local.maxLength}
+            {used()}/{local.maxlength}
           </span>
         </Show>
       </div>

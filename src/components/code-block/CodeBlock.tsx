@@ -1,5 +1,6 @@
-import { createEffect, createMemo, createResource, createSignal, For, on, Show, type JSX } from "solid-js";
-import { ChevronDown, Terminal } from "lucide-solid";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ChevronDown, Terminal } from "@lucide/solid";
 import type { BundledLanguage, BundledTheme, HighlighterGeneric, ThemedToken } from "shiki";
 import { CopyButton } from "../copy-button/CopyButton";
 import "./code-block.css";
@@ -181,13 +182,11 @@ export function CodeBlock(props: CodeBlockProps) {
   );
 
   createEffect(
-    on(
-      () => props.language,
-      (next) => {
-        if (next !== undefined) setPickedLanguage(next);
-      },
-      { defer: true },
-    ),
+    () => props.language,
+    (next) => {
+      if (next !== undefined) setPickedLanguage(next);
+    },
+    { defer: true },
   );
 
   const language = () => props.language ?? pickedLanguage();
@@ -204,13 +203,11 @@ export function CodeBlock(props: CodeBlockProps) {
     props.onLanguageChange?.(next);
   };
 
-  const [highlighted] = createResource(
-    () => ({ code: props.code, language: language() }),
-    async (input) => {
-      const lines = await highlightCode(input.code, input.language);
-      return lines ? { key: cacheKey(input.language, input.code), lines } : null;
-    },
-  );
+  const highlighted = createMemo(async () => {
+    const input = { code: props.code, language: language() };
+    const result = await highlightCode(input.code, input.language);
+    return result ? { key: cacheKey(input.language, input.code), lines: result } : null;
+  });
 
   const plain = createMemo(() => rawLines(props.code));
   const lines = createMemo<CodeLine[]>(() => {
@@ -277,7 +274,7 @@ export function CodeBlock(props: CodeBlockProps) {
       </div>
 
       <div class="ds-code-block__body" data-wrap={props.wrap ? "true" : undefined}>
-        <pre class="ds-code-block__code" tabIndex={0}>
+        <pre class="ds-code-block__code" tabindex={0}>
           <code>
             <For each={lines()}>
               {(line, index) => (

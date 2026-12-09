@@ -1,5 +1,5 @@
-import { createEffect, createSignal, For, on, onCleanup, Show } from "solid-js";
-import type { JSX } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { ComposerMenuSection } from "./types";
 import { Check } from "./icons";
 
@@ -137,77 +137,73 @@ export default function Menu(props: MenuProps) {
   }
 
   createEffect(
-    on(
-      () => props.open,
-      (isOpen) => {
-        if (!isOpen) {
-          setOpenAttr(false);
-          const timer = setTimeout(() => setHidden(true), 320);
-          onCleanup(() => clearTimeout(timer));
-          return;
-        }
-        setHidden(false);
-        const frame = requestAnimationFrame(() => {
-          position();
-          const checked = rows().findIndex((row) => row.checked);
-          setIndex(checked > 0 ? checked : 0);
-          panelEl?.focus({ preventScroll: true });
-        });
-        onCleanup(() => cancelAnimationFrame(frame));
-      },
-    ),
+    () => props.open,
+    (isOpen) => {
+      if (!isOpen) {
+        setOpenAttr(false);
+        const timer = setTimeout(() => setHidden(true), 320);
+        return () => clearTimeout(timer);
+      }
+      setHidden(false);
+      const frame = requestAnimationFrame(() => {
+        position();
+        const checked = rows().findIndex((row) => row.checked);
+        setIndex(checked > 0 ? checked : 0);
+        panelEl?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
+    },
   );
 
   // Keep the anchored panel inside the composer and the viewport when the
   // window, visual viewport, composer or trigger resizes (rotation, drawers).
   createEffect(
-    on(
-      () => props.open,
-      (isOpen) => {
-        if (!isOpen) return;
-        const update = position;
-        window.addEventListener("resize", update);
-        window.visualViewport?.addEventListener("resize", update);
-        let observer: ResizeObserver | undefined;
-        if (typeof ResizeObserver !== "undefined") {
-          observer = new ResizeObserver(update);
-          const root = props.root();
-          const trigger = props.trigger();
-          if (root) observer.observe(root);
-          if (trigger) observer.observe(trigger);
-        }
-        onCleanup(() => {
-          window.removeEventListener("resize", update);
-          window.visualViewport?.removeEventListener("resize", update);
-          observer?.disconnect();
-        });
-      },
-    ),
+    () => props.open,
+    (isOpen) => {
+      if (!isOpen) return;
+      const update = position;
+      window.addEventListener("resize", update);
+      window.visualViewport?.addEventListener("resize", update);
+      let observer: ResizeObserver | undefined;
+      if (typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver(update);
+        const root = props.root();
+        const trigger = props.trigger();
+        if (root) observer.observe(root);
+        if (trigger) observer.observe(trigger);
+      }
+      return () => {
+        window.removeEventListener("resize", update);
+        window.visualViewport?.removeEventListener("resize", update);
+        observer?.disconnect();
+      };
+    },
   );
 
-  createEffect(() => {
-    const row = rowEls[index()];
-    if (!row || !openAttr()) return;
-    const gliding = wasHovering && hover();
-    wasHovering = hover();
-    setFill({ y: row.offsetTop, h: row.offsetHeight, glide: gliding });
-  });
+  createEffect(
+    () => ({ rowIndex: index(), open: openAttr(), hovering: hover() }),
+    ({ rowIndex, open, hovering }) => {
+      const row = rowEls[rowIndex];
+      if (!row || !open) return;
+      const gliding = wasHovering && hovering;
+      wasHovering = hovering;
+      setFill({ y: row.offsetTop, h: row.offsetHeight, glide: gliding });
+    },
+  );
 
   createEffect(
-    on(
-      () => props.open,
-      (isOpen) => {
-        if (!isOpen) return;
-        const onPointerDown = (event: PointerEvent) => {
-          const target = event.target as Node | null;
-          if (!target) return;
-          if (panelEl?.contains(target) || props.trigger()?.contains(target)) return;
-          props.onClose();
-        };
-        document.addEventListener("pointerdown", onPointerDown);
-        onCleanup(() => document.removeEventListener("pointerdown", onPointerDown));
-      },
-    ),
+    () => props.open,
+    (isOpen) => {
+      if (!isOpen) return;
+      const onPointerDown = (event: PointerEvent) => {
+        const target = event.target as Node | null;
+        if (!target) return;
+        if (panelEl?.contains(target) || props.trigger()?.contains(target)) return;
+        props.onClose();
+      };
+      document.addEventListener("pointerdown", onPointerDown);
+      return () => document.removeEventListener("pointerdown", onPointerDown);
+    },
   );
 
   function onKeyDown(event: KeyboardEvent) {
@@ -269,7 +265,7 @@ export default function Menu(props: MenuProps) {
         ref={(el) => (panelEl = el)}
         class="ccc__menu-panel"
         role={props.role ?? "menu"}
-        tabIndex={-1}
+        tabindex={-1}
         aria-label={props.label}
         aria-activedescendant={openAttr() ? `${props.label ?? "menu"}-${index()}` : undefined}
         onKeyDown={onKeyDown}
@@ -311,12 +307,8 @@ export default function Menu(props: MenuProps) {
                             ? "menuitem"
                             : "menuitemcheckbox"
                       }
-                      aria-selected={props.role === "listbox" ? !!row.checked : undefined}
-                      aria-checked={
-                        props.role !== "listbox" && row.checked !== undefined
-                          ? row.checked
-                          : undefined
-                      }
+                      aria-selected={(props.role === "listbox") ? (!!row.checked ? "true" : "false") : undefined}
+                      aria-checked={(props.role !== "listbox" && row.checked !== undefined) ? (row.checked ? "true" : "false") : undefined}
                       data-checked={row.checked || undefined}
                       data-tone={row.tone}
                       class="ccc__option"

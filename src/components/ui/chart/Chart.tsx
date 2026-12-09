@@ -1,4 +1,4 @@
-import { createMemo, createSignal, createUniqueId, For, onCleanup, onMount, Show } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
 
 export type ChartKind = "line" | "bar";
 
@@ -51,14 +51,14 @@ export function Chart(props: ChartProps) {
   let container: HTMLDivElement | undefined;
   const [width, setWidth] = createSignal(480);
 
-  onMount(() => {
+  onSettled(() => {
     if (!container) return;
     const measure = () => setWidth(Math.max(240, Math.round(container!.getBoundingClientRect().width)));
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(container);
-    onCleanup(() => observer.disconnect());
+    return () => observer.disconnect();
   });
 
   const height = () => Math.max(120, props.height ?? 200);

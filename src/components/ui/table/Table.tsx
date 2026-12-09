@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 type Align = "left" | "center" | "right";
 
@@ -70,7 +71,8 @@ export type TableRowProps = Omit<JSX.HTMLAttributes<HTMLTableRowElement>, "child
 };
 
 export function TableRow(props: TableRowProps) {
-  const [local, rowProps] = splitProps(props, ["children", "selected", "hover", "class"]);
+  const local = props;
+  const rowProps = omit(props, "children", "selected", "hover", "class");
   return (
     <tr
       {...rowProps}
@@ -91,7 +93,8 @@ export type TableHeadProps = Omit<JSX.ThHTMLAttributes<HTMLTableCellElement>, "c
 };
 
 export function TableHead(props: TableHeadProps) {
-  const [local, cellProps] = splitProps(props, ["children", "align", "scope", "class"]);
+  const local = props;
+  const cellProps = omit(props, "children", "align", "scope", "class");
   return (
     <th
       {...cellProps}
@@ -110,7 +113,8 @@ export type TableCellProps = Omit<JSX.TdHTMLAttributes<HTMLTableCellElement>, "c
 };
 
 export function TableCell(props: TableCellProps) {
-  const [local, cellProps] = splitProps(props, ["children", "align", "class"]);
+  const local = props;
+  const cellProps = omit(props, "children", "align", "class");
   return (
     <td {...cellProps} class={`px-3 py-2 align-middle ${alignments[local.align ?? "left"]} ${local.class ?? ""}`}>
       {local.children}
@@ -124,7 +128,8 @@ export type TableCaptionProps = Omit<JSX.HTMLAttributes<HTMLTableCaptionElement>
 };
 
 export function TableCaption(props: TableCaptionProps) {
-  const [local, captionProps] = splitProps(props, ["children", "class"]);
+  const local = props;
+  const captionProps = omit(props, "children", "class");
   return (
     <caption {...captionProps} class={`caption-top px-3 py-2 text-left text-sm text-muted ${local.class ?? ""}`}>
       {local.children}

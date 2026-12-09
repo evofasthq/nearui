@@ -1,4 +1,5 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import "./scroll-area.css";
 
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
@@ -23,16 +24,8 @@ export type ScrollAreaProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children
  * scripted scrollbar.
  */
 export function ScrollArea(props: ScrollAreaProps) {
-  const [local, rootProps] = splitProps(props, [
-    "children",
-    "class",
-    "viewportClass",
-    "orientation",
-    "ariaLabel",
-    "tabIndex",
-    "onScroll",
-    "viewportRef",
-  ]);
+  const local = props;
+  const rootProps = omit(props, "children", "class", "viewportClass", "orientation", "ariaLabel", "tabIndex", "onScroll", "viewportRef");
 
   const orientation = () => local.orientation ?? "vertical";
 

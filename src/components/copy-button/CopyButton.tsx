@@ -1,5 +1,5 @@
-import { createEffect, createSignal, on, onCleanup, Show, Switch, Match } from "solid-js";
-import { Check, CircleAlert, Copy } from "lucide-solid";
+import { createEffect, createSignal, onCleanup, Show, Switch, Match } from "solid-js";
+import { Check, CircleAlert, Copy } from "@lucide/solid";
 import { copyText } from "./clipboard";
 import "./copy-button.css";
 
@@ -58,14 +58,12 @@ export function CopyButton(props: CopyButtonProps) {
   };
 
   createEffect(
-    on(
-      () => props.value,
-      () => {
-        clearTimer();
-        setState("idle");
-      },
-      { defer: true },
-    ),
+    () => props.value,
+    () => {
+      clearTimer();
+      setState("idle");
+    },
+    { defer: true },
   );
 
   onCleanup(clearTimer);
