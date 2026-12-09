@@ -126,9 +126,7 @@ export function Popover(props: PopoverProps) {
     },
   );
 
-  const updatePosition = () => {
-    const trigger = triggerEl();
-    const panel = panelEl();
+  const updatePosition = (trigger: HTMLButtonElement | undefined, panel: HTMLDivElement | undefined) => {
     if (!trigger || !panel) return;
 
     const gap = props.offset ?? 6;
@@ -216,7 +214,7 @@ export function Popover(props: PopoverProps) {
       close(false);
     };
 
-    const onViewportChange = () => updatePosition();
+    const onViewportChange = () => updatePosition(triggerEl(), panelEl());
 
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -235,15 +233,14 @@ export function Popover(props: PopoverProps) {
   );
 
   createEffect(
-    () => panelEl(),
-    (panel) => {
-      if (!open() || !panel) return;
+    () => ({ open: open(), panel: panelEl(), trigger: triggerEl() }),
+    ({ open: isOpen, panel, trigger }) => {
+      if (!isOpen || !panel) return;
 
-      updatePosition();
+      updatePosition(trigger, panel);
       if (props.autoFocus !== false) panel.focus({ preventScroll: true });
 
-      const trigger = triggerEl();
-      const observer = new ResizeObserver(() => updatePosition());
+      const observer = new ResizeObserver(() => updatePosition(trigger, panel));
       observer.observe(panel);
       if (trigger) observer.observe(trigger);
       return () => observer.disconnect();

@@ -223,10 +223,13 @@ function Panel(props: PanelProps) {
   const presetEls: HTMLButtonElement[] = [];
 
   // A new value from outside: follow it, keeping the hue of a gray (it has none of its own).
-  let seen = props.value();
+  // `seen` starts undefined and is seeded by the first apply run, so the body
+  // never reads the value prop.
+  let seen: string | undefined;
   createEffect(
     () => props.value(),
     (next) => {
+      if (seen === undefined) { seen = next; return; }
       if (next === seen) return;
       seen = next;
       const p = parse(next);
@@ -541,7 +544,9 @@ export function ColorPicker(props: ColorPickerProps) {
   const [cardVisible, setCardVisible] = createSignal(false);
   const [cardPos, setCardPos] = createSignal({ top: 0, left: 0, actualSide: side(), actualAlign: align() });
   // Open from the start leaves focus where it is; only an opening moves it.
-  let wasClosed = !open();
+  // Seeded by the first apply run below (undefined = not yet known), so the
+  // body never reads open state.
+  let wasClosed: boolean | undefined;
 
   const rgba = () => parse(value());
   const shown = () => (rgba() ? format(rgba()!, false).toUpperCase() : value());
@@ -589,6 +594,7 @@ export function ColorPicker(props: ColorPickerProps) {
   createEffect(
     () => open(),
     (isOpen) => {
+      if (wasClosed === undefined) wasClosed = !isOpen;
       if (!isOpen) return;
       if (wasClosed && cardEl && !cardEl.contains(document.activeElement)) {
         cardEl.querySelector<HTMLElement>("[role=slider]")?.focus({ preventScroll: true });

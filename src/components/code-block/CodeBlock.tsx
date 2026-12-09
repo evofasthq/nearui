@@ -177,16 +177,10 @@ async function highlightCode(code: string, language: string): Promise<CodeLine[]
 }
 
 export function CodeBlock(props: CodeBlockProps) {
+  // Writable derived: follows the `language` prop when the parent drives it,
+  // holds the reader's pick while uncontrolled — no body read of the prop.
   const [pickedLanguage, setPickedLanguage] = createSignal(
-    props.language ?? props.languages?.[0] ?? "text",
-  );
-
-  createEffect(
-    () => props.language,
-    (next) => {
-      if (next !== undefined) setPickedLanguage(next);
-    },
-    { defer: true },
+    () => props.language ?? props.languages?.[0] ?? "text",
   );
 
   const language = () => props.language ?? pickedLanguage();
@@ -203,15 +197,23 @@ export function CodeBlock(props: CodeBlockProps) {
     props.onLanguageChange?.(next);
   };
 
-  const highlighted = createMemo(async () => {
-    const input = { code: props.code, language: language() };
-    const result = await highlightCode(input.code, input.language);
-    return result ? { key: cacheKey(input.language, input.code), lines: result } : null;
-  });
+  // Highlighting is async work off the render path: the effect apply starts it
+  // and writes the result into a signal, so `lines` below stays synchronous and
+  // no <Loading> boundary is needed (plain text shows until the result lands).
+  const [highlight, setHighlight] = createSignal<{ key: string; lines: CodeLine[] } | null>(null);
+  createEffect(
+    () => ({ code: props.code, language: language() }),
+    ({ code, language: lang }) => {
+      const key = cacheKey(lang, code);
+      void highlightCode(code, lang).then((result) => {
+        if (result) setHighlight({ key, lines: result });
+      });
+    },
+  );
 
   const plain = createMemo(() => rawLines(props.code));
   const lines = createMemo<CodeLine[]>(() => {
-    const result = highlighted();
+    const result = highlight();
     const expected = cacheKey(language(), props.code);
     return result && result.key === expected ? result.lines : plain();
   });

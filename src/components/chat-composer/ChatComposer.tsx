@@ -263,12 +263,12 @@ export default function ChatComposer(props: ChatComposerProps) {
   const maxLines = () => props.maxLines ?? 4;
 
   // Autosize: mirror textarea at the same width, clamp to [minLines, maxLines].
-  function measureLines() {
+  // Text/recording arrive from the effect compute below (or the resize observer
+  // via the last measured snapshot) so the apply phase never reads a signal.
+  function measureLines(text: string, taken: boolean | undefined) {
     const input = visibleInput;
     const mirror = mirrorEl;
     if (!input || !mirror) return;
-    const text = value();
-    const taken = props.recording;
     mirror.value = text;
     mirror.style.width = `${input.offsetWidth}px`;
     const content = Math.max(mirror.scrollHeight, taken ? (draftEl?.scrollHeight ?? 0) : 0);
@@ -276,9 +276,13 @@ export default function ChatComposer(props: ChatComposerProps) {
     setLines(Math.min(maxLines(), Math.max(minLines(), Math.round(content / lineHeight))));
   }
 
+  let lastMeasured = { text: "", recording: undefined as boolean | undefined };
   createEffect(
     () => ({ text: value(), recording: props.recording }),
-    () => measureLines(),
+    ({ text, recording }) => {
+      lastMeasured = { text, recording };
+      measureLines(text, recording);
+    },
   );
 
   // Re-measure when the composer narrows or widens (rotation, split view),
@@ -291,7 +295,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       const width = input.offsetWidth;
       if (Math.abs(width - lastWidth) < 0.5) return;
       lastWidth = width;
-      measureLines();
+      measureLines(lastMeasured.text, lastMeasured.recording);
     });
     observer.observe(input);
     return () => observer.disconnect();
@@ -299,14 +303,14 @@ export default function ChatComposer(props: ChatComposerProps) {
 
   // Recording: reveal transcript word by word (320ms) and feed the trace (120ms).
   createEffect(
-    () => props.recording,
-    (recording) => {
+    () => ({ recording: props.recording, transcript: props.transcript ?? "" }),
+    ({ recording, transcript }) => {
     if (!recording) {
       setHeard("");
       setLevels(Array.from({ length: TRACE_BARS }, () => 0));
       return;
     }
-    const words = (props.transcript ?? "").split(/\s+/).filter(Boolean);
+    const words = transcript.split(/\s+/).filter(Boolean);
     let shown = 0;
     setHeard("");
     const wordTimer = setInterval(() => {

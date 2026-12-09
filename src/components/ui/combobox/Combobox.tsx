@@ -37,7 +37,9 @@ export function Combobox(props: ComboboxProps) {
   const selectedLabel = () =>
     props.options.find((option) => option.value === currentValue())?.label ?? "";
 
-  const [query, setQuery] = createSignal(selectedLabel());
+  // Writable derived seed: follows the selected label until the user types,
+  // instead of a one-time body read of the (possibly reactive) value prop.
+  const [query, setQuery] = createSignal(() => selectedLabel());
 
   let rootEl: HTMLDivElement | undefined;
   let inputEl: HTMLInputElement | undefined;

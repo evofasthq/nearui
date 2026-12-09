@@ -28,7 +28,10 @@ const dateKey = (date: Date) =>
   `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
 export function Calendar(props: CalendarProps) {
-  const initial = props.value ?? props.defaultValue ?? props.defaultMonth ?? new Date();
+  // Seed from the uncontrolled defaults only; a controlled `value` reaches
+  // visibleMonth/focused through the sync effect below, so the body never
+  // reads a (possibly reactive) prop expression.
+  const initial = props.defaultValue ?? props.defaultMonth ?? new Date();
   const [internalValue, setInternalValue] = createSignal<Date | null>(
     props.defaultValue ? startOfDay(props.defaultValue) : null,
   );

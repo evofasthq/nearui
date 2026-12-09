@@ -52,9 +52,12 @@ export function Checkbox(props: CheckboxProps) {
     "ref",
   );
 
+  // A ref callback runs as an effect callback: it must not read props
+  // (a parent expression prop may lazily create a memo on read, which throws
+  // PRIMITIVE_IN_EFFECT_CALLBACK). The indeterminate effect above applies the
+  // current value once the element exists.
   const forwardRef = (el: HTMLInputElement) => {
     inputEl = el;
-    el.indeterminate = Boolean(local.indeterminate);
     const forwarded = local.ref;
     if (typeof forwarded === "function") forwarded(el);
   };
