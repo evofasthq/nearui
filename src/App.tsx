@@ -2,6 +2,7 @@ import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { PreviewCodeProvider } from "./components/docs/Doc";
 import { AppShell } from "./components/app-shell/AppShell";
+import { BrandMark } from "./components/app-shell/BrandMark";
 import { Button } from "./components/ui/button/Button";
 import Overview from "./pages/Overview";
 import { PrimitivesProvider, type PrimitiveId } from "./pages/Primitives";
@@ -59,9 +60,12 @@ export default function App() {
       onMenuOpenChange={setMenuOpen}
       sidebar={
         <>
-        <div class="px-2">
-          <div class="text-md font-semibold tracking-tight text-ink">nearui</div>
-          <div class="text-sm text-muted">Design system</div>
+        <div class="flex items-center gap-2.5 px-2">
+          <BrandMark class="h-8 w-8 shrink-0 text-ink" />
+          <div>
+            <div class="text-md font-semibold tracking-tight text-ink">nearui</div>
+            <div class="text-sm text-muted">Design system</div>
+          </div>
         </div>
         <nav class="flex flex-col gap-6" aria-label="Sections">
           <For each={nav}>
