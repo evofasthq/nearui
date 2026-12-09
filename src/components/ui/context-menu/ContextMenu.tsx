@@ -1,0 +1,192 @@
+import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, type JSX } from "solid-js";
+import { Portal } from "solid-js/web";
+
+export type ContextMenuItem = {
+  label: string;
+  onSelect?: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  shortcut?: string;
+  icon?: JSX.Element;
+  separatorBefore?: boolean;
+};
+
+export type ContextMenuProps = {
+  items: ContextMenuItem[];
+  label?: string;
+  children: JSX.Element;
+  class?: string;
+};
+
+export function ContextMenu(props: ContextMenuProps) {
+  const id = createUniqueId();
+  const [open, setOpen] = createSignal(false);
+  const [position, setPosition] = createSignal({ x: 0, y: 0 });
+  let root: HTMLDivElement | undefined;
+  let panel: HTMLDivElement | undefined;
+  const buttons: (HTMLButtonElement | undefined)[] = [];
+
+  const enabledIndices = () =>
+    props.items.map((item, index) => ({ item, index })).filter((entry) => !entry.item.disabled);
+
+  const close = (restoreFocus = true) => {
+    setOpen(false);
+    if (restoreFocus) root?.focus();
+  };
+
+  const openAt = (x: number, y: number) => {
+    const margin = 8;
+    setPosition({
+      x: Math.min(Math.max(margin, x), Math.max(margin, window.innerWidth - margin)),
+      y: Math.min(Math.max(margin, y), Math.max(margin, window.innerHeight - margin)),
+    });
+    setOpen(true);
+  };
+
+  const openFromKeyboard = () => {
+    const rect = root?.getBoundingClientRect();
+    openAt(rect ? rect.left + 16 : 16, rect ? rect.top + 16 : 16);
+  };
+
+  const focusItem = (index: number) => {
+    const list = enabledIndices();
+    if (list.length === 0) return;
+    const next = ((index % list.length) + list.length) % list.length;
+    buttons[list[next].index]?.focus();
+  };
+
+  createEffect(() => {
+    if (!open()) return;
+
+    queueMicrotask(() => {
+      if (!panel) return;
+      const margin = 8;
+      const rect = panel.getBoundingClientRect();
+      const current = position();
+      let x = Math.max(margin, current.x);
+      let y = Math.max(margin, current.y);
+      if (x + rect.width > window.innerWidth - margin) x = Math.max(margin, window.innerWidth - rect.width - margin);
+      if (y + rect.height > window.innerHeight - margin) y = Math.max(margin, window.innerHeight - rect.height - margin);
+      setPosition({ x, y });
+      focusItem(0);
+    });
+
+    const onScrollOrResize = (event?: Event) => {
+      if (event?.type === "scroll" && panel?.contains(event.target as Node)) return;
+      close();
+    };
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
+    onCleanup(() => {
+      window.removeEventListener("scroll", onScrollOrResize, true);
+      window.removeEventListener("resize", onScrollOrResize);
+    });
+  });
+
+  return (
+    <div
+      ref={root}
+      tabindex={0}
+      role="group"
+      aria-label={props.label ?? "Context menu area"}
+      class={`ds-ring cursor-context-menu rounded-md outline-offset-2 ${props.class ?? ""}`}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        openAt(event.clientX, event.clientY);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+          event.preventDefault();
+          openFromKeyboard();
+        } else if (event.key === "Enter" && event.target === event.currentTarget) {
+          event.preventDefault();
+          openFromKeyboard();
+        } else if (event.key === "Escape" && open()) {
+          event.preventDefault();
+          close();
+        }
+      }}
+    >
+      {props.children}
+
+      <Show when={open()}>
+        <Portal>
+          <div
+            class="fixed inset-0 z-40"
+            aria-hidden="true"
+            onPointerDown={(event) => {
+              event.preventDefault();
+              close();
+            }}
+            onContextMenu={(event) => event.preventDefault()}
+          />
+          <div
+            ref={panel}
+            id={`${id}-menu`}
+            role="menu"
+            aria-label={props.label ?? "Context menu"}
+            style={{ left: `${position().x}px`, top: `${position().y}px` }}
+            class="fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover"
+            onContextMenu={(event) => event.preventDefault()}
+            onKeyDown={(event) => {
+              const list = enabledIndices();
+              const current = list.findIndex((entry) => buttons[entry.index] === document.activeElement);
+              if (event.key === "Escape") {
+                event.preventDefault();
+                close();
+              } else if (event.key === "Tab") {
+                close(false);
+              } else if (event.key === "ArrowDown") {
+                event.preventDefault();
+                focusItem(current + 1);
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                focusItem(current <= 0 ? list.length - 1 : current - 1);
+              } else if (event.key === "Home") {
+                event.preventDefault();
+                focusItem(0);
+              } else if (event.key === "End") {
+                event.preventDefault();
+                focusItem(list.length - 1);
+              }
+            }}
+          >
+            <For each={props.items}>
+              {(item, index) => (
+                <>
+                  <Show when={item.separatorBefore && index() > 0}>
+                    <div role="separator" class="my-1 h-px bg-border" />
+                  </Show>
+                  <button
+                    ref={(element) => (buttons[index()] = element)}
+                    type="button"
+                    role="menuitem"
+                    tabindex={-1}
+                    disabled={item.disabled}
+                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
+                      item.danger ? "text-danger" : "text-ink"
+                    } hover:bg-subtle focus:bg-subtle`}
+                    onClick={() => {
+                      item.onSelect?.();
+                      close();
+                    }}
+                  >
+                    <Show when={item.icon}>
+                      <span class="flex h-4 w-4 shrink-0 items-center justify-center text-muted" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                    </Show>
+                    <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
+                    <Show when={item.shortcut}>
+                      <kbd class="shrink-0 font-mono text-xs text-muted">{item.shortcut}</kbd>
+                    </Show>
+                  </button>
+                </>
+              )}
+            </For>
+          </div>
+        </Portal>
+      </Show>
+    </div>
+  );
+}

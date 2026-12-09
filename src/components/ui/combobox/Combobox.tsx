@@ -1,0 +1,221 @@
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  onCleanup,
+  Show,
+} from "solid-js";
+import { ChevronDown } from "lucide-solid";
+
+export type ComboboxOption = { value: string; label: string; disabled?: boolean };
+
+export type ComboboxProps = {
+  options: ComboboxOption[];
+  /** Controlled selected option value. Omit to let the component own it. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string | null) => void;
+  /** Visible label bound to the text input. */
+  label: string;
+  placeholder?: string;
+  /** Message shown when the query matches no option. */
+  emptyMessage?: string;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+};
+
+export function Combobox(props: ComboboxProps) {
+  const base = `combobox-${createUniqueId()}`;
+  const inputId = props.id ?? `${base}-input`;
+  const listboxId = `${base}-listbox`;
+
+  const [open, setOpen] = createSignal(false);
+  const [internalValue, setInternalValue] = createSignal<string | null>(props.defaultValue ?? null);
+  const [active, setActive] = createSignal(0);
+
+  const currentValue = () => (props.value !== undefined ? props.value : internalValue());
+  const selectedLabel = () =>
+    props.options.find((option) => option.value === currentValue())?.label ?? "";
+
+  const [query, setQuery] = createSignal(selectedLabel());
+
+  let rootEl: HTMLDivElement | undefined;
+  let inputEl: HTMLInputElement | undefined;
+
+  createEffect(() => {
+    if (open()) return;
+    setQuery(selectedLabel());
+  });
+
+  const filtered = createMemo(() => {
+    if (query() === selectedLabel()) return props.options;
+    const needle = query().trim().toLowerCase();
+    if (!needle) return props.options;
+    return props.options.filter((option) => option.label.toLowerCase().includes(needle));
+  });
+
+  createEffect(() => {
+    filtered();
+    setActive(0);
+  });
+
+  const emit = (next: string | null) => {
+    if (props.value === undefined) setInternalValue(next);
+    props.onChange?.(next);
+  };
+
+  const choose = (option: ComboboxOption) => {
+    if (option.disabled) return;
+    emit(option.value);
+    setQuery(option.label);
+    setOpen(false);
+    inputEl?.focus();
+  };
+
+  createEffect(() => {
+    if (!open()) return;
+    document.getElementById(`${base}-option-${active()}`)?.scrollIntoView({ block: "nearest" });
+  });
+
+  createEffect(() => {
+    if (!open()) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (rootEl?.contains(target)) return;
+      setOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown, true);
+    onCleanup(() => document.removeEventListener("pointerdown", onPointerDown, true));
+  });
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open()) {
+        setOpen(true);
+        return;
+      }
+
+      const total = filtered().length;
+      if (total === 0) return;
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActive((index) => (index + step + total) % total);
+      return;
+    }
+
+    if (!open()) return;
+
+    if (event.key === "Enter") {
+      const option = filtered()[active()];
+      if (!option) return;
+      event.preventDefault();
+      choose(option);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setActive(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setActive(Math.max(0, filtered().length - 1));
+    } else if (event.key === "Tab") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div class={`grid gap-1.5 ${props.class ?? ""}`}>
+      <label
+        for={inputId}
+        class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]"
+      >
+        {props.label}
+      </label>
+      <div ref={(element) => (rootEl = element)} class="relative min-w-0">
+        <input
+          ref={(element) => (inputEl = element)}
+          id={inputId}
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          spellcheck={false}
+          aria-expanded={open()}
+          aria-controls={open() ? listboxId : undefined}
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          aria-activedescendant={
+            open() && filtered().length > 0 ? `${base}-option-${active()}` : undefined
+          }
+          disabled={props.disabled}
+          placeholder={props.placeholder}
+          value={query()}
+          class="ds-ring-inside h-9 w-full min-w-0 rounded-md border border-control-border bg-surface px-3 pr-8 text-base text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50"
+          onInput={(event) => {
+            setQuery(event.currentTarget.value);
+            setOpen(true);
+            setActive(0);
+          }}
+          onClick={() => setOpen(true)}
+          onKeyDown={handleKeyDown}
+        />
+        <ChevronDown
+          size={12}
+          stroke-width={3}
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted"
+        />
+        <Show when={open()}>
+          <div
+            id={listboxId}
+            class="absolute top-full left-0 z-40 mt-1 w-full overflow-hidden rounded-lg border border-border bg-overlay text-ink shadow-popover"
+          >
+            <Show
+              when={filtered().length > 0}
+              fallback={
+                <p role="status" class="px-3 py-2 text-sm text-muted [overflow-wrap:anywhere]">
+                  {props.emptyMessage ?? "No matches"}
+                </p>
+              }
+            >
+              <div
+                role="listbox"
+                aria-label={props.label}
+                class="max-h-56 overflow-auto py-1"
+              >
+                <For each={filtered()}>
+                  {(option, index) => (
+                    <div
+                      id={`${base}-option-${index()}`}
+                      role="option"
+                      aria-selected={option.value === currentValue()}
+                      aria-disabled={option.disabled || undefined}
+                      class={`mx-1 flex items-center gap-2 rounded-sm px-2 py-1.5 text-base [overflow-wrap:anywhere] ${
+                        option.disabled
+                          ? "cursor-not-allowed text-muted opacity-50"
+                          : index() === active()
+                            ? "cursor-pointer bg-subtle text-ink"
+                            : "cursor-pointer text-muted"
+                      }`}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseMove={() => setActive(index())}
+                      onClick={() => choose(option)}
+                    >
+                      {option.label}
+                    </div>
+                  )}
+                </For>
+              </div>
+            </Show>
+          </div>
+        </Show>
+      </div>
+    </div>
+  );
+}

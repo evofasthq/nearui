@@ -6,7 +6,7 @@ export function ComponentReference(props: { doc: ComponentDoc }) {
     <section class="mt-12 space-y-8" aria-label="Component reference">
       <div class="space-y-3">
         <h2 class="text-lg font-semibold text-ink">Props</h2>
-        <div class="overflow-x-auto rounded-lg border border-border">
+        <div class="ds-ring-inside overflow-x-auto rounded-lg border border-border" role="region" aria-label="Props table" tabindex={0}>
           <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
             <thead class="bg-subtle text-muted">
               <tr>

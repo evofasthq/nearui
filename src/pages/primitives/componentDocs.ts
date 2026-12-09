@@ -1,4 +1,8 @@
 import type { PrimitiveId } from "../Primitives";
+import { chatDocs } from "./extra/ChatDocs";
+import { dataDocs } from "./extra/DataDocs";
+import { formExtraDocs } from "./extra/FormExtraDocs";
+import { overlayDocs } from "./extra/OverlayDocs";
 
 export type ComponentDocProp = {
   name: string;
@@ -23,7 +27,11 @@ export type ComponentDocId = PrimitiveId | "popover" | "scroll-area";
  * Reference data for every primitive page. Entries mirror the public props and
  * imports of the component sources, not the demo markup shown on each page.
  */
-export const componentDocs: Record<ComponentDocId, ComponentDoc> = {
+export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Record<string, ComponentDoc> = {
+  ...overlayDocs,
+  ...formExtraDocs,
+  ...dataDocs,
+  ...chatDocs,
   collapsible: {
     dependencies: ["solid-js", "./collapsible.css"],
     props: [

@@ -1,0 +1,36 @@
+import { Show, splitProps, type JSX } from "solid-js";
+
+export type InputGroupProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "class"> & {
+  /** Content rendered before the input, such as a scheme or an icon. */
+  start?: JSX.Element;
+  /** Content rendered after the input, such as a unit or a button. */
+  end?: JSX.Element;
+  /** Extra classes for the native input element. */
+  inputClass?: string;
+  class?: string;
+};
+
+export function InputGroup(props: InputGroupProps) {
+  const [local, inputProps] = splitProps(props, ["start", "end", "class", "inputClass"]);
+
+  return (
+    <div
+      class={`flex h-9 min-w-0 items-stretch overflow-hidden rounded-md border border-control-border bg-surface transition-colors duration-[var(--aui-duration-instant)] focus-within:border-border-strong has-[:disabled]:opacity-50 ${local.class ?? ""}`}
+    >
+      <Show when={local.start}>
+        <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap border-r border-border bg-subtle px-2.5 text-sm text-muted">
+          {local.start}
+        </span>
+      </Show>
+      <input
+        {...inputProps}
+        class={`ds-ring-inside h-full min-w-0 flex-1 rounded-none bg-transparent px-3 text-base text-ink placeholder:text-placeholder disabled:cursor-not-allowed ${local.inputClass ?? ""}`}
+      />
+      <Show when={local.end}>
+        <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap border-l border-border bg-subtle px-2.5 text-sm text-muted">
+          {local.end}
+        </span>
+      </Show>
+    </div>
+  );
+}

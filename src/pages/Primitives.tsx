@@ -45,6 +45,48 @@ import {
   PopoverPreview,
   TooltipPreview,
 } from "./primitives/OverlaysPreviews";
+import {
+  AlertDialogPreview,
+  CommandPreview,
+  ContextMenuPreview,
+  DirectionPreview,
+  DrawerPreview,
+  HoverCardPreview,
+  MenubarPreview,
+  NavigationMenuPreview,
+  SheetPreview,
+} from "./primitives/extra/OverlayPreviews";
+import {
+  ButtonGroupPreview,
+  CalendarPreview,
+  ComboboxPreview,
+  DatePickerPreview,
+  FieldPreview,
+  InputGroupPreview,
+  InputOtpPreview,
+  LabelPreview,
+  TogglePreview,
+} from "./primitives/extra/FormExtraPreviews";
+import {
+  AspectRatioPreview,
+  CarouselPreview,
+  ChartPreview,
+  DataTablePreview,
+  ItemPreview,
+  ResizablePreview,
+  TablePreview,
+  TypographyPreview,
+} from "./primitives/extra/DataPreviews";
+import {
+  AttachmentPreview,
+  BubblePreview,
+  MarkerPreview,
+  MessagePreview,
+  MessageScrollerPreview,
+  QuestionnairePreview,
+  SidebarPreview,
+  TracePreview,
+} from "./primitives/extra/ChatPreviews";
 
 export type PrimitiveId =
   | "button"
@@ -61,6 +103,15 @@ export type PrimitiveId =
   | "tag-input"
   | "toggle-group"
   | "form-example"
+  | "label"
+  | "input-group"
+  | "input-otp"
+  | "combobox"
+  | "toggle"
+  | "button-group"
+  | "calendar"
+  | "date-picker"
+  | "field"
   | "badge"
   | "rating"
   | "spinner"
@@ -78,13 +129,38 @@ export type PrimitiveId =
   | "separator"
   | "kbd"
   | "accordion"
+  | "table"
+  | "data-table"
+  | "chart"
+  | "aspect-ratio"
+  | "resizable"
+  | "carousel"
+  | "item"
+  | "typography"
+  | "message"
+  | "bubble"
+  | "message-scroller"
+  | "attachment"
+  | "marker"
+  | "trace"
+  | "questionnaire"
+  | "sidebar"
   | "dialog"
+  | "alert-dialog"
+  | "sheet"
+  | "drawer"
   | "dropdown-menu"
+  | "context-menu"
+  | "menubar"
+  | "navigation-menu"
+  | "command"
   | "tooltip"
   | "popover"
+  | "hover-card"
   | "collapsible"
   | "link"
-  | "scroll-area";
+  | "scroll-area"
+  | "direction";
 
 export type PrimitiveNavItem = { id: PrimitiveId; label: string; view: Component; code: string };
 export type PrimitiveGroup = { group: string; preview: true; items: PrimitiveNavItem[] };
@@ -337,6 +413,91 @@ const [columns, setColumns] = createSignal(["density"]);
   <Switch label="Live notifications" checked={live()} onChange={onLive} />
   <Button onClick={save}>Save settings</Button>
 </Card>`,
+      },
+      {
+        id: "label",
+        label: "Label",
+        view: LabelPreview,
+        code: `import { Label } from "../../components/ui";
+
+<Label for="workspace-name">Workspace name</Label>
+<input id="workspace-name" />`,
+      },
+      {
+        id: "field",
+        label: "Field",
+        view: FieldPreview,
+        code: `import { Field } from "../../components/ui";
+
+<Field label="Workspace name" description="Shown to members." required>
+  {(control) => <input {...control} />}
+</Field>`,
+      },
+      {
+        id: "input-group",
+        label: "Input group",
+        view: InputGroupPreview,
+        code: `import { InputGroup } from "../../components/ui";
+
+<InputGroup start="https://" end=".nearui.dev" aria-label="Site address" />`,
+      },
+      {
+        id: "input-otp",
+        label: "Input OTP",
+        view: InputOtpPreview,
+        code: `import { InputOtp } from "../../components/ui";
+
+<InputOtp label="Verification code" length={6} onComplete={verify} />`,
+      },
+      {
+        id: "combobox",
+        label: "Combobox",
+        view: ComboboxPreview,
+        code: `import { Combobox } from "../../components/ui";
+
+<Combobox
+  label="Data region"
+  options={[
+    { value: "eu-west", label: "eu-west" },
+    { value: "us-east", label: "us-east" },
+  ]}
+  onChange={setRegion}
+/>`,
+      },
+      {
+        id: "toggle",
+        label: "Toggle",
+        view: TogglePreview,
+        code: `import { Toggle } from "../../components/ui";
+
+<Toggle pressed={pressed()} onPressedChange={setPressed}>Wrap lines</Toggle>`,
+      },
+      {
+        id: "button-group",
+        label: "Button group",
+        view: ButtonGroupPreview,
+        code: `import { Button, ButtonGroup } from "../../components/ui";
+
+<ButtonGroup label="Run actions">
+  <Button variant="secondary">Retry</Button>
+  <Button variant="secondary">Duplicate</Button>
+</ButtonGroup>`,
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        view: CalendarPreview,
+        code: `import { Calendar } from "../../components/ui";
+
+<Calendar label="Start date" value={date()} onChange={setDate} />`,
+      },
+      {
+        id: "date-picker",
+        label: "Date picker",
+        view: DatePickerPreview,
+        code: `import { DatePicker } from "../../components/ui";
+
+<DatePicker label="Start date" value={date()} onChange={setDate} />`,
       },
     ],
   },
@@ -593,6 +754,180 @@ const [page, setPage] = createSignal(1);
   <ul><li>Example step</li></ul>
 </ScrollArea>`,
       },
+      {
+        id: "table",
+        label: "Table",
+        view: TablePreview,
+        code: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui";
+
+<Table label="Regions">
+  <TableHeader>
+    <TableRow><TableHead>Region</TableHead></TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow><TableCell>eu-west</TableCell></TableRow>
+  </TableBody>
+</Table>`,
+      },
+      {
+        id: "data-table",
+        label: "Data table",
+        view: DataTablePreview,
+        code: `import { DataTable } from "../../components/ui";
+
+<DataTable
+  label="Runs"
+  rows={rows}
+  rowKey={(row) => row.id}
+  columns={[
+    { id: "name", header: "Name", cell: (row) => row.name, sortValue: (row) => row.name },
+  ]}
+/>`,
+      },
+      {
+        id: "chart",
+        label: "Chart",
+        view: ChartPreview,
+        code: `import { Chart } from "../../components/ui";
+
+<Chart
+  kind="bar"
+  title="Runs per day"
+  labels={["Mon", "Tue"]}
+  series={[{ label: "Runs", values: [4, 7] }]}
+/>`,
+      },
+      {
+        id: "aspect-ratio",
+        label: "Aspect ratio",
+        view: AspectRatioPreview,
+        code: `import { AspectRatio } from "../../components/ui";
+
+<AspectRatio ratio={16 / 9}>Preview</AspectRatio>`,
+      },
+      {
+        id: "resizable",
+        label: "Resizable",
+        view: ResizablePreview,
+        code: `import { Resizable } from "../../components/ui";
+
+<Resizable label="Resize panes" start={<p>Start</p>} end={<p>End</p>} />`,
+      },
+      {
+        id: "carousel",
+        label: "Carousel",
+        view: CarouselPreview,
+        code: `import { Carousel } from "../../components/ui";
+
+<Carousel label="Run views" slides={[{ label: "Steps", content: <p>Steps</p> }]} />`,
+      },
+      {
+        id: "item",
+        label: "Item",
+        view: ItemPreview,
+        code: `import { Item } from "../../components/ui";
+
+<Item title="Run alpha" description="Ready" />`,
+      },
+      {
+        id: "typography",
+        label: "Typography",
+        view: TypographyPreview,
+        code: `import { Heading, Paragraph } from "../../components/ui";
+
+<Heading level={2}>Run details</Heading>
+<Paragraph tone="muted">Every step keeps its own log.</Paragraph>`,
+      },
+    ],
+  },
+  {
+    group: "Chat",
+    preview: true,
+    items: [
+      {
+        id: "message",
+        label: "Message",
+        view: MessagePreview,
+        code: `import { Message } from "../../components/ui";
+
+<Message role="assistant" author="Assistant" timestamp="09:41">
+  The run finished.
+</Message>`,
+      },
+      {
+        id: "bubble",
+        label: "Bubble",
+        view: BubblePreview,
+        code: `import { Bubble } from "../../components/ui";
+
+<Bubble variant="user">Show me the latest run.</Bubble>`,
+      },
+      {
+        id: "message-scroller",
+        label: "Message scroller",
+        view: MessageScrollerPreview,
+        code: `import { MessageScroller } from "../../components/ui";
+
+<MessageScroller label="Conversation" class="h-64">
+  {messages}
+</MessageScroller>`,
+      },
+      {
+        id: "attachment",
+        label: "Attachment",
+        view: AttachmentPreview,
+        code: `import { Attachment } from "../../components/ui";
+
+<Attachment
+  files={[{ id: "log", name: "run-log.txt", size: "12 KB", kind: "document" }]}
+  onRemove={remove}
+/>`,
+      },
+      {
+        id: "marker",
+        label: "Marker",
+        view: MarkerPreview,
+        code: `import { Marker } from "../../components/ui";
+
+<Marker label="Source 1: Design tokens" href="#/design/colors">1</Marker>`,
+      },
+      {
+        id: "trace",
+        label: "Trace",
+        view: TracePreview,
+        code: `import { Trace } from "../../components/ui";
+
+<Trace
+  title="Run trace"
+  steps={[{ id: "plan", label: "Plan", status: "complete", duration: "340 ms" }]}
+/>`,
+      },
+      {
+        id: "questionnaire",
+        label: "Questionnaire",
+        view: QuestionnairePreview,
+        code: `import { Questionnaire } from "../../components/ui";
+
+<Questionnaire
+  title="Run options"
+  questions={[
+    { id: "mode", prompt: "Mode", options: [{ value: "fast", label: "Fast" }] },
+  ]}
+  onSubmit={submit}
+/>`,
+      },
+      {
+        id: "sidebar",
+        label: "Sidebar",
+        view: SidebarPreview,
+        code: `import { Sidebar } from "../../components/ui";
+
+<Sidebar
+  label="Sections"
+  current="runs"
+  groups={[{ label: "Runs", items: [{ id: "runs", label: "Runs", href: "#/runs" }] }]}
+/>`,
+      },
     ],
   },
   {
@@ -670,6 +1005,105 @@ import { IconButton, Tooltip } from "../../components/ui";
   <PopoverTrigger>Run settings</PopoverTrigger>
   <PopoverContent>Change the run settings before starting.</PopoverContent>
 </Popover>`,
+      },
+      {
+        id: "alert-dialog",
+        label: "Alert dialog",
+        view: AlertDialogPreview,
+        code: `import { AlertDialog } from "../../components/ui";
+
+<AlertDialog
+  open={open()}
+  onOpenChange={setOpen}
+  title="Delete this run?"
+  description="The run and its step log leave the list."
+  destructive
+  confirmLabel="Delete run"
+  onConfirm={remove}
+/>`,
+      },
+      {
+        id: "sheet",
+        label: "Sheet",
+        view: SheetPreview,
+        code: `import { Sheet } from "../../components/ui";
+
+<Sheet open={open()} onOpenChange={setOpen} title="Run settings" side="right">
+  Change the run settings before starting.
+</Sheet>`,
+      },
+      {
+        id: "drawer",
+        label: "Drawer",
+        view: DrawerPreview,
+        code: `import { Drawer } from "../../components/ui";
+
+<Drawer open={open()} onOpenChange={setOpen} title="Run details">
+  Every step keeps its own log.
+</Drawer>`,
+      },
+      {
+        id: "hover-card",
+        label: "Hover card",
+        view: HoverCardPreview,
+        code: `import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../components/ui";
+
+<HoverCard>
+  <HoverCardTrigger>Run alpha</HoverCardTrigger>
+  <HoverCardContent label="Run alpha">Started at 09:41.</HoverCardContent>
+</HoverCard>`,
+      },
+      {
+        id: "context-menu",
+        label: "Context menu",
+        view: ContextMenuPreview,
+        code: `import { ContextMenu } from "../../components/ui";
+
+<ContextMenu items={[{ label: "Duplicate run", onSelect: duplicate }]}>
+  <p>Right-click or press Shift+F10 here.</p>
+</ContextMenu>`,
+      },
+      {
+        id: "menubar",
+        label: "Menubar",
+        view: MenubarPreview,
+        code: `import { Menubar } from "../../components/ui";
+
+<Menubar
+  label="Application"
+  menus={[{ label: "Run", items: [{ label: "Retry", onSelect: retry }] }]}
+/>`,
+      },
+      {
+        id: "navigation-menu",
+        label: "Navigation menu",
+        view: NavigationMenuPreview,
+        code: `import { NavigationMenu } from "../../components/ui";
+
+<NavigationMenu
+  label="Sections"
+  items={[{ label: "Components", href: "#/components/button", current: true }]}
+/>`,
+      },
+      {
+        id: "command",
+        label: "Command",
+        view: CommandPreview,
+        code: `import { Command } from "../../components/ui";
+
+<Command
+  label="Commands"
+  placeholder="Search commands"
+  items={[{ label: "Start a run", onSelect: start }]}
+/>`,
+      },
+      {
+        id: "direction",
+        label: "Direction",
+        view: DirectionPreview,
+        code: `import { Direction } from "../../components/ui";
+
+<Direction dir="rtl">Right-to-left content</Direction>`,
       },
     ],
   },

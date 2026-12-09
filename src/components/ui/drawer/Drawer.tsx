@@ -1,0 +1,77 @@
+import { createUniqueId, Show, type JSX } from "solid-js";
+import { X } from "lucide-solid";
+import { useModalFocus } from "../use-modal-focus";
+
+export type DrawerProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children?: JSX.Element;
+  footer?: JSX.Element;
+  closeLabel?: string;
+  class?: string;
+};
+
+export function Drawer(props: DrawerProps) {
+  const id = createUniqueId();
+  let panel: HTMLDivElement | undefined;
+
+  const close = () => props.onOpenChange(false);
+
+  useModalFocus({
+    open: () => props.open,
+    onEscape: close,
+    panel: () => panel,
+  });
+
+  return (
+    <Show when={props.open}>
+      <div class="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4">
+        <button
+          type="button"
+          aria-label="Close panel"
+          tabindex={-1}
+          class="absolute inset-0 cursor-pointer bg-backdrop"
+          onClick={close}
+        />
+        <div
+          ref={panel}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`${id}-title`}
+          aria-describedby={props.description ? `${id}-description` : undefined}
+          tabindex={-1}
+          class={`relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-0 sm:h-fit sm:max-h-[80dvh] sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
+        >
+          <header class="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
+            <div class="min-w-0">
+              <h2 id={`${id}-title`} class="text-md font-medium text-ink [overflow-wrap:anywhere]">
+                {props.title}
+              </h2>
+              <Show when={props.description}>
+                <p id={`${id}-description`} class="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">
+                  {props.description}
+                </p>
+              </Show>
+            </div>
+            <button
+              type="button"
+              aria-label={props.closeLabel ?? "Close"}
+              class="ds-ring -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted hover:bg-subtle hover:text-ink"
+              onClick={close}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </header>
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 text-base text-muted [overflow-wrap:anywhere]">
+            {props.children}
+          </div>
+          <Show when={props.footer}>
+            <footer class="flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3">{props.footer}</footer>
+          </Show>
+        </div>
+      </div>
+    </Show>
+  );
+}

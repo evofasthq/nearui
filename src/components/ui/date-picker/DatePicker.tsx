@@ -1,0 +1,171 @@
+import { createEffect, createSignal, createUniqueId, onCleanup, Show } from "solid-js";
+import { CalendarDays, X } from "lucide-solid";
+import { Calendar } from "../calendar/Calendar";
+import { Label } from "../label/Label";
+
+export type DatePickerProps = {
+  /** Controlled selected date. Omit to let the date picker own it. */
+  value?: Date | null;
+  defaultValue?: Date | null;
+  onChange?: (date: Date | null) => void;
+  /** Visible label bound to the trigger. */
+  label: string;
+  placeholder?: string;
+  /** Accessible name for the clear button. */
+  clearLabel?: string;
+  /** Formats the selected date shown in the trigger. */
+  format?: (date: Date) => string;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+};
+
+export function DatePicker(props: DatePickerProps) {
+  const base = `date-picker-${createUniqueId()}`;
+  const triggerId = props.id ?? `${base}-trigger`;
+  const panelId = `${base}-panel`;
+
+  const [open, setOpen] = createSignal(false);
+  const [internalValue, setInternalValue] = createSignal<Date | null>(
+    props.defaultValue ? new Date(props.defaultValue) : null,
+  );
+
+  const selected = () => (props.value !== undefined ? props.value : internalValue());
+  const formatValue = (date: Date) =>
+    props.format
+      ? props.format(date)
+      : date.toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+
+  let rootEl: HTMLDivElement | undefined;
+  let triggerEl: HTMLButtonElement | undefined;
+  let panelEl: HTMLDivElement | undefined;
+
+  const emit = (next: Date | null) => {
+    if (props.value === undefined) setInternalValue(next);
+    props.onChange?.(next);
+  };
+
+  const close = (restoreFocus: boolean) => {
+    setOpen(false);
+    if (restoreFocus) queueMicrotask(() => triggerEl?.focus());
+  };
+
+  const selectDate = (date: Date) => {
+    emit(date);
+    close(true);
+  };
+
+  createEffect(() => {
+    if (!open()) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (rootEl?.contains(target)) return;
+      setOpen(false);
+    };
+
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (rootEl?.contains(target)) return;
+      setOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close(true);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("focusin", handleFocusIn, true);
+    document.addEventListener("keydown", handleKeyDown);
+
+    onCleanup(() => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("focusin", handleFocusIn, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    });
+  });
+
+  createEffect(() => {
+    if (!open()) return;
+    requestAnimationFrame(() => {
+      if (!open()) return;
+      const target = panelEl?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]');
+      (target ?? panelEl)?.focus({ preventScroll: true });
+    });
+  });
+
+  return (
+    <div class={`grid gap-1.5 ${props.class ?? ""}`}>
+      <Label for={triggerId}>{props.label}</Label>
+      <div ref={(element) => (rootEl = element)} class="relative min-w-0">
+        <button
+          ref={(element) => (triggerEl = element)}
+          id={triggerId}
+          type="button"
+          disabled={props.disabled}
+          aria-haspopup="dialog"
+          aria-expanded={open()}
+          aria-controls={open() ? panelId : undefined}
+          class={`ds-ring flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${
+            selected() ? "pr-9" : ""
+          }`}
+          onClick={() => setOpen(!open())}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              if (!open()) setOpen(true);
+            } else if (event.key === "Escape" && open()) {
+              event.preventDefault();
+              close(true);
+            }
+          }}
+        >
+          <CalendarDays size={14} aria-hidden="true" class="shrink-0 text-muted" />
+          <span
+            class={`min-w-0 flex-1 truncate ${selected() ? "" : "text-placeholder"}`}
+          >
+            {selected() ? formatValue(selected() as Date) : (props.placeholder ?? "Pick a date")}
+          </span>
+        </button>
+        <Show when={selected() && !props.disabled}>
+          <button
+            type="button"
+            aria-label={props.clearLabel ?? "Clear date"}
+            class="ds-ring absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle hover:text-ink"
+            onClick={() => {
+              emit(null);
+              close(true);
+            }}
+          >
+            <X size={12} stroke-width={2.5} aria-hidden="true" />
+          </button>
+        </Show>
+
+        <Show when={open()}>
+          <div
+            ref={(element) => (panelEl = element)}
+            id={panelId}
+            role="dialog"
+            aria-label={`${props.label} calendar`}
+            tabindex={-1}
+            class="absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover"
+          >
+            <Calendar
+              value={selected()}
+              onChange={selectDate}
+              label={`${props.label} calendar`}
+            />
+          </div>
+        </Show>
+      </div>
+    </div>
+  );
+}
