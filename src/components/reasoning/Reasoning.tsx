@@ -1,21 +1,27 @@
-import { createEffect, createUniqueId, Show, type JSX } from "solid-js";
-import { Brain, ChevronDown, LoaderCircle } from "lucide-solid";
+import { createEffect, createSignal, createUniqueId, onCleanup, Show, type JSX } from "solid-js";
+import { Brain, ChevronDown } from "lucide-solid";
 import { createDisclosure, formatDuration } from "./utils";
 import "./reasoning.css";
 
 export type ReasoningStatus = "streaming" | "completed";
 
+const AUTO_CLOSE_DELAY = 1000;
+const MS_IN_S = 1000;
+
 export type ReasoningProps = {
   /** Reasoning copy, provided by the consumer. Strings are wrapped in a paragraph. */
   children: JSX.Element;
+  /** Streaming lifecycle. Prefer `isStreaming` for new consumers. */
   status?: ReasoningStatus;
+  /** Whether reasoning is still being produced. Overridden by `status` when set. */
+  isStreaming?: boolean;
   /** Accessible group name. Defaults to "Reasoning". */
   label?: string;
   /** Trigger text while the model is still producing reasoning. */
   streamingLabel?: string;
-  /** Trigger text once complete when no duration is supplied. */
+  /** Trigger text once complete when no duration is known. */
   completedLabel?: string;
-  /** Elapsed seconds; renders as "Thought for 4s" when complete. */
+  /** Elapsed seconds; measured automatically while streaming when omitted. */
   duration?: number;
   defaultOpen?: boolean;
   open?: boolean;
@@ -25,35 +31,79 @@ export type ReasoningProps = {
 
 export function Reasoning(props: ReasoningProps) {
   const panelId = `${createUniqueId()}-panel`;
-  const status = () => props.status ?? "completed";
+
+  const streaming = () =>
+    props.status !== undefined ? props.status === "streaming" : props.isStreaming === true;
+
+  const [measuredDuration, setMeasuredDuration] = createSignal<number | undefined>();
 
   const summary = () => {
-    if (status() === "streaming") return props.streamingLabel ?? "Thinking…";
-    if (props.duration !== undefined) return `Thought for ${formatDuration(props.duration)}`;
-    return props.completedLabel ?? "Thought process";
+    if (streaming()) return props.streamingLabel ?? "Thinking...";
+    const elapsed = props.duration ?? measuredDuration();
+    if (elapsed === undefined) return props.completedLabel ?? "Thought for a few seconds";
+    if (elapsed <= 0) return props.completedLabel ?? "Thinking...";
+    return `Thought for ${formatDuration(elapsed)}`;
   };
 
   const { isOpen, setOpen, toggle } = createDisclosure({
     open: () => props.open,
-    defaultOpen: props.defaultOpen ?? status() === "streaming",
+    defaultOpen: props.defaultOpen ?? streaming(),
     onOpenChange: (open) => props.onOpenChange?.(open),
   });
 
-  let lastStatus = status();
+  let startTime: number | null = streaming() ? Date.now() : null;
+  let lastStreaming = streaming();
+  let hasAutoClosed = false;
+  let closeTimer: number | undefined;
+
+  // Streaming lifecycle: start the clock on stream, record the duration and
+  // auto-close the panel once when the stream finishes before the user sees it.
   createEffect(() => {
-    const next = status();
-    if (next === lastStatus) return;
-    const previous = lastStatus;
-    lastStatus = next;
-    // Controlled consumers decide open state themselves.
-    if (props.open !== undefined) return;
-    setOpen(next === "streaming" && previous !== "streaming");
+    const next = streaming();
+    if (next === lastStreaming) return;
+    const wasStreaming = lastStreaming;
+    lastStreaming = next;
+
+    if (next) {
+      window.clearTimeout(closeTimer);
+      closeTimer = undefined;
+      hasAutoClosed = false;
+      startTime = Date.now();
+      if (props.open === undefined && props.defaultOpen !== false) setOpen(true);
+      return;
+    }
+
+    if (!wasStreaming) return;
+
+    if (startTime !== null) {
+      setMeasuredDuration(Math.max(1, Math.ceil((Date.now() - startTime) / MS_IN_S)));
+      startTime = null;
+    }
+
+    if (props.open !== undefined || props.defaultOpen === false || hasAutoClosed || !isOpen()) return;
+    closeTimer = window.setTimeout(() => {
+      closeTimer = undefined;
+      hasAutoClosed = true;
+      setOpen(false);
+    }, AUTO_CLOSE_DELAY);
   });
+
+  onCleanup(() => window.clearTimeout(closeTimer));
+
+  const handleToggle = () => {
+    // A manual toggle takes over from the auto-close scheduled for this run.
+    if (closeTimer !== undefined) {
+      window.clearTimeout(closeTimer);
+      closeTimer = undefined;
+      hasAutoClosed = true;
+    }
+    toggle();
+  };
 
   return (
     <div
       class={`aui-reasoning ${props.class ?? ""}`}
-      data-status={status()}
+      data-status={streaming() ? "streaming" : "completed"}
       data-open={isOpen() ? "" : undefined}
       role="group"
       aria-label={props.label ?? "Reasoning"}
@@ -64,15 +114,16 @@ export function Reasoning(props: ReasoningProps) {
         aria-label={`${props.label ?? "Reasoning"}: ${summary()}`}
         aria-expanded={isOpen()}
         aria-controls={panelId}
-        onClick={toggle}
+        onClick={handleToggle}
       >
-        <span class="aui-reasoning__icon" aria-hidden="true">
-          <Show when={status() === "streaming"} fallback={<Brain size={14} />}>
-            <LoaderCircle class="aui-reasoning__spinner" size={14} />
-          </Show>
+        <Brain class="aui-reasoning__icon" size={16} aria-hidden="true" />
+        <span
+          class="aui-reasoning__summary"
+          classList={{ "aui-reasoning__summary--streaming": streaming() }}
+        >
+          {summary()}
         </span>
-        <span class="aui-reasoning__summary">{summary()}</span>
-        <ChevronDown class="aui-reasoning__chevron" size={14} aria-hidden="true" />
+        <ChevronDown class="aui-reasoning__chevron" size={16} aria-hidden="true" />
       </button>
 
       <Show when={isOpen()}>
@@ -81,7 +132,7 @@ export function Reasoning(props: ReasoningProps) {
           class="aui-reasoning__panel"
           role="region"
           aria-label={`${props.label ?? "Reasoning"} content`}
-          aria-busy={status() === "streaming"}
+          aria-busy={streaming()}
         >
           <div class="aui-reasoning__content">
             {typeof props.children === "string" ? (

@@ -49,12 +49,6 @@
 }
 
 /* Keep text in the DOM while its lower edge forms from sampled glyphs. */
-.cnv__viewport[data-dissolving="scroll"] {
-  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-}
-.cnv__viewport[data-dissolving="scroll-up"] {
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
-}
 .msg__response[data-particle-active] > :last-child {
   mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
@@ -430,7 +424,6 @@
     animation: none !important;
     transition-duration: 1ms !important;
   }
-  .cnv__viewport[data-dissolving],
   .msg__response[data-particle-active] > :last-child {
     mask-image: none;
   }

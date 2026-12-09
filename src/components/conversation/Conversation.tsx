@@ -34,7 +34,7 @@ export type ConversationProps = {
   class?: string;
   /** Follow new content while the reader is at the bottom. Defaults to true. */
   autoScroll?: boolean;
-  /** Dissolve visible text into particles during scrolling and streaming. Defaults to true. */
+  /** Animate streamed response text as particles. Defaults to true. */
   particles?: boolean;
   /** Distance from the bottom, in px, that still counts as at the bottom. */
   threshold?: number;
@@ -50,18 +50,17 @@ export function Conversation(props: ConversationProps) {
 
   let stick = true;
   let reducedMotion = false;
-  let lastScrollTop = 0;
   let followFrame = 0;
   let mutationFrame = 0;
   let field: ParticleField | null = null;
   let particleTimer: number | undefined;
   let particleResponse: Element | undefined;
 
-  function showParticles(response?: Element, direction = "scroll") {
-    viewportEl?.setAttribute("data-dissolving", response ? "stream" : direction);
+  function showParticles(response: Element) {
+    viewportEl?.setAttribute("data-dissolving", "stream");
     if (particleResponse !== response) particleResponse?.removeAttribute("data-particle-active");
     particleResponse = response;
-    response?.setAttribute("data-particle-active", "true");
+    response.setAttribute("data-particle-active", "true");
     clearTimeout(particleTimer);
     particleTimer = window.setTimeout(() => {
       viewportEl?.removeAttribute("data-dissolving");
@@ -111,15 +110,10 @@ export function Conversation(props: ConversationProps) {
   function onScroll() {
     const viewport = viewportEl;
     if (!viewport) return;
-    const delta = viewport.scrollTop - lastScrollTop;
-    lastScrollTop = viewport.scrollTop;
     const distance = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
     const next = distance <= (props.threshold ?? 40);
     if (!followFrame) stick = next;
     setAtBottom(next);
-    if (props.particles !== false && Math.abs(delta) >= 0.5 && field?.trail(viewport, delta)) {
-      showParticles(undefined, delta < 0 ? "scroll-up" : "scroll");
-    }
   }
 
   function interruptFollow() {
@@ -143,7 +137,6 @@ export function Conversation(props: ConversationProps) {
     if (props.particles !== false && canvasEl) field = createParticleField(canvasEl);
 
     viewport.scrollTop = viewport.scrollHeight;
-    lastScrollTop = viewport.scrollTop;
 
     const observer = new MutationObserver(() => {
       if (mutationFrame) return;

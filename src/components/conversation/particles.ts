@@ -1,7 +1,6 @@
 type Grain = { x: number; y: number; dx: number; dy: number; size: number; alpha: number; color: string; life: number; duration: number; assemble: boolean };
 
 export type ParticleField = {
-  trail: (viewport: HTMLElement, delta: number) => boolean;
   stream: (response: Element) => boolean;
   destroy: () => void;
 };
@@ -117,10 +116,6 @@ export function createParticleField(canvas: HTMLCanvasElement): ParticleField | 
   };
   motion.addEventListener("change", onMotion);
   return {
-    trail(viewport, delta) {
-      const band = Math.min(100, height / 3);
-      return delta < 0 ? capture(viewport, 0, band, false) : capture(viewport, height - band, height, false);
-    },
     stream(response) {
       const y = response.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
       return capture(response, Math.max(0, y - 35), Math.min(height, y + 4), true);

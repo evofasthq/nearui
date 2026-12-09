@@ -1,7 +1,7 @@
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { FileText, ImageIcon } from "./icons";
-import { CodeBlock } from "../tool-display/CodeBlock";
-export { copyText } from "../tool-display/clipboard";
+import { CodeBlock } from "../code-block/CodeBlock";
+export { copyText } from "../copy-button/clipboard";
 import "./conversation.css";
 
 export type MessageRole = "user" | "assistant" | "system";

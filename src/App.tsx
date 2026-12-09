@@ -15,7 +15,8 @@ import { componentDocs } from "./pages/primitives/componentDocs";
 import ComposerPage from "./pages/ComposerPage";
 import ConversationPage from "./pages/ConversationPage";
 import MessagePage from "./pages/MessagePage";
-import { ToolDisplayDemo } from "./components/tool-display/ToolDisplayDemo";
+import { CodeBlockDemo } from "./components/code-block/CodeBlockDemo";
+import { ToolCallDemo } from "./components/tool-call/ToolCallDemo";
 import ReasoningDemoPage from "./components/reasoning/ReasoningDemoPage";
 
 type DesignPageId =
@@ -29,7 +30,7 @@ type DesignPageId =
   | "focus"
   | "layers";
 
-type PageId = DesignPageId | PrimitiveId | "composer" | "conversation" | "message" | "tool-display" | "reasoning";
+type PageId = DesignPageId | PrimitiveId | "composer" | "conversation" | "message" | "code-block" | "tool-call" | "reasoning";
 type NavItem = { id: PageId; label: string; path: string; view: Component; code?: string };
 type NavGroup = { group: string; preview?: boolean; items: NavItem[] };
 
@@ -70,7 +71,8 @@ const nav: NavGroup[] = [
       { id: "composer", label: "Chat Composer", path: "/composer", view: ComposerPage },
       { id: "conversation", label: "Conversation", path: "/conversation", view: ConversationPage },
       { id: "message", label: "Message", path: "/message", view: MessagePage },
-      { id: "tool-display", label: "Code block & tool", path: "/tool-display", view: ToolDisplayDemo },
+      { id: "code-block", label: "Code block", path: "/code-block", view: CodeBlockDemo },
+      { id: "tool-call", label: "Tool call", path: "/tool-call", view: ToolCallDemo },
       { id: "reasoning", label: "Reasoning & steps", path: "/reasoning", view: ReasoningDemoPage },
     ],
   },

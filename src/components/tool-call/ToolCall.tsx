@@ -8,7 +8,7 @@ import {
   LoaderCircle,
   Wrench,
 } from "lucide-solid";
-import { CopyButton } from "./CopyButton";
+import { CopyButton } from "../copy-button/CopyButton";
 import "./tool-call.css";
 
 export type ToolCallStatus = "pending" | "running" | "success" | "error" | "cancelled";

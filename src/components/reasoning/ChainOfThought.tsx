@@ -1,8 +1,17 @@
 import { createSignal, createUniqueId, For, Match, Show, Switch, type JSX } from "solid-js";
-import { Check, ChevronDown, CircleAlert, CircleDashed, LoaderCircle } from "lucide-solid";
+import { Brain, Check, ChevronDown, CircleAlert, CircleDashed, LoaderCircle } from "lucide-solid";
+import { createDisclosure } from "./utils";
 import "./reasoning.css";
 
 export type ChainOfThoughtStepStatus = "pending" | "active" | "complete" | "error";
+
+export type ChainOfThoughtImage = {
+  src: string;
+  alt: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+};
 
 export type ChainOfThoughtStep = {
   id: string;
@@ -13,16 +22,25 @@ export type ChainOfThoughtStep = {
   details?: JSX.Element;
   status?: ChainOfThoughtStepStatus;
   defaultOpen?: boolean;
+  /** Source chips shown below the title, e.g. search hostnames. */
+  searchResults?: string[];
+  /** Supporting image with an optional caption. */
+  image?: ChainOfThoughtImage;
 };
 
 export type ChainOfThoughtProps = {
   steps: ChainOfThoughtStep[];
   /** Visible heading and default accessible name. */
   title?: string;
-  /** Accessible name override for the whole list. */
+  /** Accessible name override for the whole block. */
   label?: string;
   /** Overall run state, shown beside the heading. */
   status?: "streaming" | "completed";
+  /** Controlled open state for the step list. */
+  open?: boolean;
+  /** Starting open state when uncontrolled. Defaults to closed. */
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   class?: string;
   onStepOpenChange?: (id: string, open: boolean) => void;
 };
@@ -56,9 +74,16 @@ function renderStepText(value: JSX.Element) {
 
 export function ChainOfThought(props: ChainOfThoughtProps) {
   const base = createUniqueId();
+  const panelId = `${base}-panel`;
   const [openSteps, setOpenSteps] = createSignal<Record<string, boolean>>({});
-  const heading = () => props.title ?? "Chain of thought";
+  const heading = () => props.title ?? "Chain of Thought";
   const isStepOpen = (step: ChainOfThoughtStep) => openSteps()[step.id] ?? step.defaultOpen ?? false;
+
+  const { isOpen, toggle } = createDisclosure({
+    open: () => props.open,
+    defaultOpen: props.defaultOpen ?? false,
+    onOpenChange: (open) => props.onOpenChange?.(open),
+  });
 
   const toggleStep = (step: ChainOfThoughtStep) => {
     const next = !isStepOpen(step);
@@ -71,9 +96,17 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
       class={`aui-cot ${props.class ?? ""}`}
       aria-label={props.label ?? heading()}
       data-status={props.status}
+      data-open={isOpen() ? "" : undefined}
     >
-      <header class="aui-cot__header">
-        <h4 class="aui-cot__title">{heading()}</h4>
+      <button
+        type="button"
+        class="ds-ring aui-cot__header"
+        aria-expanded={isOpen()}
+        aria-controls={panelId}
+        onClick={toggle}
+      >
+        <Brain class="aui-cot__brain" size={16} aria-hidden="true" />
+        <span class="aui-cot__title">{heading()}</span>
         <Show when={props.status}>
           <span class="aui-cot__state" data-status={props.status} role="status">
             <Show when={props.status === "streaming"} fallback={<Check size={12} aria-hidden="true" />}>
@@ -82,55 +115,97 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
             {props.status === "streaming" ? "In progress" : "Complete"}
           </span>
         </Show>
-      </header>
+        <ChevronDown class="aui-cot__chevron" size={16} aria-hidden="true" />
+      </button>
 
-      <ol class="aui-cot__list">
-        <For each={props.steps}>
-          {(step, index) => {
-            const status = () => step.status ?? "pending";
-            const detailsId = `${base}-details-${index()}`;
-            const open = () => isStepOpen(step);
-            return (
-              <li class="aui-cot__step" data-status={status()}>
-                <span class="aui-cot__rail">
-                  <span class="aui-cot__marker" aria-hidden="true">
-                    <StepIcon status={status()} />
-                  </span>
-                </span>
+      <Show when={isOpen()}>
+        <div id={panelId} class="aui-cot__panel" role="region" aria-label={`${heading()} steps`}>
+          <ol class="aui-cot__list">
+            <For each={props.steps}>
+              {(step, index) => {
+                const status = () => step.status ?? "pending";
+                const detailsId = `${base}-details-${index()}`;
+                const open = () => isStepOpen(step);
+                return (
+                  <li class="aui-cot__step" data-status={status()}>
+                    <span class="aui-cot__rail">
+                      <span class="aui-cot__marker" aria-hidden="true">
+                        <StepIcon status={status()} />
+                      </span>
+                    </span>
 
-                <div class="aui-cot__body">
-                  <div class="aui-cot__step-head">
-                    <h5 class="aui-cot__step-title">{step.title}</h5>
-                    <span class="aui-cot__sr-only">{STATUS_LABEL[status()]}</span>
-                    <Show when={step.details !== undefined}>
-                      <button
-                        type="button"
-                        class="ds-ring aui-cot__details-toggle"
-                        aria-expanded={open()}
-                        aria-controls={detailsId}
-                        onClick={() => toggleStep(step)}
+                    <div class="aui-cot__body">
+                      <Show
+                        when={step.details !== undefined}
+                        fallback={
+                          <div class="aui-cot__step-head">
+                            <span class="aui-cot__step-title">{step.title}</span>
+                            <span class="aui-cot__sr-only">{STATUS_LABEL[status()]}</span>
+                          </div>
+                        }
                       >
-                        <span>{open() ? "Hide details" : "Details"}</span>
-                        <ChevronDown size={12} aria-hidden="true" />
-                      </button>
-                    </Show>
-                  </div>
+                        <button
+                          type="button"
+                          class="ds-ring aui-cot__step-toggle"
+                          aria-expanded={open()}
+                          aria-controls={detailsId}
+                          onClick={() => toggleStep(step)}
+                        >
+                          <span class="aui-cot__step-title">{step.title}</span>
+                          <span class="aui-cot__sr-only">{STATUS_LABEL[status()]}</span>
+                          <ChevronDown class="aui-cot__step-chevron" size={12} aria-hidden="true" />
+                        </button>
+                      </Show>
 
-                  <Show when={step.description !== undefined}>
-                    <div class="aui-cot__description">{renderStepText(step.description!)}</div>
-                  </Show>
+                      <Show when={step.description !== undefined}>
+                        <div class="aui-cot__description">{renderStepText(step.description!)}</div>
+                      </Show>
 
-                  <Show when={open() && step.details !== undefined}>
-                    <div id={detailsId} class="aui-cot__details" role="group" aria-label={`${step.title} details`}>
-                      {renderStepText(step.details!)}
+                      <Show when={step.searchResults?.length}>
+                        <ul class="aui-cot__search-results" aria-label={`${step.title} sources`}>
+                          <For each={step.searchResults ?? []}>
+                            {(result) => <li class="aui-cot__search-result">{result}</li>}
+                          </For>
+                        </ul>
+                      </Show>
+
+                      <Show when={step.image}>
+                        {(image) => (
+                          <figure class="aui-cot__image">
+                            <div class="aui-cot__image-frame">
+                              <img
+                                src={image().src}
+                                alt={image().alt}
+                                width={image().width}
+                                height={image().height}
+                                loading="lazy"
+                              />
+                            </div>
+                            <Show when={image().caption}>
+                              <figcaption class="aui-cot__image-caption">{image().caption}</figcaption>
+                            </Show>
+                          </figure>
+                        )}
+                      </Show>
+
+                      <Show when={open() && step.details !== undefined}>
+                        <div
+                          id={detailsId}
+                          class="aui-cot__details"
+                          role="group"
+                          aria-label={`${step.title} details`}
+                        >
+                          {renderStepText(step.details!)}
+                        </div>
+                      </Show>
                     </div>
-                  </Show>
-                </div>
-              </li>
-            );
-          }}
-        </For>
-      </ol>
+                  </li>
+                );
+              }}
+            </For>
+          </ol>
+        </div>
+      </Show>
     </section>
   );
 }
