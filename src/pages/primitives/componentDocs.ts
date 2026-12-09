@@ -24,6 +24,32 @@ export type ComponentDocId = PrimitiveId | "popover" | "scroll-area";
  * imports of the component sources, not the demo markup shown on each page.
  */
 export const componentDocs: Record<ComponentDocId, ComponentDoc> = {
+  collapsible: {
+    dependencies: ["solid-js", "./collapsible.css"],
+    props: [
+      { name: "children", type: "JSX.Element", description: "Composed CollapsibleTrigger and CollapsibleContent parts." },
+      { name: "open", type: "boolean", description: "Controlled open state when supplied." },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Initial state for uncontrolled usage." },
+      { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the open state changes." },
+      { name: "disabled", type: "boolean", default: "false", description: "Prevents state changes from the trigger." },
+      { name: "id", type: "string", description: "Base for generated trigger and content IDs." },
+      { name: "class", type: "string", description: "Additional root classes." },
+    ],
+    notes: ["Trigger and content must be children of Collapsible. Content stays mounted while closed and is hidden."],
+  },
+  link: {
+    dependencies: ["solid-js"],
+    props: [
+      { name: "href", type: "string", description: "Anchor destination." },
+      { name: "variant", type: '"default" | "muted" | "danger" | "inherit"', default: '"default"', description: "Link text tone." },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Text size." },
+      { name: "underline", type: '"always" | "hover" | "none"', default: '"hover"', description: "Underline behavior." },
+      { name: "external", type: "boolean", default: "false", description: "Opens in a new tab unless target is explicitly set." },
+      { name: "target", type: "string", description: "Native anchor browsing context; _blank is secured with rel tokens." },
+      { name: "...rest", type: 'Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, "href">', description: "Native anchor attributes and children." },
+    ],
+    notes: ["Links render native anchors; _blank targets include noopener and noreferrer."],
+  },
   rating: {
     dependencies: ["solid-js", "lucide-solid (Star)", "./rating.css"],
     props: [

@@ -7,6 +7,7 @@ import {
   ScrollAreaPreview,
   SeparatorPreview,
 } from "./primitives/ContentPreviews";
+import { CollapsiblePreview, LinkPreview } from "./primitives/StandalonePreviews";
 import {
   AlertPreview,
   BadgePreview,
@@ -81,6 +82,8 @@ export type PrimitiveId =
   | "dropdown-menu"
   | "tooltip"
   | "popover"
+  | "collapsible"
+  | "link"
   | "scroll-area";
 
 export type PrimitiveNavItem = { id: PrimitiveId; label: string; view: Component; code: string };
@@ -112,6 +115,16 @@ import { IconButton } from "../../components/ui";
 <IconButton label="Add member" variant="outline">
   <Plus size={16} aria-hidden="true" />
 </IconButton>`,
+      },
+      {
+        id: "link",
+        label: "Link",
+        view: LinkPreview,
+        code: `import { Link } from "../../components/ui";
+
+<Link href="/runs">View runs</Link>
+<Link href="/settings" variant="muted" underline="always">Settings</Link>
+<Link href="https://example.com" external>External resource</Link>`,
       },
     ],
   },
@@ -423,6 +436,26 @@ pushToast({
   description="Start a run to see its steps, tool calls and cost here."
   action={<Button size="sm">Start a run</Button>}
 />`,
+      },
+    ],
+  },
+  {
+    group: "Disclosure",
+    preview: true,
+    items: [
+      {
+        id: "collapsible",
+        label: "Collapsible",
+        view: CollapsiblePreview,
+        code: `import { createSignal } from "solid-js";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui";
+
+const [open, setOpen] = createSignal(false);
+
+<Collapsible open={open()} onOpenChange={setOpen}>
+  <CollapsibleTrigger>Advanced options</CollapsibleTrigger>
+  <CollapsibleContent>Additional settings go here.</CollapsibleContent>
+</Collapsible>`,
       },
     ],
   },
