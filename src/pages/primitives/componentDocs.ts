@@ -24,6 +24,33 @@ export type ComponentDocId = PrimitiveId | "popover" | "scroll-area";
  * imports of the component sources, not the demo markup shown on each page.
  */
 export const componentDocs: Record<ComponentDocId, ComponentDoc> = {
+  rating: {
+    dependencies: ["solid-js", "lucide-solid (Star)", "./rating.css"],
+    props: [
+      { name: "value", type: "number", description: "Controlled rating; rounded and clamped between zero and max." },
+      { name: "onChange", type: "(value: number) => void", description: "Receives the new rating; zero means cleared." },
+      { name: "max", type: "number", default: "5", description: "Number of rating choices." },
+      { name: "label", type: "string", default: '"Rating"', description: "Accessible name for the rating group." },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Size of the rating icons." },
+      { name: "readOnly", type: "boolean", default: "false", description: "Displays a rating without allowing changes." },
+      { name: "disabled", type: "boolean", default: "false", description: "Disables the controls." },
+      { name: "class", type: "string", description: "Additional wrapper classes." },
+    ],
+    notes: ["Arrow keys change the rating; Home or Delete clears it and End selects the maximum."],
+  },
+  "form-field": {
+    dependencies: ["solid-js"],
+    props: [
+      { name: "label", type: "JSX.Element", description: "Visible label associated with the control." },
+      { name: "children", type: "(control: FormFieldControl) => JSX.Element", description: "Render the control and spread the supplied ID and accessibility attributes onto it." },
+      { name: "hint", type: "JSX.Element", description: "Supporting text shown when no error is present." },
+      { name: "error", type: "JSX.Element", description: "Validation message replacing the hint and setting aria-invalid." },
+      { name: "required", type: "boolean", default: "false", description: "Marks the field and supplies the required attributes." },
+      { name: "id", type: "string", description: "Control ID; generated when omitted." },
+      { name: "class", type: "string", description: "Additional wrapper classes." },
+    ],
+    notes: ["Spread the render-prop attributes onto the actual form control to connect its label and message."],
+  },
   button: {
     dependencies: ["solid-js", "../spinner/spinner.css"],
     props: [

@@ -1,9 +1,10 @@
-import { For } from "solid-js";
+import { createSignal, For } from "solid-js";
 import { Page } from "../../components/docs/Doc";
 import {
   Button,
   Card,
   Checkbox,
+  FormField,
   NumberInput,
   Radio,
   Select,
@@ -15,6 +16,19 @@ import {
   ToggleGroup,
 } from "../../components/ui";
 import { regions, usePrimitives } from "./context";
+
+export function FormFieldPreview() {
+  const [value, setValue] = createSignal("");
+  return (
+    <Page title="Form field" lede="A label and accessible hint or error around a control of your choice.">
+      <div class="max-w-md">
+        <FormField label="Workspace name" hint="Shown to members." error={value().length > 0 && value().length < 3 ? "Use at least three characters." : undefined} required>
+          {(control) => <input {...control} class="ds-ring-inside h-9 rounded-md border border-control-border bg-surface px-3 text-base text-ink" value={value()} onInput={(event) => setValue(event.currentTarget.value)} />}
+        </FormField>
+      </div>
+    </Page>
+  );
+}
 
 export function TextFieldPreview() {
   const { email, setEmail, emailError } = usePrimitives();

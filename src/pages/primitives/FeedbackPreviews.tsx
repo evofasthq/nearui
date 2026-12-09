@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { Page } from "../../components/docs/Doc";
 import {
   Alert,
@@ -6,6 +6,7 @@ import {
   Button,
   EmptyState,
   Progress,
+  Rating,
   Skeleton,
   Spinner,
   pushToast,
@@ -24,6 +25,18 @@ export function BadgePreview() {
         <Badge tone="success" dot>Connected</Badge>
         <Badge tone="warning">Needs attention</Badge>
         <Badge tone="danger" dot>Failed</Badge>
+      </div>
+    </Page>
+  );
+}
+
+export function RatingPreview() {
+  const [value, setValue] = createSignal(0);
+  return (
+    <Page title="Rating" lede="Select a rating with the pointer or arrow keys; select the same value to clear it.">
+      <div class="grid gap-3">
+        <Rating label="Run quality" value={value()} onChange={setValue} />
+        <p class="text-sm text-muted" aria-live="polite">{value() ? `${value()} of 5 selected` : "No rating selected"}</p>
       </div>
     </Page>
   );

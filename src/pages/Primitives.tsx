@@ -12,12 +12,14 @@ import {
   BadgePreview,
   EmptyStatePreview,
   ProgressPreview,
+  RatingPreview,
   SkeletonPreview,
   SpinnerPreview,
   ToastPreview,
 } from "./primitives/FeedbackPreviews";
 import {
   CheckboxPreview,
+  FormFieldPreview,
   FormExamplePreview,
   NumberInputPreview,
   RadioPreview,
@@ -46,6 +48,7 @@ import {
 export type PrimitiveId =
   | "button"
   | "icon-button"
+  | "form-field"
   | "text-field"
   | "text-area"
   | "select"
@@ -58,6 +61,7 @@ export type PrimitiveId =
   | "toggle-group"
   | "form-example"
   | "badge"
+  | "rating"
   | "spinner"
   | "skeleton"
   | "progress"
@@ -115,6 +119,16 @@ import { IconButton } from "../../components/ui";
     group: "Forms",
     preview: true,
     items: [
+      {
+        id: "form-field",
+        label: "Form field",
+        view: FormFieldPreview,
+        code: `import { FormField } from "../../components/ui";
+
+<FormField label="Workspace name" hint="Shown to members." required>
+  {(control) => <input {...control} />}
+</FormField>`,
+      },
       {
         id: "text-field",
         label: "Text field",
@@ -325,6 +339,17 @@ const [columns, setColumns] = createSignal(["density"]);
 
 <Badge tone="success" dot>Connected</Badge>
 <Badge tone="warning">Needs attention</Badge>`,
+      },
+      {
+        id: "rating",
+        label: "Rating",
+        view: RatingPreview,
+        code: `import { createSignal } from "solid-js";
+import { Rating } from "../../components/ui";
+
+const [value, setValue] = createSignal(0);
+
+<Rating label="Run quality" value={value()} onChange={setValue} />`,
       },
       {
         id: "spinner",

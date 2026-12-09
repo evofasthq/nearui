@@ -1,0 +1,92 @@
+.ds-rating {
+  --ds-rating-size: 20px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-2);
+}
+
+.ds-rating[data-size="sm"] {
+  --ds-rating-size: 16px;
+  gap: var(--aui-space-2);
+}
+
+.ds-rating[data-size="lg"] {
+  --ds-rating-size: 24px;
+  gap: var(--aui-space-4);
+}
+
+.ds-rating__star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aui-radius-sm);
+  background: transparent;
+  color: var(--aui-control-border);
+  cursor: pointer;
+  transition:
+    color var(--aui-duration-instant) var(--aui-ease),
+    transform var(--aui-duration-quick) var(--aui-spring);
+}
+
+.ds-rating__star[data-filled="true"] {
+  color: var(--aui-amber);
+}
+
+.ds-rating__star:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.ds-rating__star:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.ds-rating__star:focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
+}
+
+.ds-rating__icon {
+  width: var(--ds-rating-size);
+  height: var(--ds-rating-size);
+  fill: transparent;
+  transition: fill var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-rating__star[data-filled="true"] .ds-rating__icon {
+  fill: currentColor;
+}
+
+.ds-rating[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.ds-rating[aria-disabled="true"] .ds-rating__star,
+.ds-rating__star:disabled {
+  cursor: not-allowed;
+}
+
+.ds-rating[aria-readonly="true"] .ds-rating__star:not(:disabled) {
+  cursor: default;
+}
+
+.ds-rating[aria-disabled="true"] .ds-rating__star:hover,
+.ds-rating[aria-disabled="true"] .ds-rating__star:active,
+.ds-rating[aria-readonly="true"] .ds-rating__star:hover,
+.ds-rating[aria-readonly="true"] .ds-rating__star:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-rating__star,
+  .ds-rating__icon {
+    transition: none;
+  }
+
+  .ds-rating__star:hover:not(:disabled),
+  .ds-rating__star:active:not(:disabled) {
+    transform: none;
+  }
+}
