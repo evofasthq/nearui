@@ -1,0 +1,164 @@
+import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, type JSX } from "solid-js";
+import { Check, ChevronDown } from "lucide-solid";
+
+export type MenuItem = {
+  label: string;
+  onSelect?: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  shortcut?: string;
+  icon?: JSX.Element;
+  checked?: boolean;
+};
+
+export type MenuGroup = { label?: string; items: MenuItem[] };
+
+export type DropdownMenuProps = {
+  label: string;
+  children: JSX.Element;
+  groups: MenuGroup[];
+  class?: string;
+};
+
+export function DropdownMenu(props: DropdownMenuProps) {
+  const id = createUniqueId();
+  const [open, setOpen] = createSignal(false);
+  const [activeIndex, setActiveIndex] = createSignal(-1);
+  let trigger: HTMLButtonElement | undefined;
+  let panel: HTMLDivElement | undefined;
+
+  const entries = () =>
+    props.groups.flatMap((group) => group.items.map((item) => item));
+
+  const close = (restoreFocus = true) => {
+    setOpen(false);
+    setActiveIndex(-1);
+    if (restoreFocus) trigger?.focus();
+  };
+
+  createEffect(() => {
+    if (!open()) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (panel && !panel.contains(event.target as Node) && event.target !== trigger && !trigger?.contains(event.target as Node)) {
+        close(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    onCleanup(() => document.removeEventListener("pointerdown", onPointerDown));
+  });
+
+  const focusItem = (position: number) => {
+    const list = entries()
+      .map((item, index) => ({ item, index }))
+      .filter((entry) => !entry.item.disabled);
+    if (list.length === 0) return;
+    const next = ((position % list.length) + list.length) % list.length;
+    const entry = list[next];
+    setActiveIndex(entry.index);
+    panel?.querySelector<HTMLButtonElement>(`[data-menu-index="${entry.index}"]`)?.focus();
+  };
+
+  createEffect(() => {
+    if (open()) queueMicrotask(() => focusItem(0));
+  });
+
+  return (
+    <div class={`relative inline-flex ${props.class ?? ""}`}>
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open()}
+        aria-controls={open() ? `${id}-menu` : undefined}
+        class="ds-ring inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink hover:bg-subtle"
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && !open()) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {props.children}
+        <ChevronDown size={14} aria-hidden="true" class="text-muted" />
+      </button>
+
+      <Show when={open()}>
+        <div
+          ref={panel}
+          id={`${id}-menu`}
+          role="menu"
+          aria-label={props.label}
+          class="absolute top-full left-0 z-20 mt-1 min-w-56 rounded-md border border-border bg-surface p-1 shadow-popover"
+          onKeyDown={(event) => {
+            const list = entries()
+              .map((item, index) => ({ item, index }))
+              .filter((entry) => !entry.item.disabled);
+            const current = list.findIndex((entry) => entry.index === activeIndex());
+            if (event.key === "Escape") {
+              event.preventDefault();
+              close();
+            } else if (event.key === "ArrowDown") {
+              event.preventDefault();
+              focusItem(current + 1);
+            } else if (event.key === "ArrowUp") {
+              event.preventDefault();
+              focusItem(current <= 0 ? list.length - 1 : current - 1);
+            } else if (event.key === "Home") {
+              event.preventDefault();
+              focusItem(0);
+            } else if (event.key === "End") {
+              event.preventDefault();
+              focusItem(list.length - 1);
+            } else if (event.key === "Tab") {
+              close(false);
+            }
+          }}
+        >
+          <For each={props.groups}>
+            {(group, groupIndex) => (
+              <div class={groupIndex() === 0 ? "" : "mt-1 border-t border-border pt-1"}>
+                <Show when={group.label}>
+                  <div class="px-2 pt-1 pb-1 text-xs text-muted">{group.label}</div>
+                </Show>
+                <For each={group.items}>
+                  {(item) => (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-menu-item
+                      data-menu-index={entries().indexOf(item)}
+                      disabled={item.disabled}
+                      aria-checked={item.checked === undefined ? undefined : item.checked}
+                      class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
+                        item.danger ? "text-danger" : "text-ink"
+                      } hover:bg-subtle focus:bg-subtle`}
+                      onClick={() => {
+                        item.onSelect?.();
+                        close();
+                      }}
+                      onFocus={() => setActiveIndex(entries().indexOf(item))}
+                    >
+                      <span class="flex h-4 w-4 shrink-0 items-center justify-center text-muted" aria-hidden="true">
+                        <Show when={item.checked !== undefined}>
+                          {item.checked ? (
+                            <Check size={14} aria-hidden="true" />
+                          ) : null}
+                        </Show>
+                        <Show when={item.icon}>{item.icon}</Show>
+                      </span>
+                      <span class="flex-1">{item.label}</span>
+                      <Show when={item.shortcut}>
+                        <kbd class="font-mono text-xs text-muted">{item.shortcut}</kbd>
+                      </Show>
+                    </button>
+                  )}
+                </For>
+              </div>
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
+  );
+}

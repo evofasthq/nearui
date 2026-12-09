@@ -1,0 +1,61 @@
+import { Show, splitProps, type JSX } from "solid-js";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-solid";
+
+export type AlertProps = {
+  tone?: "info" | "success" | "warning" | "danger";
+  title: string;
+  children?: JSX.Element;
+  action?: JSX.Element;
+  onDismiss?: () => void;
+  class?: string;
+};
+
+const tones = {
+  info: { wash: "bg-info-soft", mark: "text-info" },
+  success: { wash: "bg-success-soft", mark: "text-success" },
+  warning: { wash: "bg-warning-soft", mark: "text-warning" },
+  danger: { wash: "bg-danger-soft", mark: "text-danger" },
+};
+
+const toneMarks = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleAlert };
+
+function ToneMark(props: { tone: NonNullable<AlertProps["tone"]> }) {
+  const Mark = toneMarks[props.tone];
+  return <Mark size={16} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0" />;
+}
+
+export function Alert(props: AlertProps) {
+  const [local, alertProps] = splitProps(props, ["tone", "title", "children", "action", "onDismiss", "class"]);
+  const tone = () => local.tone ?? "info";
+
+  return (
+    <div
+      {...alertProps}
+      role={tone() === "danger" ? "alert" : "status"}
+      class={`flex gap-3 rounded-md border border-border px-3 py-2.5 ${tones[tone()].wash} ${local.class ?? ""}`}
+    >
+      <span class={tones[tone()].mark}>
+        <ToneMark tone={tone()} />
+      </span>
+      <div class="grid min-w-0 flex-1 gap-0.5">
+        <p class="text-base font-medium text-ink">{local.title}</p>
+        <Show when={local.children}>
+          <div class="text-sm text-muted">{local.children}</div>
+        </Show>
+        <Show when={local.action}>
+          <div class="mt-1.5">{local.action}</div>
+        </Show>
+      </div>
+      <Show when={local.onDismiss}>
+        <button
+          type="button"
+          aria-label="Dismiss alert"
+          class="ds-ring -mr-1 h-6 w-6 shrink-0 cursor-pointer rounded-sm text-muted hover:bg-surface hover:text-ink"
+          onClick={() => local.onDismiss?.()}
+        >
+          <X size={14} aria-hidden="true" class="mx-auto" />
+        </button>
+      </Show>
+    </div>
+  );
+}

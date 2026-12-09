@@ -21,10 +21,11 @@ const sizes = {
 };
 
 export function Button(props: ButtonProps) {
-  const [local, buttonProps] = splitProps(props, ["variant", "size", "loading", "class", "children", "type", "disabled"]);
+  const [local, buttonProps] = splitProps(props, ["variant", "size", "loading", "class", "children", "type", "disabled", "ref"]);
   return (
     <button
       {...buttonProps}
+      ref={local.ref}
       type={local.type ?? "button"}
       disabled={local.disabled || local.loading}
       aria-busy={local.loading || undefined}

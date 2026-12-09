@@ -1,0 +1,61 @@
+import { For, type JSX } from "solid-js";
+
+export type ToggleOption = { value: string; label: string; icon?: JSX.Element };
+
+export type ToggleGroupProps = {
+  options: ToggleOption[];
+  values: string[];
+  onChange: (values: string[]) => void;
+  label: string;
+  class?: string;
+};
+
+export function ToggleGroup(props: ToggleGroupProps) {
+  const buttons: HTMLButtonElement[] = [];
+
+  const move = (index: number) => {
+    const next = (index + props.options.length) % props.options.length;
+    buttons[next]?.focus();
+  };
+
+  return (
+    <div role="group" aria-label={props.label} class={`inline-flex gap-0.5 rounded-md border border-control-border bg-subtle p-0.5 ${props.class ?? ""}`}>
+      <For each={props.options}>
+        {(option, index) => {
+          const on = () => props.values.includes(option.value);
+          return (
+            <button
+              ref={(element) => (buttons[index()] = element)}
+              type="button"
+              aria-pressed={on()}
+              class={`ds-ring inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-base transition-colors duration-[var(--aui-duration-instant)] ${
+                on() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
+              }`}
+              onClick={() =>
+                props.onChange(on() ? props.values.filter((value) => value !== option.value) : [...props.values, option.value])
+              }
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                  event.preventDefault();
+                  move(index() + 1);
+                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  move(index() - 1);
+                } else if (event.key === "Home") {
+                  event.preventDefault();
+                  move(0);
+                } else if (event.key === "End") {
+                  event.preventDefault();
+                  move(props.options.length - 1);
+                }
+              }}
+            >
+              {option.icon}
+              {option.label}
+            </button>
+          );
+        }}
+      </For>
+    </div>
+  );
+}

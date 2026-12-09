@@ -1,0 +1,60 @@
+import { createSignal, For, Show, type JSX } from "solid-js";
+import { ChevronDown } from "lucide-solid";
+
+export type AccordionItem = { id: string; title: string; content: JSX.Element };
+
+export type AccordionProps = {
+  items: AccordionItem[];
+  label?: string;
+  allowMultiple?: boolean;
+  defaultOpen?: string[];
+  class?: string;
+};
+
+export function Accordion(props: AccordionProps) {
+  const [openIds, setOpenIds] = createSignal<string[]>(props.defaultOpen ?? []);
+
+  const toggle = (id: string) => {
+    setOpenIds((open) => {
+      if (open.includes(id)) return open.filter((value) => value !== id);
+      return props.allowMultiple ? [...open, id] : [id];
+    });
+  };
+
+  return (
+    <div class={`divide-y divide-border rounded-lg border border-border bg-surface ${props.class ?? ""}`} aria-label={props.label}>
+      <For each={props.items}>
+        {(item) => {
+          const open = () => openIds().includes(item.id);
+          const panelId = `accordion-${item.id}-panel`;
+          return (
+            <div>
+              <h3>
+                <button
+                  type="button"
+                  id={`accordion-${item.id}-trigger`}
+                  aria-expanded={open()}
+                  aria-controls={panelId}
+                  class="ds-ring flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink"
+                  onClick={() => toggle(item.id)}
+                >
+                  {item.title}
+                  <ChevronDown
+                    size={14}
+                    aria-hidden="true"
+                    class={`shrink-0 text-muted transition-transform duration-[var(--aui-duration-instant)] ${open() ? "rotate-180" : ""}`}
+                  />
+                </button>
+              </h3>
+              <Show when={open()}>
+                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class="px-4 pb-3 text-base text-muted">
+                  {item.content}
+                </div>
+              </Show>
+            </div>
+          );
+        }}
+      </For>
+    </div>
+  );
+}

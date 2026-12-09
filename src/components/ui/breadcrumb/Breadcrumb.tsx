@@ -1,0 +1,38 @@
+import { For, Show, type JSX } from "solid-js";
+
+export type Crumb = { label: string; href?: string };
+
+export type BreadcrumbProps = { items: Crumb[]; label?: string; class?: string };
+
+export function Breadcrumb(props: BreadcrumbProps) {
+  return (
+    <nav aria-label={props.label ?? "Breadcrumb"} class={props.class}>
+      <ol class="flex flex-wrap items-center gap-1.5 text-sm">
+        <For each={props.items}>
+          {(item, index) => {
+            const last = () => index() === props.items.length - 1;
+            return (
+              <li class="inline-flex items-center gap-1.5">
+                <Show
+                  when={!last() && item.href}
+                  fallback={
+                    <span aria-current={last() ? "page" : undefined} class={last() ? "text-ink" : "text-muted"}>
+                      {item.label}
+                    </span>
+                  }
+                >
+                  <a href={item.href} class="ds-ring rounded-sm text-muted underline-offset-2 hover:text-ink hover:underline">
+                    {item.label}
+                  </a>
+                </Show>
+                <Show when={!last()}>
+                  <span aria-hidden="true" class="text-placeholder">/</span>
+                </Show>
+              </li>
+            );
+          }}
+        </For>
+      </ol>
+    </nav>
+  );
+}
