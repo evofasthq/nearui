@@ -1,5 +1,6 @@
-import { createEffect, createSignal, For, Show, type Component } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show, type Component } from "solid-js";
 import { Dynamic } from "solid-js/web";
+import { PreviewCodeProvider } from "./components/docs/Doc";
 import Overview from "./pages/Overview";
 import Colors from "./pages/Colors";
 import Typography from "./pages/Typography";
@@ -9,10 +10,15 @@ import Spacing from "./pages/Spacing";
 import Motion from "./pages/Motion";
 import Focus from "./pages/Focus";
 import Layers from "./pages/Layers";
-import Primitives from "./pages/Primitives";
+import { primitiveNav, PrimitivesProvider, type PrimitiveId } from "./pages/Primitives";
+import { componentDocs } from "./pages/primitives/componentDocs";
 import ComposerPage from "./pages/ComposerPage";
+import ConversationPage from "./pages/ConversationPage";
+import MessagePage from "./pages/MessagePage";
+import { ToolDisplayDemo } from "./components/tool-display/ToolDisplayDemo";
+import ReasoningDemoPage from "./components/reasoning/ReasoningDemoPage";
 
-type PageId =
+type DesignPageId =
   | "overview"
   | "colors"
   | "typography"
@@ -21,36 +27,64 @@ type PageId =
   | "spacing"
   | "motion"
   | "focus"
-  | "layers"
-  | "primitives"
-  | "composer";
+  | "layers";
 
-const nav: { group: string; items: { id: PageId; label: string; view: Component }[] }[] = [
+type PageId = DesignPageId | PrimitiveId | "composer" | "conversation" | "message" | "tool-display" | "reasoning";
+type NavItem = { id: PageId; label: string; path: string; view: Component; code?: string };
+type NavGroup = { group: string; preview?: boolean; items: NavItem[] };
+
+const designPaths: Record<DesignPageId, string> = {
+  overview: "/",
+  colors: "/design/colors",
+  typography: "/design/typography",
+  radius: "/design/radius",
+  shadows: "/design/shadows",
+  spacing: "/design/spacing",
+  motion: "/design/motion",
+  focus: "/design/focus",
+  layers: "/design/layers",
+};
+
+const nav: NavGroup[] = [
   {
     group: "Design system",
     items: [
-      { id: "overview", label: "Overview", view: Overview },
-      { id: "colors", label: "Colors", view: Colors },
-      { id: "typography", label: "Typography", view: Typography },
-      { id: "radius", label: "Radius", view: Radius },
-      { id: "shadows", label: "Shadows", view: Shadows },
-      { id: "spacing", label: "Spacing", view: Spacing },
-      { id: "motion", label: "Motion", view: Motion },
-      { id: "focus", label: "Focus", view: Focus },
-      { id: "layers", label: "Layers", view: Layers },
+      { id: "overview", label: "Overview", path: designPaths.overview, view: Overview },
+      { id: "colors", label: "Colors", path: designPaths.colors, view: Colors },
+      { id: "typography", label: "Typography", path: designPaths.typography, view: Typography },
+      { id: "radius", label: "Radius", path: designPaths.radius, view: Radius },
+      { id: "shadows", label: "Shadows", path: designPaths.shadows, view: Shadows },
+      { id: "spacing", label: "Spacing", path: designPaths.spacing, view: Spacing },
+      { id: "motion", label: "Motion", path: designPaths.motion, view: Motion },
+      { id: "focus", label: "Focus", path: designPaths.focus, view: Focus },
+      { id: "layers", label: "Layers", path: designPaths.layers, view: Layers },
     ],
   },
+  ...primitiveNav.map((group) => ({
+    ...group,
+    items: group.items.map((item) => ({ ...item, path: `/components/${item.id}` })),
+  })),
   {
     group: "Components",
     items: [
-      { id: "primitives", label: "Primitives", view: Primitives },
-      { id: "composer", label: "Chat Composer", view: ComposerPage },
+      { id: "composer", label: "Chat Composer", path: "/composer", view: ComposerPage },
+      { id: "conversation", label: "Conversation", path: "/conversation", view: ConversationPage },
+      { id: "message", label: "Message", path: "/message", view: MessagePage },
+      { id: "tool-display", label: "Code block & tool", path: "/tool-display", view: ToolDisplayDemo },
+      { id: "reasoning", label: "Reasoning & steps", path: "/reasoning", view: ReasoningDemoPage },
     ],
   },
 ];
 
+const allItems = nav.flatMap((group) => group.items);
+
+function readRoute() {
+  const raw = window.location.hash.replace(/^#/, "");
+  return raw.startsWith("/") ? raw : "/";
+}
+
 export default function App() {
-  const [page, setPage] = createSignal<PageId>("overview");
+  const [route, setRoute] = createSignal(readRoute());
   const [dark, setDark] = createSignal(true);
   const [menuOpen, setMenuOpen] = createSignal(false);
   let menuTrigger: HTMLButtonElement | undefined;
@@ -59,11 +93,39 @@ export default function App() {
     document.documentElement.classList.toggle("dark", dark());
   });
 
-  const current = () => nav.flatMap((group) => group.items).find((item) => item.id === page());
+  createEffect(() => {
+    const onHashChange = () => setRoute(readRoute());
+    window.addEventListener("hashchange", onHashChange);
+    onCleanup(() => window.removeEventListener("hashchange", onHashChange));
+  });
+
+  const current = () => allItems.find((item) => item.path === route());
+  const currentGroup = () => nav.find((group) => group.items.some((item) => item.path === route()));
+  const isPrimitive = () => currentGroup()?.preview === true;
+
+  createEffect(() => {
+    const item = current();
+    if (!item) {
+      window.history.replaceState(null, "", "#/");
+      setRoute("/");
+      return;
+    }
+    document.title = `${item.label} · ui-clone`;
+    window.scrollTo(0, 0);
+  });
 
   const closeMenu = () => {
     setMenuOpen(false);
     menuTrigger?.focus();
+  };
+
+  const go = (path: string) => {
+    if (route() === path) {
+      window.scrollTo(0, 0);
+    } else {
+      window.location.hash = path;
+    }
+    setMenuOpen(false);
   };
 
   return (
@@ -103,15 +165,12 @@ export default function App() {
                     <button
                       type="button"
                       class={`ds-ring flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-left text-base transition-colors duration-[var(--aui-duration-instant)] ${
-                        page() === item.id
+                        route() === item.path
                           ? "bg-subtle font-medium text-ink"
                           : "text-muted hover:bg-subtle hover:text-ink"
                       }`}
-                      aria-current={page() === item.id ? "page" : undefined}
-                      onClick={() => {
-                        setPage(item.id);
-                        setMenuOpen(false);
-                      }}
+                      aria-current={route() === item.path ? "page" : undefined}
+                      onClick={() => go(item.path)}
                     >
                       {item.label}
                     </button>
@@ -137,7 +196,7 @@ export default function App() {
               Sections
             </button>
             <div class="truncate text-sm text-muted">
-              <span class="hidden sm:inline">{nav.find((group) => group.items.some((item) => item.id === page()))?.group}</span>
+              <span class="hidden sm:inline">{currentGroup()?.group}</span>
               <span class="hidden px-1.5 sm:inline">/</span>
               <span class="text-ink">{current()?.label}</span>
             </div>
@@ -152,7 +211,16 @@ export default function App() {
         </header>
 
         <main class="min-w-0 flex-1">
-          <Dynamic component={current()?.view ?? Overview} />
+          <PreviewCodeProvider code={current()?.code} doc={isPrimitive() ? componentDocs[current()!.id as PrimitiveId] : undefined}>
+            <Show
+              when={isPrimitive()}
+              fallback={<Dynamic component={current()?.view ?? Overview} />}
+            >
+              <PrimitivesProvider>
+                <Dynamic component={current()?.view ?? Overview} />
+              </PrimitivesProvider>
+            </Show>
+          </PreviewCodeProvider>
         </main>
       </div>
     </div>

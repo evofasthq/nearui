@@ -1,354 +1,620 @@
-import { createSignal, For, Show } from "solid-js";
-import { Page, Section } from "../components/docs/Doc";
+import type { Component } from "solid-js";
+import { ButtonPreview, IconButtonPreview } from "./primitives/ActionsPreviews";
 import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  IconButton,
-  Kbd,
-  Progress,
-  Radio,
-  SegmentedControl,
-  Select,
-  Separator,
-  Skeleton,
-  Spinner,
-  Switch,
-  Tabs,
-  TextArea,
-  TextField,
-  Tooltip,
-} from "../components/ui";
+  AccordionPreview,
+  AvatarPreview,
+  CardPreview,
+  ScrollAreaPreview,
+  SeparatorPreview,
+} from "./primitives/ContentPreviews";
+import {
+  AlertPreview,
+  BadgePreview,
+  EmptyStatePreview,
+  ProgressPreview,
+  SkeletonPreview,
+  SpinnerPreview,
+  ToastPreview,
+} from "./primitives/FeedbackPreviews";
+import {
+  CheckboxPreview,
+  FormExamplePreview,
+  NumberInputPreview,
+  RadioPreview,
+  SelectPreview,
+  SliderPreview,
+  SwitchPreview,
+  TagInputPreview,
+  TextAreaPreview,
+  TextFieldPreview,
+  ToggleGroupPreview,
+} from "./primitives/FormsPreviews";
+import {
+  BreadcrumbPreview,
+  KbdPreview,
+  PaginationPreview,
+  SegmentedControlPreview,
+  TabsPreview,
+} from "./primitives/NavigationPreviews";
+import {
+  DialogPreview,
+  DropdownMenuPreview,
+  PopoverPreview,
+  TooltipPreview,
+} from "./primitives/OverlaysPreviews";
 
-const regions = ["eu-west", "us-east", "ap-south"];
+export type PrimitiveId =
+  | "button"
+  | "icon-button"
+  | "text-field"
+  | "text-area"
+  | "select"
+  | "checkbox"
+  | "switch"
+  | "radio"
+  | "number-input"
+  | "slider"
+  | "tag-input"
+  | "toggle-group"
+  | "form-example"
+  | "badge"
+  | "spinner"
+  | "skeleton"
+  | "progress"
+  | "alert"
+  | "toast"
+  | "empty-state"
+  | "segmented-control"
+  | "tabs"
+  | "breadcrumb"
+  | "pagination"
+  | "avatar"
+  | "card"
+  | "separator"
+  | "kbd"
+  | "accordion"
+  | "dialog"
+  | "dropdown-menu"
+  | "tooltip"
+  | "popover"
+  | "scroll-area";
 
-function PlusIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
-  );
-}
+export type PrimitiveNavItem = { id: PrimitiveId; label: string; view: Component; code: string };
+export type PrimitiveGroup = { group: string; preview: true; items: PrimitiveNavItem[] };
 
-function CopyIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="5.5" y="5.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4" />
-      <path d="M10 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v4.5A1.5 1.5 0 0 0 4 10h1.5" fill="none" stroke="currentColor" stroke-width="1.4" />
-    </svg>
-  );
-}
+export const primitiveNav: PrimitiveGroup[] = [
+  {
+    group: "Actions",
+    preview: true,
+    items: [
+      {
+        id: "button",
+        label: "Button",
+        view: ButtonPreview,
+        code: `import { Button } from "../../components/ui";
 
-export default function Primitives() {
-  const [email, setEmail] = createSignal("");
-  const [digest, setDigest] = createSignal(true);
-  const [live, setLive] = createSignal(false);
-  const [saved, setSaved] = createSignal(false);
-  const [status, setStatus] = createSignal("No action yet.");
-  const [confirmDelete, setConfirmDelete] = createSignal(false);
-  const [detailsOpen, setDetailsOpen] = createSignal(false);
-  const [note, setNote] = createSignal("");
-  const [region, setRegion] = createSignal(regions[0]);
-  const [invite, setInvite] = createSignal("admins");
-  const [view, setView] = createSignal("list");
-  const [pressed, setPressed] = createSignal(false);
-  const [uploaded, setUploaded] = createSignal(40);
+<Button onClick={save}>Save changes</Button>
+<Button variant="secondary" size="sm">Preview</Button>
+<Button variant="danger">Delete</Button>
+<Button loading>Saving</Button>`,
+      },
+      {
+        id: "icon-button",
+        label: "Icon button",
+        view: IconButtonPreview,
+        code: `import { Plus } from "lucide-solid";
+import { IconButton } from "../../components/ui";
 
-  const emailError = () => (email() && !email().includes("@") ? "Enter an address with an @" : undefined);
-  const summary = () =>
-    `digest ${digest() ? "on" : "off"}, live ${live() ? "on" : "off"}, alerts to ${email() || "no address"}`;
+<IconButton label="Add member" variant="outline">
+  <Plus size={16} aria-hidden="true" />
+</IconButton>`,
+      },
+    ],
+  },
+  {
+    group: "Forms",
+    preview: true,
+    items: [
+      {
+        id: "text-field",
+        label: "Text field",
+        view: TextFieldPreview,
+        code: `import { createSignal } from "solid-js";
+import { TextField } from "../../components/ui";
 
-  const save = () => {
-    setSaved(true);
-    setStatus(`Saved: ${summary()}.`);
-    window.setTimeout(() => setSaved(false), 1400);
-  };
+const [email, setEmail] = createSignal("");
 
-  const reset = () => {
-    setEmail("");
-    setDigest(true);
-    setLive(false);
-    setConfirmDelete(false);
-    setStatus("Reverted to the default settings.");
-  };
+<TextField
+  label="Notification email"
+  type="email"
+  value={email()}
+  onInput={(event) => setEmail(event.currentTarget.value)}
+  error={email() && !email().includes("@") ? "Enter an address with an @" : undefined}
+  hint="Used only for workspace alerts."
+/>`,
+      },
+      {
+        id: "text-area",
+        label: "Text area",
+        view: TextAreaPreview,
+        code: `import { createSignal } from "solid-js";
+import { TextArea } from "../../components/ui";
 
-  return (
-    <Page
-      title="Primitives"
-      lede="Small, composable controls for product surfaces. Each primitive reads the shared token layer, keeps its own folder, and owns its interaction state."
-    >
-      <Section title="Buttons" note="Four intents, three sizes, and a loading state. Every button changes the demo state and reports it below.">
-        <div class="grid gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <Button onClick={save}>Save changes</Button>
-            <Button variant="secondary" onClick={() => setStatus(`Preview: ${summary()}.`)}>
-              Preview
-            </Button>
-            <Button variant="ghost" onClick={reset}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => {
-                setConfirmDelete(true);
-                setStatus("Delete needs confirmation.");
-              }}
-            >
-              Delete
-            </Button>
-            <Button loading>Saving</Button>
-          </div>
+const [note, setNote] = createSignal("");
 
-          <Show when={confirmDelete()}>
-            <div class="flex flex-wrap items-center gap-2 rounded-md bg-danger-soft px-3 py-2">
-              <span class="text-sm text-ink">Delete this workspace and its settings?</span>
-              <Button
-                size="sm"
-                variant="danger"
-                onClick={() => {
-                  setEmail("");
-                  setDigest(false);
-                  setLive(false);
-                  setConfirmDelete(false);
-                  setStatus("Workspace deleted. Settings reset.");
-                }}
-              >
-                Confirm delete
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setConfirmDelete(false);
-                  setStatus("Delete cancelled.");
-                }}
-              >
-                Keep workspace
-              </Button>
-            </div>
-          </Show>
+<TextArea
+  label="Run description"
+  value={note()}
+  maxLength={160}
+  hint="Shown in the run list."
+  onInput={(event) => setNote(event.currentTarget.value)}
+/>`,
+      },
+      {
+        id: "select",
+        label: "Select",
+        view: SelectPreview,
+        code: `import { For, createSignal } from "solid-js";
+import { Select } from "../../components/ui";
 
-          <p class="text-sm text-muted" aria-live="polite">{status()}</p>
-        </div>
-      </Section>
+const [region, setRegion] = createSignal("eu-west");
 
-      <Section title="Icon buttons" note="The icon carries the picture, the label carries the name. Pressed state is a toggle, not a style.">
-        <div class="flex flex-wrap items-center gap-3">
-          <Tooltip label="Add member">
-            <IconButton label="Add member" variant="outline" onClick={() => setStatus("Add member pressed.")}>
-              <PlusIcon />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="Copy link">
-            <IconButton label="Copy link" onClick={() => setStatus("Link copied.")}>
-              <CopyIcon />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="Add filter">
-            <IconButton label="Add filter" variant="solid" size="sm">
-              <PlusIcon />
-            </IconButton>
-          </Tooltip>
-          <IconButton
-            label="Pin view"
-            pressed={pressed()}
-            onClick={() => {
-              setPressed((value) => !value);
-              setStatus(pressed() ? "View pinned." : "View unpinned.");
-            }}
-          >
-            <CopyIcon />
-          </IconButton>
-        </div>
-      </Section>
+<Select
+  label="Data region"
+  value={region()}
+  onChange={(event) => setRegion(event.currentTarget.value)}
+>
+  <For each={["eu-west", "us-east", "ap-south"]}>
+    {(value) => <option value={value}>{value}</option>}
+  </For>
+</Select>`,
+      },
+      {
+        id: "checkbox",
+        label: "Checkbox",
+        view: CheckboxPreview,
+        code: `import { createSignal } from "solid-js";
+import { Checkbox } from "../../components/ui";
 
-      <Section title="Status" note="Badges are reserved for state or classification, not decoration.">
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge>Draft</Badge>
-          <Badge tone="info" dot>Review</Badge>
-          <Badge tone="success" dot>Connected</Badge>
-          <Badge tone="warning">Needs attention</Badge>
-          <Badge tone="danger" dot>Failed</Badge>
-        </div>
-      </Section>
+const [digest, setDigest] = createSignal(true);
 
-      <Section title="Form fields" note="Labels and supporting messages stay associated with their fields. Validation runs as you type.">
-        <Card title="Workspace settings" description="The controls below are live examples, not placeholder fields.">
-          <div class="grid max-w-md gap-5">
-            <TextField
-              label="Notification email"
-              type="email"
-              placeholder="email@example.com"
-              value={email()}
-              onInput={(event) => setEmail(event.currentTarget.value)}
-              error={emailError()}
-              hint="Used only for workspace alerts."
-            />
-            <TextArea
-              label="Run description"
-              placeholder="What should this run do?"
-              value={note()}
-              maxLength={160}
-              hint="Shown in the run list."
-              onInput={(event) => setNote(event.currentTarget.value)}
-            />
-            <Select
-              label="Data region"
-              value={region()}
-              hint="Where new data is stored."
-              onChange={(event) => setRegion(event.currentTarget.value)}
-            >
-              <For each={regions}>
-                {(value) => <option value={value}>{value}</option>}
-              </For>
-            </Select>
-            <Checkbox
-              label="Include weekly digest"
-              description="Send a compact summary every Monday."
-              checked={digest()}
-              onChange={(event) => setDigest(event.currentTarget.checked)}
-            />
-            <Switch
-              label="Live notifications"
-              description="Show new activity as it arrives."
-              checked={live()}
-              onChange={(event) => setLive(event.currentTarget.checked)}
-            />
-            <fieldset class="grid gap-2">
-              <legend class="mb-1 text-base font-medium text-ink">Who can invite members</legend>
-              <Radio
-                name="invite"
-                value="admins"
-                label="Admins only"
-                description="Members join by request."
-                checked={invite() === "admins"}
-                onChange={() => setInvite("admins")}
-              />
-              <Radio
-                name="invite"
-                value="everyone"
-                label="Everyone"
-                description="Any member can send an invite."
-                checked={invite() === "everyone"}
-                onChange={() => setInvite("everyone")}
-              />
-            </fieldset>
-            <div class="flex flex-wrap items-center gap-2">
-              <Button size="sm" onClick={save}>{saved() ? "Saved" : "Save settings"}</Button>
-              <span class="text-sm text-muted" aria-live="polite">
-                {email() ? `Alerts go to ${email()}` : "Enter an email to preview the destination."}
-              </span>
-            </div>
-            <p class="text-sm text-muted">
-              Region {region()}, invites {invite() === "admins" ? "admins only" : "open to everyone"}.
-            </p>
-          </div>
-        </Card>
-      </Section>
+<Checkbox
+  label="Include weekly digest"
+  description="Send a compact summary every Monday."
+  checked={digest()}
+  onChange={(event) => setDigest(event.currentTarget.checked)}
+/>`,
+      },
+      {
+        id: "switch",
+        label: "Switch",
+        view: SwitchPreview,
+        code: `import { createSignal } from "solid-js";
+import { Switch } from "../../components/ui";
 
-      <Section title="Feedback" note="Spinner for work in flight, skeleton for shape before content, progress for a known length.">
-        <div class="grid gap-6 sm:grid-cols-2">
-          <div class="grid content-start gap-4">
-            <div class="flex items-center gap-4">
-              <Spinner label="Loading runs" />
-              <Spinner size="lg" />
-            </div>
-            <Skeleton lines={3} />
-          </div>
-          <div class="grid content-start gap-4">
-            <Progress
-              label="Upload progress"
-              value={uploaded()}
-              hint={`${uploaded()}% of the archive sent`}
-            />
-            <Button size="sm" variant="secondary" onClick={() => setUploaded((value) => (value >= 100 ? 0 : value + 20))}>
-              Advance upload
-            </Button>
-          </div>
-        </div>
-      </Section>
+const [live, setLive] = createSignal(false);
 
-      <Section title="Identity" note="Initials or a picture, with a status dot that names its state for screen readers.">
-        <div class="flex flex-wrap items-center gap-4">
-          <Avatar name="Design Team" size="sm" />
-          <Avatar name="Platform Team" size="md" status="online" />
-          <Avatar name="Support Team" size="lg" status="busy" />
-          <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
-            <span class="inline-flex items-center gap-1.5"><Avatar name="Ops Team" size="sm" status="away" /> Away</span>
-            <span class="inline-flex items-center gap-1.5"><Avatar name="Docs Team" size="sm" status="offline" /> Offline</span>
-          </div>
-        </div>
-      </Section>
+<Switch
+  label="Live notifications"
+  description="Show new activity as it arrives."
+  checked={live()}
+  onChange={(event) => setLive(event.currentTarget.checked)}
+/>`,
+      },
+      {
+        id: "radio",
+        label: "Radio",
+        view: RadioPreview,
+        code: `import { createSignal } from "solid-js";
+import { Radio } from "../../components/ui";
 
-      <Section title="Navigation" note="A segmented control switches one value; tabs switch one panel. Both move with the arrow keys.">
-        <div class="grid gap-6">
-          <div class="flex flex-wrap items-center gap-3">
-            <SegmentedControl
-              label="Result view"
-              value={view()}
-              options={[
-                { value: "list", label: "List" },
-                { value: "board", label: "Board" },
-                { value: "timeline", label: "Timeline" },
-              ]}
-              onChange={setView}
-            />
-            <span class="text-sm text-muted" aria-live="polite">Showing the {view()} view.</span>
-          </div>
-          <Tabs
-            label="Workspace details"
-            items={[
-              { id: "members", label: "Members", content: <p>Three teams share this workspace.</p> },
-              { id: "runs", label: "Runs", content: <p>Every run keeps its own step log.</p> },
-              { id: "settings", label: "Settings", content: <p>Region and invite rules live here.</p> },
-            ]}
-          />
-        </div>
-      </Section>
+const [invite, setInvite] = createSignal("admins");
 
-      <Section title="Keyboard" note="Keys are chips for shortcuts, not decoration.">
-        <div class="flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span class="inline-flex items-center gap-1"><Kbd>Ctrl</Kbd><span>+</span><Kbd>K</Kbd> open search</span>
-          <Separator vertical />
-          <span class="inline-flex items-center gap-1"><Kbd>Shift</Kbd><span>+</span><Kbd>Enter</Kbd> run now</span>
-        </div>
-      </Section>
+<Radio
+  name="invite"
+  value="admins"
+  label="Admins only"
+  checked={invite() === "admins"}
+  onChange={() => setInvite("admins")}
+/>
+<Radio
+  name="invite"
+  value="everyone"
+  label="Everyone"
+  checked={invite() === "everyone"}
+  onChange={() => setInvite("everyone")}
+/>`,
+      },
+      {
+        id: "number-input",
+        label: "Number input",
+        view: NumberInputPreview,
+        code: `import { createSignal } from "solid-js";
+import { NumberInput } from "../../components/ui";
 
-      <Section title="Containers" note="Cards create a boundary for related content; separators divide without adding another surface.">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <Card title="With a footer" description="A compact content boundary." footer={<span class="text-sm text-muted">Footer slot</span>}>
-            <p class="text-base text-muted">The body stays intentionally quiet so the action and content hierarchy remain clear.</p>
-          </Card>
-          <Card
-            title="With an action"
-            action={
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-expanded={detailsOpen()}
-                aria-controls="card-details"
-                onClick={() => setDetailsOpen((open) => !open)}
-              >
-                {detailsOpen() ? "Hide details" : "Show details"}
-              </Button>
-            }
-          >
-            <div class="grid gap-3">
-              <p class="text-base text-muted">Use an action only when it has a destination or state change.</p>
-              <Show when={detailsOpen()}>
-                <p id="card-details" class="text-sm text-ink">
-                  This line appears when the card action is pressed, and the action label reports its own state.
-                </p>
-              </Show>
-              <Separator label="or" />
-              <p class="text-sm text-muted">The separator can carry a meaningful label.</p>
-            </div>
-          </Card>
-        </div>
-      </Section>
-    </Page>
-  );
-}
+const [replicas, setReplicas] = createSignal(2);
+
+<NumberInput
+  label="Replicas"
+  value={replicas()}
+  min={1}
+  max={8}
+  unit="pods"
+  onChange={setReplicas}
+/>`,
+      },
+      {
+        id: "slider",
+        label: "Slider",
+        view: SliderPreview,
+        code: `import { createSignal } from "solid-js";
+import { Slider } from "../../components/ui";
+
+const [threshold, setThreshold] = createSignal(65);
+
+<Slider
+  label="Retry threshold"
+  value={threshold()}
+  min={0}
+  max={100}
+  step={5}
+  format={(value) => value + "%"}
+  onChange={setThreshold}
+/>`,
+      },
+      {
+        id: "tag-input",
+        label: "Tag input",
+        view: TagInputPreview,
+        code: `import { createSignal } from "solid-js";
+import { TagInput } from "../../components/ui";
+
+const [tags, setTags] = createSignal(["billing"]);
+
+<TagInput
+  label="Run labels"
+  values={tags()}
+  onAdd={(value) => setTags([...tags(), value])}
+  onRemove={(value) => setTags(tags().filter((tag) => tag !== value))}
+/>`,
+      },
+      {
+        id: "toggle-group",
+        label: "Toggle group",
+        view: ToggleGroupPreview,
+        code: `import { createSignal } from "solid-js";
+import { ToggleGroup } from "../../components/ui";
+
+const [columns, setColumns] = createSignal(["density"]);
+
+<ToggleGroup
+  label="Visible columns"
+  values={columns()}
+  options={[
+    { value: "density", label: "Density" },
+    { value: "owner", label: "Owner" },
+    { value: "cost", label: "Cost" },
+  ]}
+  onChange={setColumns}
+/>`,
+      },
+      {
+        id: "form-example",
+        label: "Form example",
+        view: FormExamplePreview,
+        code: `import { Card, Checkbox, Switch, TextField, Button } from "../../components/ui";
+
+<Card title="Workspace settings" description="Alerts and delivery.">
+  <TextField label="Notification email" type="email" value={email()} onInput={onEmail} />
+  <Checkbox label="Weekly digest" checked={digest()} onChange={onDigest} />
+  <Switch label="Live notifications" checked={live()} onChange={onLive} />
+  <Button onClick={save}>Save settings</Button>
+</Card>`,
+      },
+    ],
+  },
+  {
+    group: "Feedback",
+    preview: true,
+    items: [
+      {
+        id: "badge",
+        label: "Badge",
+        view: BadgePreview,
+        code: `import { Badge } from "../../components/ui";
+
+<Badge tone="success" dot>Connected</Badge>
+<Badge tone="warning">Needs attention</Badge>`,
+      },
+      {
+        id: "spinner",
+        label: "Spinner",
+        view: SpinnerPreview,
+        code: `import { Spinner } from "../../components/ui";
+
+<Spinner label="Loading runs" />
+<Spinner size="lg" />`,
+      },
+      {
+        id: "skeleton",
+        label: "Skeleton",
+        view: SkeletonPreview,
+        code: `import { Skeleton } from "../../components/ui";
+
+<Skeleton lines={3} />`,
+      },
+      {
+        id: "progress",
+        label: "Progress",
+        view: ProgressPreview,
+        code: `import { Progress } from "../../components/ui";
+
+<Progress label="Upload progress" value={60} hint="60% of the archive sent" />`,
+      },
+      {
+        id: "alert",
+        label: "Alert",
+        view: AlertPreview,
+        code: `import { Alert, Button } from "../../components/ui";
+
+<Alert tone="warning" title="Invite link expires tomorrow">
+  Rotate the link to keep access.
+</Alert>
+
+<Alert
+  tone="danger"
+  title="Billing address missing"
+  action={<Button size="sm">Add address</Button>}
+>
+  Runs stop once the trial ends.
+</Alert>`,
+      },
+      {
+        id: "toast",
+        label: "Toast",
+        view: ToastPreview,
+        code: `import { Toaster, pushToast } from "../../components/ui";
+
+pushToast({
+  title: "Run queued",
+  description: "It starts once a worker is free.",
+  tone: "success",
+  duration: 6000,
+  action: { label: "Undo", onSelect: undo },
+});
+
+// Mount once near the app root.
+<Toaster />`,
+      },
+      {
+        id: "empty-state",
+        label: "Empty state",
+        view: EmptyStatePreview,
+        code: `import { EmptyState, Button } from "../../components/ui";
+
+<EmptyState
+  framed
+  title="No runs yet"
+  description="Start a run to see its steps, tool calls and cost here."
+  action={<Button size="sm">Start a run</Button>}
+/>`,
+      },
+    ],
+  },
+  {
+    group: "Navigation",
+    preview: true,
+    items: [
+      {
+        id: "segmented-control",
+        label: "Segmented control",
+        view: SegmentedControlPreview,
+        code: `import { createSignal } from "solid-js";
+import { SegmentedControl } from "../../components/ui";
+
+const [view, setView] = createSignal("list");
+
+<SegmentedControl
+  label="Result view"
+  value={view()}
+  options={[
+    { value: "list", label: "List" },
+    { value: "board", label: "Board" },
+    { value: "timeline", label: "Timeline" },
+  ]}
+  onChange={setView}
+/>`,
+      },
+      {
+        id: "tabs",
+        label: "Tabs",
+        view: TabsPreview,
+        code: `import { Tabs } from "../../components/ui";
+
+<Tabs
+  label="Workspace details"
+  items={[
+    { id: "members", label: "Members", content: <p>Three teams share this workspace.</p> },
+    { id: "runs", label: "Runs", content: <p>Every run keeps its own step log.</p> },
+  ]}
+/>`,
+      },
+      {
+        id: "breadcrumb",
+        label: "Breadcrumb",
+        view: BreadcrumbPreview,
+        code: `import { Breadcrumb } from "../../components/ui";
+
+<Breadcrumb
+  items={[
+    { label: "Components", href: "#/components/button" },
+    { label: "Button" },
+  ]}
+/>`,
+      },
+      {
+        id: "pagination",
+        label: "Pagination",
+        view: PaginationPreview,
+        code: `import { createSignal } from "solid-js";
+import { Pagination } from "../../components/ui";
+
+const [page, setPage] = createSignal(1);
+
+<Pagination page={page()} pageCount={12} onChange={setPage} />`,
+      },
+    ],
+  },
+  {
+    group: "Content",
+    preview: true,
+    items: [
+      {
+        id: "avatar",
+        label: "Avatar",
+        view: AvatarPreview,
+        code: `import { Avatar } from "../../components/ui";
+
+<Avatar name="Platform Team" size="md" status="online" />
+<Avatar name="Support Team" size="lg" status="busy" />`,
+      },
+      {
+        id: "card",
+        label: "Card",
+        view: CardPreview,
+        code: `import { Card } from "../../components/ui";
+
+<Card
+  title="With a footer"
+  description="A compact content boundary."
+  footer={<span class="text-sm text-muted">Footer slot</span>}
+>
+  <p class="text-base text-muted">Body content.</p>
+</Card>`,
+      },
+      {
+        id: "separator",
+        label: "Separator",
+        view: SeparatorPreview,
+        code: `import { Separator } from "../../components/ui";
+
+<Separator />
+<Separator label="or" />`,
+      },
+      {
+        id: "kbd",
+        label: "Kbd",
+        view: KbdPreview,
+        code: `import { Kbd } from "../../components/ui";
+
+<span class="inline-flex items-center gap-1">
+  <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> open search
+</span>`,
+      },
+      {
+        id: "accordion",
+        label: "Accordion",
+        view: AccordionPreview,
+        code: `import { Accordion } from "../../components/ui";
+
+<Accordion
+  defaultOpen={["runs"]}
+  items={[
+    { id: "runs", title: "How a run is recorded", content: "Every step, tool call and its time." },
+    { id: "access", title: "Who can read a run", content: "Workspace members can read runs." },
+  ]}
+/>`,
+      },
+      {
+        id: "scroll-area",
+        label: "Scroll area",
+        view: ScrollAreaPreview,
+        code: `import { ScrollArea } from "../../components/ui";
+
+<ScrollArea class="h-48" ariaLabel="Example run steps">
+  <ul><li>Example step</li></ul>
+</ScrollArea>`,
+      },
+    ],
+  },
+  {
+    group: "Overlays",
+    preview: true,
+    items: [
+      {
+        id: "dialog",
+        label: "Dialog",
+        view: DialogPreview,
+        code: `import { createSignal } from "solid-js";
+import { Button, Dialog } from "../../components/ui";
+
+const [open, setOpen] = createSignal(false);
+
+<Dialog
+  open={open()}
+  onClose={() => setOpen(false)}
+  title="Delete run?"
+  description="This removes the run and its step log."
+  footer={
+    <>
+      <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+      <Button variant="danger" onClick={() => setOpen(false)}>Delete run</Button>
+    </>
+  }
+>
+  Runs cannot be restored after deletion.
+</Dialog>`,
+      },
+      {
+        id: "dropdown-menu",
+        label: "Dropdown menu",
+        view: DropdownMenuPreview,
+        code: `import { DropdownMenu } from "../../components/ui";
+
+<DropdownMenu
+  label="Run actions"
+  groups={[
+    {
+      label: "Run",
+      items: [
+        { label: "Retry from failed step", onSelect: retry },
+        { label: "Duplicate run", onSelect: duplicate },
+      ],
+    },
+    {
+      items: [{ label: "Delete run", danger: true, onSelect: remove }],
+    },
+  ]}
+>
+  Run actions
+</DropdownMenu>`,
+      },
+      {
+        id: "tooltip",
+        label: "Tooltip",
+        view: TooltipPreview,
+        code: `import { Copy } from "lucide-solid";
+import { IconButton, Tooltip } from "../../components/ui";
+
+<Tooltip label="Copy link">
+  <IconButton label="Copy link" onClick={copy}>
+    <Copy size={16} aria-hidden="true" />
+  </IconButton>
+</Tooltip>`,
+      },
+      {
+        id: "popover",
+        label: "Popover",
+        view: PopoverPreview,
+        code: `import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui";
+
+<Popover label="Run settings" placement="bottom-start">
+  <PopoverTrigger>Run settings</PopoverTrigger>
+  <PopoverContent>Change the run settings before starting.</PopoverContent>
+</Popover>`,
+      },
+    ],
+  },
+];
+
+export { PrimitivesProvider } from "./primitives/context";
