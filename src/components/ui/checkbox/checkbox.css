@@ -54,7 +54,7 @@
   border-radius: var(--aui-radius-sm);
   background: var(--aui-surface);
   box-shadow:
-    inset 0 0 0 1px var(--aui-control-border),
+    inset 0 0 0 1px var(--aui-border-strong),
     0 1px 1px rgba(0, 0, 0, 0.04);
   color: var(--aui-on-primary);
   pointer-events: none;
@@ -66,7 +66,7 @@
 
 .ds-chk__row:hover .ds-chk__input:not(:checked):not(:indeterminate):not(:disabled) + .ds-chk__box {
   box-shadow:
-    inset 0 0 0 1px var(--aui-border-strong),
+    inset 0 0 0 1px var(--aui-control-border),
     0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
@@ -121,6 +121,7 @@
 }
 
 .ds-chk__label {
+  font-weight: 500;
   color: var(--aui-ink);
   overflow-wrap: anywhere;
 }
@@ -166,9 +167,6 @@
   box-shadow: var(--aui-shadow-popover);
 }
 
-.ds-chk[data-variant="card"] .ds-chk__label {
-  font-weight: 500;
-}
 
 .ds-chk[data-variant="card"] .ds-chk__error {
   margin-left: 2px;

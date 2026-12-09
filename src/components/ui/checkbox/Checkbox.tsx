@@ -84,8 +84,8 @@ export function Checkbox(props: CheckboxProps) {
           />
           <span class="ds-chk__box" aria-hidden="true">
             <svg class="ds-chk__mark" viewBox="0 0 16 16" width="16" height="16">
-              <path class="ds-chk__tick" d="M4 8.5 6.75 11.25 12 5" />
-              <path class="ds-chk__dash" d="M4.5 8h7" />
+              <path class="ds-chk__tick" d="M4 8.5 6.75 11.25 12 5" pathLength={1} />
+              <path class="ds-chk__dash" d="M4.5 8h7" pathLength={1} />
             </svg>
           </span>
         </span>
