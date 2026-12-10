@@ -2,6 +2,7 @@
 @import "../../../../packages/tokens/tokens.css";
 
 @import "../../../../packages/tokens/tailwind-theme.css";
+@source "../../../../packages/solid/src/ui";
 
 @layer base {
   body {

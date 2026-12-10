@@ -1,6 +1,8 @@
 export * from "./accordion/Accordion";
 export * from "./alert/Alert";
 export * from "./alert-dialog/AlertDialog";
+export * from "./app-header/AppHeader";
+export * from "./app-footer/AppFooter";
 export * from "./aspect-ratio/AspectRatio";
 export * from "./attachment/Attachment";
 export * from "./avatar/Avatar";
@@ -52,6 +54,7 @@ export * from "./resizable/Resizable";
 export * from "./segmented-control/SegmentedControl";
 export * from "./select/Select";
 export * from "./scroll-area/ScrollArea";
+export * from "./screen/Screen";
 export * from "./separator/Separator";
 export * from "./sheet/Sheet";
 export * from "./sidebar/Sidebar";

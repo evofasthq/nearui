@@ -12,6 +12,7 @@ Chat/AI components (the nearui differentiator) plus core primitives:
 | --- | --- | --- |
 | [button](button.md) | `packages/solid/src/ui/button/Button.tsx` | — |
 | [card](card.md) | `packages/solid/src/ui/card/Card.tsx` | — |
+| [app layout](app-layout.md) | `packages/solid/src/ui/app-header/`, `app-footer/`, `screen/` | — |
 | [text-field](text-field.md) | `packages/solid/src/ui/text-field/TextField.tsx` | — |
 | [select](select.md) | `packages/solid/src/ui/select/Select.tsx` | — |
 | [dialog](dialog.md) | `packages/solid/src/ui/dialog/Dialog.tsx` | — |

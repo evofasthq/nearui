@@ -88,6 +88,7 @@ import {
   SidebarPreview,
   TracePreview,
 } from "./primitives/extra/ChatPreviews";
+import { AppHeaderPreview, AppFooterPreview, ScreenPreview } from "./primitives/LayoutPreviews";
 
 export type PrimitiveId =
   | "button"
@@ -147,6 +148,9 @@ export type PrimitiveId =
   | "trace"
   | "questionnaire"
   | "sidebar"
+  | "app-header"
+  | "app-footer"
+  | "screen"
   | "dialog"
   | "alert-dialog"
   | "sheet"
@@ -935,6 +939,11 @@ const [page, setPage] = createSignal(1);
   onSubmit={submit}
 />`,
       },
+    ],
+  },
+  { group: "App layout",
+    preview: true,
+    items: [
       {
         id: "sidebar",
         label: "Sidebar",
@@ -946,6 +955,43 @@ const [page, setPage] = createSignal(1);
   current="runs"
   groups={[{ label: "Runs", items: [{ id: "runs", label: "Runs", href: "#/runs" }] }]}
 />`,
+      },
+      {
+        id: "app-header",
+        label: "App header",
+        view: AppHeaderPreview,
+        code: `import { AppHeader, Button } from "@nearui/solid/ui";
+
+<AppHeader actions={<Button onClick={edit}>Edit</Button>}>
+  Workspace
+</AppHeader>`,
+      },
+      {
+        id: "app-footer",
+        label: "App footer",
+        view: AppFooterPreview,
+        code: `import { AppFooter, Button } from "@nearui/solid/ui";
+
+<AppFooter actions={<Button onClick={save}>Save draft</Button>}>
+  <span role="status">Unsaved draft</span>
+</AppFooter>`,
+      },
+      {
+        id: "screen",
+        label: "Screen",
+        view: ScreenPreview,
+        code: `import { AppHeader, AppFooter, Screen, Sidebar } from "@nearui/solid/ui";
+
+<div class="h-dvh">
+  <Screen
+    sidebar={<Sidebar groups={groups} current={current()} />}
+    header={<AppHeader>Workspace</AppHeader>}
+    footer={<AppFooter>Ready</AppFooter>}
+    contentClass="p-4"
+  >
+    {children}
+  </Screen>
+</div>`,
       },
     ],
   },

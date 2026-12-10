@@ -32,6 +32,38 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
   ...formExtraDocs,
   ...dataDocs,
   ...chatDocs,
+  "app-header": {
+    dependencies: [],
+    props: [
+      { name: "children", type: "JSX.Element", description: "Title, breadcrumbs or leading content." },
+      { name: "actions", type: "JSX.Element", description: "Trailing controls that wrap when space is limited." },
+      { name: "class", type: "string", description: "Additional root classes." },
+    ],
+    notes: ["Renders a native header, with no fixed or sticky positioning. Screen keeps it outside the scrolling region."],
+  },
+  "app-footer": {
+    dependencies: [],
+    props: [
+      { name: "children", type: "JSX.Element", description: "Status, secondary information or leading content." },
+      { name: "actions", type: "JSX.Element", description: "Trailing controls that wrap when space is limited." },
+      { name: "class", type: "string", description: "Additional root classes." },
+    ],
+    notes: ["Renders a native footer. Screen keeps it below the scrolling region without covering content."],
+  },
+  screen: {
+    dependencies: ["solid-js", "@solidjs/web"],
+    props: [
+      { name: "sidebar", type: "JSX.Element", description: "Optional Sidebar instance with its own navigation state." },
+      { name: "header", type: "JSX.Element", description: "Optional AppHeader or custom header." },
+      { name: "footer", type: "JSX.Element", description: "Optional AppFooter or custom footer." },
+      { name: "children", type: "JSX.Element", description: "Content inside the central scroll region." },
+      { name: "class", type: "string", description: "Additional root classes." },
+      { name: "contentClass", type: "string", description: "Additional scroll region classes." },
+      { name: "contentAs", type: '"main" | "section"', default: '"main"', description: "Use section when embedding inside an existing main landmark." },
+      { name: "contentLabel", type: "string", description: "Accessible name of the content region." },
+    ],
+    notes: ["Give the parent a definite height, such as h-dvh or h-96.", "Sidebar owns the desktop collapse and mobile drawer; header and footer stay outside the content scroll region."],
+  },
   collapsible: {
     dependencies: ["solid-js", "./collapsible.css"],
     props: [
