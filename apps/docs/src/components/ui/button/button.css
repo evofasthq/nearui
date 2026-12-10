@@ -1,0 +1,96 @@
+/*
+ * Button hover effects. One effect per button (see Button.tsx defaults per
+ * variant); colour/shadow feedback stays with the variant classes, these
+ * classes only add motion. All gated to hover-capable pointers so a tap on
+ * touch never leaves a stuck hover state, and to :not(:disabled).
+ */
+
+/* Lift: rises 1px while the variant shadow grows. Uses the individual
+   `translate` property so it composes with .ds-press's active `scale`.
+   The transition list mirrors .ds-press (tokens.css) plus translate:
+   this file is unlayered, so its shorthand replaces, never merges. */
+@media (hover: hover) {
+  .ds-button-lift {
+    transition:
+      translate var(--aui-duration-quick) var(--aui-ease),
+      scale var(--aui-duration-instant) var(--aui-ease),
+      background-color var(--aui-duration-instant) var(--aui-ease),
+      border-color var(--aui-duration-instant) var(--aui-ease),
+      box-shadow var(--aui-duration-instant) var(--aui-ease),
+      color var(--aui-duration-instant) var(--aui-ease),
+      opacity var(--aui-duration-instant) var(--aui-ease);
+  }
+  .ds-button-lift:not(:disabled):hover {
+    translate: 0 calc(var(--aui-space-2) * -0.5);
+  }
+
+  /* Sheen: one translucent sweep across the surface per hover, in
+     currentColor so primary/danger tints come from the variant text token.
+     Finite single pass: sweeps never loop while the pointer rests. */
+  .ds-button-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .ds-button-sheen:not(:disabled):hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      color-mix(in oklab, currentColor 18%, transparent),
+      transparent
+    );
+    background-size: 250% 100%;
+    animation: ds-button-sheen var(--aui-duration-calm) var(--aui-ease) 1;
+  }
+
+  /* Underline: a rule grows from the left under the label (ghost/link-ish
+     buttons that carry no surface or shadow to animate instead). */
+  .ds-button-underline {
+    position: relative;
+  }
+  .ds-button-underline::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--aui-space-12);
+    bottom: var(--aui-space-2);
+    height: var(--aui-space-2);
+    border-radius: 999px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale var(--aui-duration-quick) var(--aui-ease);
+    pointer-events: none;
+  }
+  .ds-button-underline:not(:disabled):hover::after {
+    scale: 1 1;
+  }
+}
+
+@keyframes ds-button-sheen {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-button-lift {
+    transition-duration: 1ms;
+  }
+  .ds-button-lift:not(:disabled):hover {
+    translate: 0 0;
+  }
+  .ds-button-sheen:not(:disabled):hover::after {
+    animation: none;
+    content: none;
+  }
+  .ds-button-underline::after {
+    transition-duration: 1ms;
+  }
+}

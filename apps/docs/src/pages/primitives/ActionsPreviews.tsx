@@ -21,7 +21,7 @@ export function ButtonPreview() {
   return (
     <Page
       title="Button"
-      lede="Four intents, three sizes, and a loading state. Every button changes the demo state and reports it below."
+      lede="Four intents, three sizes, a loading state, and a hover motion per intent. Every button changes the demo state and reports it below."
     >
       <div class="grid gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -43,6 +43,24 @@ export function ButtonPreview() {
             Delete
           </Button>
           <Button loading>Saving</Button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" aria-label="Hover effects">
+          <Button hoverEffect="lift" onClick={() => setStatus("Primary with lift.")}>
+            Lift
+          </Button>
+          <Button variant="secondary" hoverEffect="sheen" onClick={() => setStatus("Secondary with sheen.")}>
+            Sheen
+          </Button>
+          <Button variant="ghost" hoverEffect="underline" onClick={() => setStatus("Ghost with underline.")}>
+            Underline
+          </Button>
+          <Button variant="danger" hoverEffect="none" onClick={() => setStatus("Danger with no hover motion.")}>
+            No motion
+          </Button>
+          <Button hoverEffect="lift" disabled onClick={() => setStatus("Disabled buttons stay still.")}>
+            Disabled lift
+          </Button>
         </div>
 
         <Show when={confirmDelete()}>
@@ -86,7 +104,7 @@ export function IconButtonPreview() {
   return (
     <Page
       title="Icon button"
-      lede="The icon carries the picture, the label carries the name. Pressed state is a toggle, not a style."
+      lede="The icon carries the picture, the label carries the name. Pressed state is a toggle, not a style. Hover motion follows the variant: outline lifts, solid sheens, ghost stays still."
     >
       <div class="flex flex-wrap items-center gap-3">
         <Tooltip label="Add member">
@@ -113,6 +131,37 @@ export function IconButtonPreview() {
           }}
         >
           <Pin size={16} aria-hidden="true" />
+        </IconButton>
+      </div>
+      <div class="flex flex-wrap items-center gap-3" aria-label="Hover effects">
+        <Tooltip label="Lift on hover">
+          <IconButton label="Lift on hover" variant="outline" hoverEffect="lift" onClick={() => setStatus("Outline lifts on hover.")}>
+            <Plus size={16} aria-hidden="true" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip label="Sheen on hover">
+          <IconButton label="Sheen on hover" variant="solid" hoverEffect="sheen" onClick={() => setStatus("Solid sheens on hover.")}>
+            <Plus size={16} aria-hidden="true" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip label="Ghost opt-in lift">
+          <IconButton label="Ghost opt-in lift" hoverEffect="lift" onClick={() => setStatus("Ghost opted into lift.")}>
+            <Plus size={16} aria-hidden="true" />
+          </IconButton>
+        </Tooltip>
+        <IconButton label="Disabled lift" variant="outline" hoverEffect="lift" disabled onClick={() => setStatus("Disabled stays still.")}>
+          <Plus size={16} aria-hidden="true" />
+        </IconButton>
+      </div>
+      <div class="flex flex-wrap items-center gap-3" aria-label="Label on hover">
+        <IconButton label="Add member" variant="outline" showLabelOnHover onClick={() => setStatus("Add member pressed.")}>
+          <Plus size={16} aria-hidden="true" />
+        </IconButton>
+        <IconButton label="Copy link" variant="solid" showLabelOnHover onClick={() => setStatus("Link copied.")}>
+          <Copy size={16} aria-hidden="true" />
+        </IconButton>
+        <IconButton label="Disabled label" variant="outline" showLabelOnHover disabled onClick={() => setStatus("Disabled stays still.")}>
+          <Plus size={16} aria-hidden="true" />
         </IconButton>
       </div>
     </Page>

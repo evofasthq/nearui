@@ -1,0 +1,42 @@
+/*
+ * IconButton label on hover (showLabelOnHover). The visible label is pure
+ * decoration: the accessible name stays on aria-label, so the span is
+ * aria-hidden in markup. Expansion uses the 0fr -> 1fr grid trick so the
+ * width follows the label content with no literal cap, gated to
+ * hover-capable pointers so touch never sticks open, and to
+ * :not(:disabled). Focus reveals it too: keyboard users get the same
+ * affordance pointer users get, matching Tooltip without a floating panel.
+ */
+
+.ds-icon-button__label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  margin-inline-start: 0;
+  transition:
+    grid-template-columns var(--aui-duration-standard) var(--aui-ease),
+    opacity var(--aui-duration-quick) var(--aui-ease),
+    margin-inline-start var(--aui-duration-standard) var(--aui-ease);
+}
+
+.ds-icon-button__label > span {
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .ds-icon-button--label-on-hover:not(:disabled):hover .ds-icon-button__label,
+  .ds-icon-button--label-on-hover:not(:disabled):focus-visible .ds-icon-button__label {
+    grid-template-columns: 1fr;
+    opacity: 1;
+    margin-inline-start: var(--aui-space-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-icon-button__label {
+    transition-duration: 1ms;
+  }
+}

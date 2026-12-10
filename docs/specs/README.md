@@ -11,6 +11,7 @@ Chat/AI components (the nearui differentiator) plus core primitives:
 | Spec | Implementation (Solid reference) | Shared logic |
 | --- | --- | --- |
 | [button](button.md) | `packages/solid/src/ui/button/Button.tsx` | — |
+| [icon-button](icon-button.md) | `packages/solid/src/ui/icon-button/IconButton.tsx` | — (shares Button hover CSS) |
 | [card](card.md) | `packages/solid/src/ui/card/Card.tsx` | — |
 | [app layout](app-layout.md) | `packages/solid/src/ui/app-header/`, `app-footer/`, `screen/` | — |
 | [text-field](text-field.md) | `packages/solid/src/ui/text-field/TextField.tsx` | — |

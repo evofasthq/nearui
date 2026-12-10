@@ -139,6 +139,17 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         description: "Shows the inline spinner, disables the button, and sets aria-busy.",
       },
       {
+        name: "spinnerClass",
+        type: "string",
+        description: "Extra classes for the loading spinner; default classes stay.",
+      },
+      {
+        name: "hoverEffect",
+        type: '"lift" | "sheen" | "underline" | "none"',
+        default: 'per variant',
+        description: "Hover motion layered over variant colour/shadow feedback. Defaults: primary sheen, secondary/danger lift, ghost underline; none keeps only variant feedback.",
+      },
+      {
         name: "type",
         type: '"button" | "submit" | "reset"',
         default: '"button"',
@@ -169,6 +180,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     notes: [
       "Button styles rely on the shared design-token classes and ds-ring focus treatment.",
       "While loading, the button is disabled and renders a decorative spinner next to its children.",
+      "Hover effects are token-timed, gated to hover-capable pointers, suppressed under prefers-reduced-motion, and never run while disabled.",
     ],
   },
 
@@ -198,6 +210,18 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         description: "Optional toggle state; true/false maps to aria-pressed and the selected background. Omit it for a plain action button, which then has no aria-pressed.",
       },
       {
+        name: "hoverEffect",
+        type: '"lift" | "sheen" | "underline" | "none"',
+        default: 'per variant',
+        description: "Hover motion layered over variant colour/shadow feedback. Defaults: solid sheen, outline lift, ghost none.",
+      },
+      {
+        name: "showLabelOnHover",
+        type: "boolean",
+        default: "false",
+        description: "Reveals label as visible text beside the icon on hover and focus-visible. The span is aria-hidden; the accessible name stays aria-label. Opt-in; never combine with Tooltip.",
+      },
+      {
         name: "children",
         type: "JSX.Element",
         description: "Icon content; mark decorative icons aria-hidden.",
@@ -219,7 +243,11 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         description: "Remaining native button attributes and event handlers are forwarded.",
       },
     ],
-    notes: ["Use pressed for toggle buttons so the state is announced, not only styled; leave it out for one-shot actions so they are not announced as toggles."],
+    notes: [
+      "Use pressed for toggle buttons so the state is announced, not only styled; leave it out for one-shot actions so they are not announced as toggles.",
+      "showLabelOnHover is opt-in and must not be combined with Tooltip; keyboard focus reveals the label as well.",
+      "Hover effects are token-timed, gated to hover-capable pointers, suppressed under prefers-reduced-motion, and never run while disabled.",
+    ],
   },
 
   "text-field": {
