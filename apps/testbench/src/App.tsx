@@ -199,6 +199,10 @@ export default function App() {
                   title="@nearui/solid/context-meter"
                   description="Subpath export; usage typed from @nearui/core."
                   action={<ContextMeter usage={USAGE} />}
+                  headerClass="test-card-header"
+                  contentClass="test-card-content"
+                  footerClass="test-card-footer"
+                  footer={<span>Custom footer</span>}
                 >
                   <p class="text-sm text-muted">
                     Ring in the card header is <code>ContextMeter</code> (32%).

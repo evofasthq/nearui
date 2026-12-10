@@ -11,3 +11,7 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+.test-card-header { background: var(--aui-subtle); }
+.test-card-content { padding: 1.5rem; }
+.test-card-footer { color: var(--aui-muted); }
