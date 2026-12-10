@@ -91,6 +91,8 @@ Untuk membuat salinan template tema di direktori proyek, jalankan `npx nearui in
 
 Untuk memulai tanpa menimpa preset visual, gunakan `npx nearui init --minimal`; tambahkan hanya token yang ingin diubah. Opsi `--minimal` dan `--output` tersedia mulai `@nearui/solid@0.0.0-alpha.4` dan dapat digabung.
 
+Template minimal tidak menetapkan font. Atur `--aui-font` dan `--aui-font-mono` sesuai font yang disediakan aplikasi. Periksa versi terpasang dengan `npm ls @nearui/solid`; perintah `npx nearui --version` tersedia di source saat ini dan belum ada di `0.0.0-alpha.4`.
+
 Contoh `theme.css` milik aplikasi, diimpor setelah nearui:
 
 ```css

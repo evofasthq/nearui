@@ -235,6 +235,17 @@ npx nearui init --minimal --output src/nearui-theme.css
 
 The parent directory must already exist. Both modes refuse to overwrite an existing file. Without `--minimal`, the command copies the complete token template; its overrides can mask the built-in presets. Earlier `0.0.0-alpha.3` supports only `npx nearui init`.
 
+The minimal file contains no font overrides. Set fonts your app provides and add only the tokens you want to override:
+
+```css
+:root {
+  --aui-font: system-ui, sans-serif;
+  --aui-font-mono: ui-monospace, monospace;
+}
+```
+
+To check the installed package version, run `npm ls @nearui/solid`. The source CLI also supports `npx nearui --version`; this flag is not available in `0.0.0-alpha.4`.
+
 ### Dark mode
 
 Dark tokens are selected by `.dark` or `[data-theme="dark"]` on an ancestor, usually `<html>`:
