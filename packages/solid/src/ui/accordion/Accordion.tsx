@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChevronDown } from "@lucide/solid";
 
@@ -23,6 +23,7 @@ export type AccordionProps = {
 };
 
 export function Accordion(props: AccordionProps) {
+  const base = createUniqueId();
   const [openIds, setOpenIds] = createSignal<string[]>(props.defaultOpen ?? []);
 
   const toggle = (id: string) => {
@@ -37,13 +38,14 @@ export function Accordion(props: AccordionProps) {
       <For each={props.items}>
         {(item) => {
           const open = () => openIds().includes(item.id);
-          const panelId = `accordion-${item.id}-panel`;
+          const triggerId = `${base}-${item.id}-trigger`;
+          const panelId = `${base}-${item.id}-panel`;
           return (
             <div class={props.itemClass}>
               <h3>
                 <button
                   type="button"
-                  id={`accordion-${item.id}-trigger`}
+                  id={triggerId}
                   aria-expanded={(open() ? "true" : "false")}
                   aria-controls={panelId}
                   class={`ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle active:bg-border ${props.triggerClass ?? ""}`}
@@ -58,7 +60,7 @@ export function Accordion(props: AccordionProps) {
                 </button>
               </h3>
               <Show when={open()}>
-                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class={`ds-fade-in min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere] ${props.panelClass ?? ""}`}>
+                <div id={panelId} role="region" aria-labelledby={triggerId} class={`ds-fade-in min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere] ${props.panelClass ?? ""}`}>
                   {item.content}
                 </div>
               </Show>

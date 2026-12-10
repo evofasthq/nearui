@@ -22,3 +22,6 @@ defaults or change the label/hint/error contract.
 ## Behavior
 
 Extends native select attributes. Same label/hint/error contract as TextField.
+
+Generated IDs are unique per instance; a provided `id` is used as given, with
+`<id>-message` for the hint/error element.

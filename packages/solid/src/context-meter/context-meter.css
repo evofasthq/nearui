@@ -181,7 +181,7 @@
   overflow: hidden;
   font-family: var(--aui-font-mono);
   font-size: 10px;
-  color: color-mix(in srgb, var(--aui-placeholder) 85%, transparent);
+  color: var(--aui-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -214,6 +214,6 @@
 .ds-context-meter__counts {
   font-family: var(--aui-font-mono);
   font-size: 10px;
-  color: color-mix(in srgb, var(--aui-placeholder) 85%, transparent);
+  color: var(--aui-muted);
   white-space: nowrap;
 }

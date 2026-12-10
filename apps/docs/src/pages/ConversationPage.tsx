@@ -3,7 +3,7 @@ import type { ChainOfThoughtStep } from "@nearui/solid/reasoning";
 import { ChainOfThought, Reasoning } from "@nearui/solid/reasoning";
 import { ToolCall } from "@nearui/solid/tool-call";
 import { Page, Section, SpecRow } from "../components/docs/Doc";
-import ChatComposer from "@nearui/solid/chat-composer";
+import ChatComposer, { type ComposerAttachment } from "@nearui/solid/chat-composer";
 import {
   Conversation,
   ConversationContent,
@@ -14,9 +14,11 @@ import {
   Message,
   MessageAction,
   MessageActions,
+  MessageAttachments,
   MessageContent,
   MessageResponse,
   copyText,
+  type MessageAttachment,
 } from "@nearui/solid/conversation";
 import { Copy, Refresh } from "../components/conversation/icons";
 
@@ -26,6 +28,7 @@ type DemoMessage = {
   text: string;
   streaming?: boolean;
   retryable?: boolean;
+  attachments?: MessageAttachment[];
 };
 
 const INITIAL_MESSAGES: DemoMessage[] = [
@@ -195,12 +198,28 @@ export default function ConversationPage() {
     streamInto(id, RESPONSE);
   }
 
-  function send(value: string) {
+  function send(value: string, attachments: ComposerAttachment[]) {
     const text = value.trim();
-    if (!text) return;
+    if (!text && attachments.length === 0) return;
     stopStream();
-    setMessages((current) => [...current, { id: nextId("user"), role: "user", text }]);
+    setMessages((current) => [...current, {
+      id: nextId("user"),
+      role: "user",
+      text,
+      attachments: attachments.map((file) => ({
+        id: file.id,
+        name: file.name,
+        meta: [file.size, file.kind].filter(Boolean).join(" · ") || undefined,
+        kind: file.kind,
+        src: file.preview,
+      })),
+    }]);
     setDraft("");
+    setStatus(
+      attachments.length > 0
+        ? `Sent with ${attachments.map((file) => file.name).join(", ")}. Streaming a reply...`
+        : "Sent. Streaming a reply...",
+    );
     appendAssistant();
   }
 
@@ -277,6 +296,9 @@ export default function ConversationPage() {
                                 output={activityMessage() !== message().id || activityPhase() !== "tool" ? "Conversation viewport and streaming response inspected." : undefined} />
                             </Show>
                           </div>
+                        </Show>
+                        <Show when={message().attachments?.length}>
+                          <MessageAttachments attachments={message().attachments!} />
                         </Show>
                         <Show when={message().text}>
                           <MessageContent>

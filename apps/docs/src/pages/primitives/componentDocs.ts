@@ -243,8 +243,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       {
         name: "id",
         type: "string",
-        default: '"field-" + label slug',
-        description: "Input id; generated from the label when omitted.",
+        default: '"field-" + unique id',
+        description: "Input id; a unique id is generated when omitted.",
       },
       {
         name: "required",
@@ -290,8 +290,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       {
         name: "id",
         type: "string",
-        default: '"field-" + label slug',
-        description: "Textarea id; generated from the label when omitted.",
+        default: '"field-" + unique id',
+        description: "Textarea id; a unique id is generated when omitted.",
       },
       {
         name: "required",
@@ -342,8 +342,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       {
         name: "id",
         type: "string",
-        default: '"field-" + label slug',
-        description: "Select id; generated from the label when omitted.",
+        default: '"field-" + unique id',
+        description: "Select id; a unique id is generated when omitted.",
       },
       {
         name: "required",
@@ -554,7 +554,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       },
     ],
     notes: [
-      "Typed text is kept as a draft until blur or Enter, then parsed and clamped; invalid text is discarded.",
+      "Typed text is kept as a draft until blur or Enter, then parsed and clamped once; Enter submits by blurring, so onChange never fires twice. Invalid text is discarded.",
       "ArrowUp and ArrowDown step by the current step; the control exposes spinbutton ARIA values.",
       "Unlike the other form fields, NumberInput does not spread arbitrary native input attributes.",
     ],
@@ -576,7 +576,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       {
         name: "onChange",
         type: "(value: number) => void",
-        description: "Called on input and change with the range value.",
+        description: "Called once per value change as the range moves.",
       },
       {
         name: "min",
@@ -616,6 +616,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     notes: [
       "The filled portion is painted through the --ds-slider-fill custom property.",
       "While dragging, the formatted value is also announced through a polite live region.",
+      "The value is emitted once per movement through onInput; onChange is not called a second time when the gesture ends.",
     ],
   },
 
@@ -1177,7 +1178,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       },
     ],
     notes: [
-      "Active state is internal and starts at items[0].id; there is no controlled active prop or change callback.",
+      "Active state is internal and starts at items[0].id; if items change and the selected id disappears, the first remaining item becomes active.",
       "Ids for tabs and panels are generated with createUniqueId and linked with aria-controls/aria-labelledby.",
       "Arrow keys move between tabs and activate them; Home and End jump to the edges.",
     ],
@@ -1258,7 +1259,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       {
         name: "src",
         type: "string",
-        description: "Optional image URL; falls back to initials when absent.",
+        description: "Optional image URL; falls back to initials when absent or the image fails to load.",
       },
       {
         name: "size",
@@ -1531,7 +1532,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     ],
     notes: [
       "The panel renders through a portal with fixed positioning, so scroll containers (for example a collapsed sidebar rail) cannot clip it.",
-      "The trigger is linked to the panel with aria-describedby; the panel uses role=\"tooltip\".",
+      "The trigger is linked to the panel with aria-describedby; an existing aria-describedby on the trigger is kept, with the tooltip id appended. The panel uses role=\"tooltip\".",
+      "The panel accepts pointer events and closes only after the pointer leaves both trigger and panel.",
       "Position flips to the roomier side and clamps to the viewport on scroll and resize.",
     ],
   },
@@ -1646,7 +1648,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         name: "PopoverContent.id",
         type: "string",
         default: "Generated panel id",
-        description: "Panel id; kept in sync with the trigger's aria-controls when omitted.",
+        description: "Panel id. A provided id replaces the generated one for both the panel and the trigger's aria-controls.",
       },
       {
         name: "PopoverContent.aria-labelledby",
@@ -1665,6 +1667,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       "PopoverContent is portaled to the document body and positioned fixed from the trigger rect, flipping and clamping to keep 8px from the viewport edges.",
       "Position is recalculated on window resize, capture-phase scroll, and ResizeObserver changes to the trigger and panel.",
       "The panel renders only while open, uses role=\"dialog\", and receives tabindex -1 so it can be focused on open.",
+      "A panel opened from inside another popover's content (nested popover, color picker card) counts as part of the outer popover: outside clicks and focus there do not close it, and Escape closes only the innermost.",
+      "The panel carries the trigger subtree's theme markers (.dark / .light / data-theme) when that subtree is not the document root, so a portaled panel keeps the trigger's theme.",
     ],
   },
 

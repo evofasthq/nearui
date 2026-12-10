@@ -164,7 +164,8 @@ export function Menubar(props: MenubarProps) {
                   const list = menuButtons(menuIndex());
                   const active = document.activeElement as HTMLElement | null;
                   const current = list.findIndex((button) => button === active);
-                  const itemIndex = Number(active?.dataset.menubarMenu);
+                  const owner = active?.dataset.menubarMenu;
+                  const itemIndex = owner === String(menuIndex()) ? Number(active?.dataset.menubarItem) : Number.NaN;
                   const item = Number.isInteger(itemIndex) ? props.menus[menuIndex()].items[itemIndex] : undefined;
 
                   if (event.key === "Escape") {
@@ -260,6 +261,17 @@ export function Menubar(props: MenubarProps) {
                             submenuSide() === "left" ? "sm:right-full sm:mr-1" : "sm:left-full sm:ml-1"
                           }`}
                           onKeyDown={(event) => {
+                            if (
+                              event.key === "Escape" ||
+                              event.key === "Tab" ||
+                              event.key === "ArrowDown" ||
+                              event.key === "ArrowUp" ||
+                              event.key === "ArrowLeft" ||
+                              event.key === "Home" ||
+                              event.key === "End"
+                            ) {
+                              event.stopPropagation();
+                            }
                             const list = submenuButtons(menuIndex(), itemIndex());
                             const current = list.findIndex((button) => button === document.activeElement);
                             if (event.key === "Escape") {

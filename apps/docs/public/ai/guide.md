@@ -260,7 +260,7 @@ or:
 <html data-theme="dark">
 ```
 
-The selector can also scope a subtree. `color-scheme` is set with the token block so native controls follow the selected mode.
+The selector can also scope a subtree. `.dark` and `[data-theme="dark"]` set the dark tokens on the nearest matching element, and `.light` / `[data-theme="light"]` restore the light tokens, so a dark card inside a light page (or a light panel inside a dark one) can pin itself either way. `color-scheme` is set with each block so native controls, `light-dark()` and syntax-highlight palettes follow the same pin.
 
 ### Built-in visual styles
 

@@ -59,10 +59,31 @@ export function Combobox(props: ComboboxProps) {
     return props.options.filter((option) => option.label.toLowerCase().includes(needle));
   });
 
+  const moveActive = (step: 1 | -1) => {
+    const options = filtered();
+    const total = options.length;
+    if (total === 0) return;
+    setActive((current) => {
+      let next = current;
+      for (let attempt = 0; attempt < total; attempt++) {
+        next = (next + step + total) % total;
+        if (!options[next].disabled) return next;
+      }
+      return current;
+    });
+  };
+
+  const activeDescendant = () => {
+    const option = filtered()[active()];
+    return open() && option && !option.disabled ? `${base}-option-${active()}` : undefined;
+  };
+
   createEffect(
-    () => filtered(),
-    () => {
-      setActive(0);
+    () => ({ open: open(), options: filtered() }),
+    ({ open: isOpen, options }) => {
+      if (!isOpen) return;
+      const index = options.findIndex((option) => !option.disabled);
+      setActive(index === -1 ? 0 : index);
     },
   );
 
@@ -112,29 +133,30 @@ export function Combobox(props: ComboboxProps) {
         return;
       }
 
-      const total = filtered().length;
-      if (total === 0) return;
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((index) => (index + step + total) % total);
+      if (filtered().length === 0) return;
+      moveActive(event.key === "ArrowDown" ? 1 : -1);
       return;
     }
 
     if (!open()) return;
 
     if (event.key === "Enter") {
-      const option = filtered()[active()];
-      if (!option) return;
       event.preventDefault();
-      choose(option);
+      const option = filtered()[active()];
+      if (option && !option.disabled) choose(option);
     } else if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);
     } else if (event.key === "Home") {
       event.preventDefault();
-      setActive(0);
+      const index = filtered().findIndex((option) => !option.disabled);
+      setActive(index === -1 ? 0 : index);
     } else if (event.key === "End") {
       event.preventDefault();
-      setActive(Math.max(0, filtered().length - 1));
+      const options = filtered();
+      let index = options.length - 1;
+      while (index >= 0 && options[index].disabled) index--;
+      setActive(index < 0 ? 0 : index);
     } else if (event.key === "Tab") {
       setOpen(false);
     }
@@ -160,9 +182,7 @@ export function Combobox(props: ComboboxProps) {
           aria-controls={open() ? listboxId : undefined}
           aria-haspopup="listbox"
           aria-autocomplete="list"
-          aria-activedescendant={
-            open() && filtered().length > 0 ? `${base}-option-${active()}` : undefined
-          }
+          aria-activedescendant={activeDescendant()}
           disabled={props.disabled}
           placeholder={props.placeholder}
           value={query()}
@@ -170,7 +190,6 @@ export function Combobox(props: ComboboxProps) {
           onInput={(event) => {
             setQuery(event.currentTarget.value);
             setOpen(true);
-            setActive(0);
           }}
           onClick={() => setOpen(true)}
           onKeyDown={handleKeyDown}
@@ -214,7 +233,9 @@ export function Combobox(props: ComboboxProps) {
                             : "cursor-pointer text-muted"
                       }`}
                       onMouseDown={(event) => event.preventDefault()}
-                      onMouseMove={() => setActive(index())}
+                      onMouseMove={() => {
+                        if (!option.disabled) setActive(index());
+                      }}
                       onClick={() => choose(option)}
                     >
                       {option.label}

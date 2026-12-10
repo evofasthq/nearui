@@ -8,6 +8,8 @@ import { createContext,
   type Accessor } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { createOverlayLayer } from "../overlay-layer";
+import { createPortalTheme, type PortalTheme } from "../theme-scope";
 import "./popover.css";
 
 export type PopoverPlacement =
@@ -67,10 +69,13 @@ export type PopoverContentProps = {
 type PopoverContextValue = {
   open: Accessor<boolean>;
   label: string;
-  panelId: string;
+  /** Panel id, defaulting to the generated one and following a custom `id`. */
+  panelId: Accessor<string>;
+  setPanelId: (id: string | undefined) => void;
   triggerId: string;
   position: Accessor<PopoverPosition>;
   positioned: Accessor<boolean>;
+  theme: Accessor<PortalTheme>;
   toggle: () => void;
   close: (restoreFocus?: boolean) => void;
   setTriggerEl: (element: HTMLButtonElement) => void;
@@ -89,7 +94,7 @@ const VIEWPORT_PADDING = 8;
 
 export function Popover(props: PopoverProps) {
   const base = createUniqueId();
-  const panelId = `${base}-panel`;
+  const defaultPanelId = `${base}-panel`;
   const triggerId = `${base}-trigger`;
 
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false);
@@ -97,9 +102,13 @@ export function Popover(props: PopoverProps) {
   const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
   const [position, setPosition] = createSignal<PopoverPosition>({ top: 0, left: 0, side: "bottom" });
   const [positioned, setPositioned] = createSignal(false);
+  const [customPanelId, setCustomPanelId] = createSignal<string>();
+  const panelId = () => customPanelId() ?? defaultPanelId;
 
   const isControlled = () => props.open !== undefined;
   const open = () => (isControlled() ? Boolean(props.open) : internalOpen());
+  const layer = createOverlayLayer({ active: open, panel: panelEl, origin: triggerEl, escape: true });
+  const theme = createPortalTheme(triggerEl, open);
 
   const requestOpen = (next: boolean) => {
     if (next === open()) return;
@@ -194,6 +203,8 @@ export function Popover(props: PopoverProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || props.closeOnEscape === false) return;
+      // A nested popover owns Escape while it is open; closing here would take it down too.
+      if (layer.hasNested()) return;
       event.preventDefault();
       close(true);
     };
@@ -202,7 +213,7 @@ export function Popover(props: PopoverProps) {
       if (props.closeOnOutsideClick === false) return;
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (triggerEl()?.contains(target) || panelEl()?.contains(target)) return;
+      if (triggerEl()?.contains(target) || panelEl()?.contains(target) || layer.contains(target)) return;
       close(false);
     };
 
@@ -210,7 +221,7 @@ export function Popover(props: PopoverProps) {
       if (props.closeOnOutsideClick === false) return;
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (triggerEl()?.contains(target) || panelEl()?.contains(target)) return;
+      if (triggerEl()?.contains(target) || panelEl()?.contains(target) || layer.contains(target)) return;
       close(false);
     };
 
@@ -253,9 +264,11 @@ export function Popover(props: PopoverProps) {
         open,
         label: props.label,
         panelId,
+        setPanelId: setCustomPanelId,
         triggerId,
         position,
         positioned,
+        theme,
         toggle,
         close,
         setTriggerEl,
@@ -284,7 +297,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
       id={buttonProps.id ?? context.triggerId}
       aria-haspopup="dialog"
       aria-expanded={(context.open() ? "true" : "false")}
-      aria-controls={context.open() ? context.panelId : undefined}
+      aria-controls={context.open() ? context.panelId() : undefined}
       class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle ${local.class ?? ""}`}
       onClick={(event) => {
         local.onClick?.(event);
@@ -310,12 +323,22 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
 export function PopoverContent(props: PopoverContentProps) {
   const context = usePopoverContext();
 
+  // The trigger's aria-controls must name the panel that actually renders,
+  // so a consumer-provided id replaces the generated one for both.
+  createEffect(
+    () => props.id,
+    (id) => {
+      context.setPanelId(id);
+      return () => context.setPanelId(undefined);
+    },
+  );
+
   return (
     <Show when={context.open()}>
       <Portal>
         <div
           ref={(element) => context.setPanelEl(element)}
-          id={props.id ?? context.panelId}
+          id={context.panelId()}
           role="dialog"
           aria-label={props["aria-labelledby"] ? undefined : context.label}
           aria-labelledby={props["aria-labelledby"]}
@@ -323,7 +346,8 @@ export function PopoverContent(props: PopoverContentProps) {
           tabindex={-1}
           data-side={context.position().side}
           data-ready={context.positioned() ? "true" : "false"}
-          class={`ds-popover fixed z-40 overflow-auto rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover ${props.class ?? ""}`}
+          data-theme={context.theme().theme}
+          class={`${context.theme().className}ds-popover fixed z-40 overflow-auto rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover ${props.class ?? ""}`}
           style={{
             top: `${context.position().top}px`,
             left: `${context.position().left}px`,

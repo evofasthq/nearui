@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { createUniqueId, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChevronDown } from "@lucide/solid";
 
@@ -11,22 +11,23 @@ export type SelectProps = JSX.SelectHTMLAttributes<HTMLSelectElement> & {
 export function Select(props: SelectProps) {
   const local = props;
   const selectProps = omit(props, "label", "hint", "error", "class", "id", "required");
-  const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-  const messageId = `${id}-message`;
+  const base = createUniqueId();
+  const id = () => local.id ?? `field-${base}`;
+  const messageId = () => `${id()}-message`;
 
   return (
     <div class="grid gap-1.5">
-      <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
+      <label for={id()} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
         {local.label}
         {local.required && <span class="text-danger"> *</span>}
       </label>
       <div class="group relative">
         <select
           {...selectProps}
-          id={id}
+          id={id()}
           required={local.required}
           aria-invalid={(local.error) ? "true" : undefined}
-          aria-describedby={local.error || local.hint ? messageId : undefined}
+          aria-describedby={local.error || local.hint ? messageId() : undefined}
           class={`ds-ring-inside ds-inset h-9 w-full cursor-pointer appearance-none rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
         />
         <ChevronDown
@@ -37,7 +38,7 @@ export function Select(props: SelectProps) {
         />
       </div>
       {(local.error || local.hint) && (
-        <p id={messageId} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
+        <p id={messageId()} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
           {local.error ?? local.hint}
         </p>
       )}

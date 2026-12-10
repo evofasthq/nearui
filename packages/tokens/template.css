@@ -5,9 +5,15 @@
  * tokens.css stay untouched; values here win by cascade order when this
  * file is imported after tokens.css. Font tokens have no fallback: set
  * --aui-font and --aui-font-mono to fonts your app provides.
+ *
+ * The light values sit on the same three selectors tokens.css uses, so an
+ * app that pins a subtree with .light or data-theme="light" keeps your
+ * overrides there too. Edit the values once; all three selectors share them.
  */
 
-:root {
+:root,
+.light,
+[data-theme="light"] {
 color-scheme: light;
 
     /* type */

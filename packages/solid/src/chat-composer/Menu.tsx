@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ComposerMenuSection } from "./types";
 import { Check } from "./icons";
@@ -44,7 +44,6 @@ const GAP = 8;
 export default function Menu(props: MenuProps) {
   let menuEl: HTMLDivElement | undefined;
   let panelEl: HTMLDivElement | undefined;
-  const rowEls: (HTMLDivElement | undefined)[] = [];
 
   const [openAttr, setOpenAttr] = createSignal(false);
   const [placing, setPlacing] = createSignal(true);
@@ -63,7 +62,21 @@ export default function Menu(props: MenuProps) {
   const [fill, setFill] = createSignal({ y: 0, h: 0, glide: false });
   let wasHovering = false;
 
+  const optionBase = `ccc-option-${createUniqueId()}`;
+
   const rows = () => props.sections.flatMap((section) => section.rows);
+  // Flat start index per section, so a row's id and active index come from
+  // its current position instead of a counter that outlives re-creation.
+  const sectionOffsets = createMemo(() => {
+    let offset = 0;
+    return props.sections.map((section) => {
+      const start = offset;
+      offset += section.rows.length;
+      return start;
+    });
+  });
+  const activeIndex = () => Math.min(index(), Math.max(0, rows().length - 1));
+  const rowAt = (i: number) => panelEl?.querySelector<HTMLElement>(`[data-index="${i}"]`);
 
   /** Measure and apply the panel geometry. Safe to re-run on resize. */
   function position() {
@@ -143,6 +156,7 @@ export default function Menu(props: MenuProps) {
     (isOpen) => {
       if (!isOpen) {
         setOpenAttr(false);
+        setHover(false);
         const timer = setTimeout(() => setHidden(true), 320);
         return () => clearTimeout(timer);
       }
@@ -151,7 +165,12 @@ export default function Menu(props: MenuProps) {
         position();
         const checked = rows().findIndex((row) => row.checked);
         setIndex(checked > 0 ? checked : 0);
+        // A mouse click leaves the trigger unfocused for keyboard purposes;
+        // a keyboard open leaves it :focus-visible. Show the active row only
+        // in the second case, so Enter never activates an invisible option.
+        const openedByKeyboard = props.trigger()?.matches(":focus-visible") ?? false;
         panelEl?.focus({ preventScroll: true });
+        if (openedByKeyboard) setHover(true);
       });
       return () => cancelAnimationFrame(frame);
     },
@@ -182,14 +201,35 @@ export default function Menu(props: MenuProps) {
     },
   );
 
+  // A live list can shrink under the stored index; snap it to the nearest row
+  // that still exists so keyboard moves continue from a valid place.
   createEffect(
-    () => ({ rowIndex: index(), open: openAttr(), hovering: hover() }),
-    ({ rowIndex, open, hovering }) => {
-      const row = rowEls[rowIndex];
-      if (!row || !open) return;
+    () => ({ current: index(), count: rows().length }),
+    ({ current, count }) => {
+      if (count > 0 && current >= count) setIndex(count - 1);
+    },
+  );
+
+  // Keep the active row inside the panel: reveal it after every index change
+  // (arrow keys on a scrolled panel) and after the list itself changes.
+  createEffect(
+    () => ({ rowIndex: activeIndex(), open: openAttr(), hovering: hover(), rows: rows() }),
+    ({ rowIndex, open, hovering, rows: current }) => {
+      if (!open || current.length === 0) return;
+      const row = rowAt(rowIndex);
+      if (!row) return;
       const gliding = wasHovering && hovering;
       wasHovering = hovering;
       setFill({ y: row.offsetTop, h: row.offsetHeight, glide: gliding });
+      // Move the panel's own scroll box only; scrollIntoView would also drag
+      // the page when the panel sits near a viewport edge.
+      const panel = panelEl!;
+      const top = row.offsetTop;
+      const bottom = top + row.offsetHeight;
+      if (top < panel.scrollTop) panel.scrollTop = top;
+      else if (bottom > panel.scrollTop + panel.clientHeight) {
+        panel.scrollTop = bottom - panel.clientHeight;
+      }
     },
   );
 
@@ -211,8 +251,8 @@ export default function Menu(props: MenuProps) {
   function onKeyDown(event: KeyboardEvent) {
     const last = rows().length - 1;
     const moves: Record<string, number> = {
-      ArrowDown: Math.min(last, index() + 1),
-      ArrowUp: Math.max(0, index() - 1),
+      ArrowDown: Math.min(last, activeIndex() + 1),
+      ArrowUp: Math.max(0, activeIndex() - 1),
       Home: 0,
       End: last,
     };
@@ -224,7 +264,7 @@ export default function Menu(props: MenuProps) {
     }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      const row = rows()[index()];
+      const row = rows()[activeIndex()];
       if (row) props.onSelect(row.id);
       return;
     }
@@ -239,8 +279,6 @@ export default function Menu(props: MenuProps) {
       props.onClose();
     }
   }
-
-  let flatIndex = -1;
 
   return (
     <div
@@ -269,7 +307,7 @@ export default function Menu(props: MenuProps) {
         role={props.role ?? "menu"}
         tabindex={-1}
         aria-label={props.label}
-        aria-activedescendant={openAttr() ? `${props.label ?? "menu"}-${index()}` : undefined}
+        aria-activedescendant={openAttr() && rows().length > 0 ? `${optionBase}-${activeIndex()}` : undefined}
         onKeyDown={onKeyDown}
         onPointerLeave={() => setHover(false)}
         style={{ "max-height": `${placement().maxHeight}px` }}
@@ -288,7 +326,7 @@ export default function Menu(props: MenuProps) {
           <div class="ccc__menu-head">{props.head}</div>
         </Show>
         <For each={props.sections}>
-          {(section) => (
+          {(section, sectionIndex) => (
             <div class="ccc__menu-section" role="group" aria-label={section.title}>
               <Show when={section.title}>
                 <div class="ccc__menu-title" aria-hidden="true">
@@ -296,12 +334,12 @@ export default function Menu(props: MenuProps) {
                 </div>
               </Show>
               <For each={section.rows}>
-                {(row) => {
-                  const i = ++flatIndex;
+                {(row, rowIndex) => {
+                  const i = () => sectionOffsets()[sectionIndex()]! + rowIndex();
                   return (
                     <div
-                      ref={(el) => (rowEls[i] = el)}
-                      id={`${props.label ?? "menu"}-${i}`}
+                      id={`${optionBase}-${i()}`}
+                      data-index={i()}
                       role={
                         props.role === "listbox"
                           ? "option"
@@ -315,7 +353,7 @@ export default function Menu(props: MenuProps) {
                       data-tone={row.tone}
                       class="ccc__option"
                       onPointerEnter={() => {
-                        setIndex(i);
+                        setIndex(i());
                         setHover(true);
                       }}
                       onClick={() => props.onSelect(row.id)}

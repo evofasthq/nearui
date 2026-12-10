@@ -93,7 +93,8 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
-  animation: aui-reasoning-shimmer 1.4s linear infinite;
+  /* Three passes, then the gradient rests visible; the label text carries streaming. */
+  animation: aui-reasoning-shimmer 1.4s linear 3;
 }
 
 .aui-reasoning__chevron {
@@ -400,7 +401,8 @@
 }
 
 .aui-cot__spinner {
-  animation: aui-reasoning-spin 900ms linear infinite;
+  /* Spins 4.5s, then holds the loader glyph; the step status text stays. */
+  animation: aui-reasoning-spin 900ms linear 5;
 }
 
 /* ---- Motion ------------------------------------------------------------- */

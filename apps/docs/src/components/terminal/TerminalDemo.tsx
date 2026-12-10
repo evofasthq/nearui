@@ -123,8 +123,8 @@ export function TerminalDemo() {
             Re-parse ANSI
           </Button>
           <p class="text-sm text-muted">
-            Parsed into {segments().length} styled segments. Toggle the theme in the shell to
-            see the light palette.
+            Parsed into {segments().length} styled segments. The pane re-colours itself when
+            the shell theme changes, including subtrees pinned with data-theme.
           </p>
         </div>
       </Section>

@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { Page, Section, SpecRow } from "../components/docs/Doc";
-import ChatComposer from "@nearui/solid/chat-composer";
+import ChatComposer, { type ComposerAttachment } from "@nearui/solid/chat-composer";
 
 const TRANSCRIPT =
   "Take the Q3 campaign folder and draft a launch plan for the new pricing tiers by Friday";
@@ -21,7 +21,7 @@ const motionContract = [
 export default function ComposerPage() {
   const [recording, setRecording] = createSignal(false);
   const [tray, setTray] = createSignal(true);
-  const [sent, setSent] = createSignal<string | null>(null);
+  const [sent, setSent] = createSignal<{ text: string; attachments: ComposerAttachment[] } | null>(null);
 
   return (
     <Page
@@ -54,12 +54,18 @@ export default function ComposerPage() {
             onRecordingChange={setRecording}
             onDiscardRecording={() => setRecording(false)}
             onUseRecording={() => setRecording(false)}
-            onSend={(message) => setSent(message)}
+            onSend={(message, files) => setSent({ text: message, attachments: files })}
           />
         </div>
 
         <p class="min-h-5 text-sm text-muted">
-          {sent() ? `Sent: ${sent()}` : "Type, open the menus, or record."}
+          {sent()
+            ? `Sent: ${sent()!.text || "(no text)"}${
+                sent()!.attachments.length > 0
+                  ? ` with ${sent()!.attachments.map((file) => file.name).join(", ")}`
+                  : ""
+              }`
+            : "Type, attach a file, open the menus, or record."}
         </p>
       </Section>
 
@@ -74,7 +80,7 @@ export default function ComposerPage() {
       <Section title="Props">
         <ul class="space-y-2 text-base text-ink">
           <li><code class="font-mono text-sm">value</code> / <code class="font-mono text-sm">onValueChange</code> — controlled draft</li>
-          <li><code class="font-mono text-sm">onSend</code> — fires with the trimmed message</li>
+          <li><code class="font-mono text-sm">onSend</code> — fires with the draft text and its attachments; an attachment-only message can be sent</li>
           <li><code class="font-mono text-sm">models</code> / <code class="font-mono text-sm">model</code> / <code class="font-mono text-sm">onModelChange</code></li>
           <li><code class="font-mono text-sm">approvals</code> / <code class="font-mono text-sm">approval</code> / <code class="font-mono text-sm">onApprovalChange</code></li>
           <li><code class="font-mono text-sm">folders</code> / <code class="font-mono text-sm">folder</code> / <code class="font-mono text-sm">onFolderChange</code></li>

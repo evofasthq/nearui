@@ -18,6 +18,10 @@
 
 Arrow keys move focus and selection (roving tabindex). First tab active by default.
 
+`items` may change at runtime, including starting empty. The active tab stays in
+the list: if the selected item disappears, the first remaining item becomes
+active; an empty list has no active tab and no zero-tabindex tab.
+
 ## Customization
 
 Class props augment the default classes; they never replace them, so the

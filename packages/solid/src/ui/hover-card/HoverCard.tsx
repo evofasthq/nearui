@@ -59,6 +59,18 @@ const sideClasses: Record<HoverCardSide, string> = {
   right: "left-full top-1/2 -translate-y-1/2 ml-2",
 };
 
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/** The focusable element inside the trigger, making the wrapper itself focusable when there is none. */
+function firstFocusable(trigger: HTMLElement | undefined): HTMLElement | undefined {
+  if (!trigger) return undefined;
+  const found = trigger.querySelector<HTMLElement>(FOCUSABLE);
+  if (found) return found;
+  trigger.tabIndex = -1;
+  return trigger;
+}
+
 
 export function HoverCard(props: HoverCardProps) {
   const [uncontrolled, setUncontrolled] = createSignal(props.defaultOpen ?? false);
@@ -66,6 +78,7 @@ export function HoverCard(props: HoverCardProps) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const contentId = createUniqueId();
   const isOpen = () => props.open ?? uncontrolled();
+  let opener: HTMLElement | undefined;
 
   let openTimer: number | undefined;
   let closeTimer: number | undefined;
@@ -102,15 +115,22 @@ export function HoverCard(props: HoverCardProps) {
 
   createEffect(
     () => isOpen(),
-    (isOpenNow) => {
+    (isOpenNow, wasOpen) => {
     if (!isOpenNow) return;
+
+    // The trigger wrapper is a plain span; remember the element that actually
+    // had focus so Escape can return focus to the button or link, not to it.
+    if (wasOpen === false) {
+      const focused = document.activeElement;
+      opener = root()?.contains(focused) && focused !== root() ? (focused as HTMLElement) : undefined;
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       const hadFocus = root()?.contains(document.activeElement);
       setOpen(false);
-      if (hadFocus) trigger()?.focus();
+      if (hadFocus) (opener?.isConnected ? opener : firstFocusable(trigger()))?.focus();
     };
 
     const onPointerDown = (event: PointerEvent) => {

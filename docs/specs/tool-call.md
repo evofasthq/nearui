@@ -20,6 +20,8 @@
 
 Disclosure toggles with Enter/Space when the header is focused; state persists across status changes.
 
+The running icon spins for a finite loop (about 4.5 seconds), then holds its static glyph. The `Running` status text and `role="status"` live region carry the state, so a stopped icon never reads as completed.
+
 ## Customization
 
 Every class prop adds to the default classes; CSS cascade decides conflicting declarations. They react to changes and never create a part that would not otherwise render.

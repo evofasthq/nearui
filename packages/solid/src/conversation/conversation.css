@@ -357,7 +357,8 @@
   background: currentColor;
   vertical-align: -0.15em;
   content: "";
-  animation: msg-blink 1s steps(2, start) infinite;
+  /* Five blinks, then solid while the response is still streaming. */
+  animation: msg-blink 1s steps(2, start) 5;
 }
 
 :where(.cnv button, .msg button) {

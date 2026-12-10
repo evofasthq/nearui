@@ -195,6 +195,16 @@
   white-space: pre;
 }
 
+/*
+ * Shiki emits both palettes per token (--shiki-light / --shiki-dark). The
+ * token block sets color-scheme on every mode marker, so light-dark() reads
+ * the token's own effective theme: a light subtree inside a dark page (and
+ * the reverse) gets the matching palette. The class rule is the fallback for
+ * engines without light-dark(); it is correct everywhere except when a
+ * subtree pins the opposite mode. github-light and github-dark carry
+ * identical decoration settings, so the light keys are the only decoration
+ * source.
+ */
 .ds-code-block__token {
   color: var(--shiki-light, inherit);
   font-style: var(--shiki-light-font-style, normal);
@@ -202,12 +212,17 @@
   text-decoration: var(--shiki-light-text-decoration, none);
 }
 
-.dark .ds-code-block__token,
-[data-theme="dark"] .ds-code-block__token {
-  color: var(--shiki-dark, var(--shiki-light, inherit));
-  font-style: var(--shiki-dark-font-style, var(--shiki-light-font-style, normal));
-  font-weight: var(--shiki-dark-font-weight, var(--shiki-light-font-weight, normal));
-  text-decoration: var(--shiki-dark-text-decoration, var(--shiki-light-text-decoration, none));
+@supports (color: light-dark(#000, #fff)) {
+  .ds-code-block__token {
+    color: light-dark(var(--shiki-light, currentColor), var(--shiki-dark, currentColor));
+  }
+}
+
+@supports not (color: light-dark(#000, #fff)) {
+  .dark .ds-code-block__token,
+  [data-theme="dark"] .ds-code-block__token {
+    color: var(--shiki-dark, var(--shiki-light, inherit));
+  }
 }
 
 .ds-code-block__body[data-wrap="true"] .ds-code-block__code > code {

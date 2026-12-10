@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
 
@@ -56,6 +56,14 @@ function initialsFor(name: string) {
 export function Avatar(props: AvatarProps) {
   const size = () => props.size ?? "md";
   const tint = () => tintFor(props.name);
+  const [failed, setFailed] = createSignal(false);
+
+  createEffect(
+    () => props.src,
+    () => {
+      setFailed(false);
+    },
+  );
 
   return (
     <span class={`relative inline-flex shrink-0 ${props.class ?? ""}`}>
@@ -65,8 +73,11 @@ export function Avatar(props: AvatarProps) {
         class={`inline-flex items-center justify-center overflow-hidden rounded-full font-medium text-ink shadow-card ring-1 ring-border ring-inset ${sizes[size()]}`}
         style={{ background: `color-mix(in srgb, var(--aui-${tint()}) 30%, transparent)` }}
       >
-        <Show when={props.src} fallback={<span aria-hidden="true">{initialsFor(props.name)}</span>}>
-          <img src={props.src} alt="" class="h-full w-full object-cover" />
+        <Show
+          when={props.src && !failed()}
+          fallback={<span aria-hidden="true">{initialsFor(props.name)}</span>}
+        >
+          <img src={props.src} alt="" class="h-full w-full object-cover" onError={() => setFailed(true)} />
         </Show>
       </span>
       <Show when={props.status}>

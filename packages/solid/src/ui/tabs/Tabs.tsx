@@ -17,13 +17,20 @@ export type TabsProps = {
 
 export function Tabs(props: TabsProps) {
   const base = createUniqueId();
-  const [active, setActive] = createSignal(props.items[0]?.id);
-  const buttons: HTMLButtonElement[] = [];
+  const [selected, setSelected] = createSignal<string | undefined>(undefined);
+
+  const active = () => {
+    const items = props.items;
+    const current = selected();
+    return current !== undefined && items.some((item) => item.id === current) ? current : items[0]?.id;
+  };
 
   const focusAt = (index: number) => {
-    const next = (index + props.items.length) % props.items.length;
-    setActive(props.items[next].id);
-    buttons[next]?.focus();
+    const items = props.items;
+    if (items.length === 0) return;
+    const next = (index + items.length) % items.length;
+    setSelected(items[next].id);
+    document.getElementById(`${base}-tab-${items[next].id}`)?.focus();
   };
 
   return (
@@ -32,7 +39,6 @@ export function Tabs(props: TabsProps) {
         <For each={props.items}>
           {(item, index) => (
             <button
-              ref={(element) => (buttons[index()] = element)}
               type="button"
               role="tab"
               id={`${base}-tab-${item.id}`}
@@ -42,7 +48,7 @@ export function Tabs(props: TabsProps) {
               class={`ds-ring -mb-px max-w-full cursor-pointer border-b-2 px-3 py-2 text-base transition-[border-color,color] duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] [overflow-wrap:anywhere] active:opacity-70 ${
                 active() === item.id ? "border-primary text-ink" : "border-transparent text-muted hover:border-border-strong hover:text-ink"
               } ${props.tabClass ?? ""}`}
-              onClick={() => setActive(item.id)}
+              onClick={() => setSelected(item.id)}
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight") {
                   event.preventDefault();

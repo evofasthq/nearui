@@ -15,7 +15,8 @@
   );
   content: "";
   transform: translateX(-100%);
-  animation: ds-skeleton-sheen 1.4s ease-in-out infinite;
+  /* Three passes, then rest: the tinted block still reads as a placeholder. */
+  animation: ds-skeleton-sheen 1.4s ease-in-out 3;
 }
 
 @keyframes ds-skeleton-sheen {

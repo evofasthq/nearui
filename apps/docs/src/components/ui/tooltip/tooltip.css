@@ -18,7 +18,8 @@
   overflow-wrap: anywhere;
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
+  /* Hoverable: the pointer can move onto the panel without dismissing it. */
+  pointer-events: auto;
   transition:
     opacity var(--aui-duration-instant) var(--aui-ease),
     translate var(--aui-duration-instant) var(--aui-ease);

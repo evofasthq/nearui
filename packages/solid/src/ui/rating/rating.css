@@ -34,7 +34,7 @@
 }
 
 .ds-rating__star[data-filled="true"] {
-  color: var(--aui-amber);
+  color: var(--aui-warning);
 }
 
 .ds-rating__star:hover:not(:disabled) {

@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, createUniqueId, Show } from "solid-js";
 import "./slider.css";
 
 export type SliderProps = {
@@ -17,7 +17,7 @@ export function Slider(props: SliderProps) {
   const min = () => props.min ?? 0;
   const max = () => props.max ?? 100;
   const step = () => props.step ?? 1;
-  const id = `slider-${props.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const id = `slider-${createUniqueId()}`;
   const clamped = () => Math.min(max(), Math.max(min(), props.value));
   const percent = () => ((clamped() - min()) / (max() - min())) * 100;
   const text = () => (props.format ?? String)(clamped());
@@ -43,7 +43,6 @@ export function Slider(props: SliderProps) {
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}
         onInput={(event) => props.onChange(Number(event.currentTarget.value))}
-        onChange={(event) => props.onChange(Number(event.currentTarget.value))}
       />
       <Show when={props.hint}>
         <p id={`${id}-hint`} class="ds-fade-in text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>

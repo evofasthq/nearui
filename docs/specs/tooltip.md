@@ -21,6 +21,19 @@
 
 Shown on hover and on focus of the trigger. Port via per-framework headless tooltip.
 
+The trigger's first focusable descendant (or the trigger wrapper itself when it
+holds no control, which then gets `tabindex="-1"`) is linked with
+`aria-describedby`. An existing `aria-describedby` is kept: the tooltip id is
+appended and the original value restored when the tooltip unmounts.
+
+The panel accepts pointer input, so moving the pointer from the trigger onto
+the panel keeps it open; it closes only after the pointer leaves both. Escape
+does not close a tooltip (it never takes focus).
+
+The panel carries the theme markers of the subtree the trigger lives in
+(`.dark` / `.light` / `data-theme`) when that subtree is not the document root,
+so a portaled tooltip keeps its trigger's theme.
+
 ## Customization
 
 Class props augment the default classes (`ds-tooltip`, `inline-flex`,

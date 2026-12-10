@@ -21,3 +21,7 @@ defaults or create elements that would otherwise be absent.
 ## Behavior
 
 Extends native input attributes. Required marker is visual plus native `required`.
+
+Generated IDs are unique per instance (`field-<unique-id>`), so two fields with
+the same label never share a label/message target. A provided `id` is used as
+given, including for its `<id>-message` element.

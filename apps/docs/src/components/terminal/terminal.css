@@ -1,5 +1,6 @@
 /* Terminal: header chrome + ANSI output pane. Surface follows the repo
-   tokens in both themes (like CodeBlock); ANSI hues switch in ansi.ts. */
+   tokens in both themes (like CodeBlock); the output pane resolves the ANSI
+   palette from its own theme scope (see TerminalContent). */
 .ds-terminal {
   display: flex;
   flex-direction: column;
@@ -129,7 +130,7 @@
   margin-left: 2px;
   vertical-align: text-bottom;
   background: currentColor;
-  animation: ds-terminal-blink 1.1s steps(1) infinite;
+  animation: ds-terminal-blink 1.1s steps(1) 4;
 }
 
 @keyframes ds-terminal-blink {

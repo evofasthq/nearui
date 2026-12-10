@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import {
   ChevronDown,
   CircleAlert,
@@ -46,18 +46,22 @@ const statusTones: Record<TraceStatus, string> = {
 };
 
 function StatusIcon(props: { status: TraceStatus }) {
-  switch (props.status) {
-    case "running":
-      return <LoaderCircle size={14} aria-hidden="true" class={`${statusTones.running} animate-spin motion-reduce:animate-none`} />;
-    case "complete":
-      return <CircleCheck size={14} aria-hidden="true" class={statusTones.complete} />;
-    case "error":
-      return <CircleAlert size={14} aria-hidden="true" class={statusTones.error} />;
-    case "skipped":
-      return <CircleSlash size={14} aria-hidden="true" class={statusTones.skipped} />;
-    default:
-      return <CircleDashed size={14} aria-hidden="true" class={statusTones.pending} />;
-  }
+  return (
+    <Switch fallback={<CircleDashed size={14} aria-hidden="true" class={statusTones.pending} />}>
+      <Match when={props.status === "running"}>
+        <LoaderCircle size={14} aria-hidden="true" class={`${statusTones.running} animate-spin motion-reduce:animate-none`} />
+      </Match>
+      <Match when={props.status === "complete"}>
+        <CircleCheck size={14} aria-hidden="true" class={statusTones.complete} />
+      </Match>
+      <Match when={props.status === "error"}>
+        <CircleAlert size={14} aria-hidden="true" class={statusTones.error} />
+      </Match>
+      <Match when={props.status === "skipped"}>
+        <CircleSlash size={14} aria-hidden="true" class={statusTones.skipped} />
+      </Match>
+    </Switch>
+  );
 }
 
 export function Trace(props: TraceProps) {

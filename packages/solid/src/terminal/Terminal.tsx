@@ -21,8 +21,9 @@ export type TerminalProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children">
 
 /**
  * Streaming console output with ANSI colour support.
- * Surface follows the repo tokens in both themes (like CodeBlock), so the
- * ANSI palette in ansi.ts switches with the `.dark` class.
+ * Surface follows the repo tokens in both themes (like CodeBlock). The output
+ * pane resolves the palette from its own theme scope (pinned ancestor or
+ * data-theme), so nested subtrees and host theme switches both hold.
  * Children must be read from `props` inside the provider: destructuring them
  * in the parent evaluates them under the parent owner, outside this context.
  */

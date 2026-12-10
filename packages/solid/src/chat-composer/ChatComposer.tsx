@@ -10,6 +10,16 @@ import type {
   ComposerMenuSection,
   ComposerModel,
 } from "./types";
+
+export type {
+  ComposerApp,
+  ComposerApproval,
+  ComposerAttachment,
+  ComposerFolder,
+  ComposerGoal,
+  ComposerMenuSection,
+  ComposerModel,
+} from "./types";
 import {
   ApprovalFull,
   ArrowUp,
@@ -42,7 +52,8 @@ export type ChatComposerProps = {
   class?: string;
   value?: string;
   onValueChange?: (value: string) => void;
-  onSend?: (value: string) => void;
+  /** Called on submit with the draft text and its attachments, empty text included. */
+  onSend?: (value: string, attachments: ComposerAttachment[]) => void;
   placeholder?: string;
   minLines?: number;
   maxLines?: number;
@@ -278,7 +289,8 @@ export default function ChatComposer(props: ChatComposerProps) {
   const currentModel = () => models().find((m) => m.id === modelId()) ?? models()[0]!;
   const currentApproval = () => approvals().find((a) => a.id === approvalId()) ?? approvals()[0]!;
   const currentFolder = () => folders().find((f) => f.id === folderId()) ?? null;
-  const sendDisabled = () => value().trim().length === 0;
+  const sendDisabled = () =>
+    props.onSend === undefined || (value().trim().length === 0 && attachments().length === 0);
 
   const minLines = () => props.minLines ?? 2;
   const maxLines = () => props.maxLines ?? 4;
@@ -400,8 +412,9 @@ export default function ChatComposer(props: ChatComposerProps) {
 
   function send() {
     if (sendDisabled()) return;
-    props.onSend?.(value());
+    props.onSend?.(value(), attachments());
     setValue("");
+    commitAttachments([]);
     visibleInput?.focus();
   }
 
@@ -431,6 +444,7 @@ export default function ChatComposer(props: ChatComposerProps) {
         size: formatSize(file.size),
         kind,
         preview,
+        file,
       };
     });
     commitAttachments([...attachments(), ...picked]);
@@ -657,10 +671,11 @@ export default function ChatComposer(props: ChatComposerProps) {
               dir="auto"
               onInput={(event) => setValue(event.currentTarget.value)}
               onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  send();
-                }
+                if (event.key !== "Enter" || event.shiftKey) return;
+                // Confirm with an IME must not submit the draft.
+                if (event.isComposing || event.keyCode === 229) return;
+                event.preventDefault();
+                send();
               }}
             />
             <div ref={(el) => (draftEl = el)} class="ccc__draft" aria-hidden="true" dir="auto">
@@ -730,17 +745,19 @@ export default function ChatComposer(props: ChatComposerProps) {
                     <Chevron />
                   </span>
                 </button>
-                <button
-                  type="button"
-                  class="ccc__icon-btn"
-                  aria-label="Voice input"
-                  onClick={() => {
-                    props.onRecordingChange?.(!props.recording);
-                    visibleInput?.focus();
-                  }}
-                >
-                  <Mic />
-                </button>
+                <Show when={props.onRecordingChange}>
+                  <button
+                    type="button"
+                    class="ccc__icon-btn"
+                    aria-label="Voice input"
+                    onClick={() => {
+                      props.onRecordingChange?.(!props.recording);
+                      visibleInput?.focus();
+                    }}
+                  >
+                    <Mic />
+                  </button>
+                </Show>
                 <button
                   type="button"
                   class="ccc__send"
@@ -761,22 +778,26 @@ export default function ChatComposer(props: ChatComposerProps) {
                     {(level) => <span style={{ height: `${Math.max(2, level * 16)}px` }} />}
                   </For>
                 </span>
-                <button
-                  type="button"
-                  class="ccc__button"
-                  aria-label="Discard recording"
-                  onClick={() => props.onDiscardRecording?.()}
-                >
-                  <Close />
-                </button>
-                <button
-                  type="button"
-                  class="ccc__send"
-                  aria-label="Use recording"
-                  onClick={() => props.onUseRecording?.()}
-                >
-                  <Check />
-                </button>
+                <Show when={props.onDiscardRecording}>
+                  <button
+                    type="button"
+                    class="ccc__button"
+                    aria-label="Discard recording"
+                    onClick={() => props.onDiscardRecording?.()}
+                  >
+                    <Close />
+                  </button>
+                </Show>
+                <Show when={props.onUseRecording}>
+                  <button
+                    type="button"
+                    class="ccc__send"
+                    aria-label="Use recording"
+                    onClick={() => props.onUseRecording?.()}
+                  >
+                    <Check />
+                  </button>
+                </Show>
               </div>
             </div>
           </div>
@@ -955,9 +976,11 @@ export default function ChatComposer(props: ChatComposerProps) {
         head={
           <>
             <span>How should actions be approved?</span>
-            <a class="ccc__menu-link" href={props.approvalDocsHref}>
-              Learn more
-            </a>
+            <Show when={props.approvalDocsHref}>
+              <a class="ccc__menu-link" href={props.approvalDocsHref}>
+                Learn more
+              </a>
+            </Show>
           </>
         }
         sections={[

@@ -9,17 +9,18 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const css = readFileSync(join(root, "tokens.css"), "utf8").replace(/\r\n/g, "\n");
 
-function blockValues(marker) {
-  const i = css.indexOf(marker);
-  if (i < 0) throw new Error(`selector not found: ${marker}`);
-  let j = css.indexOf("{", i) + 1;
-  const start = j;
+function blockValues(selector) {
+  const match = selector.exec(css);
+  if (!match) throw new Error(`selector not found: ${selector}`);
+  const start = match.index + match[0].length;
+  let j = start;
   let depth = 1;
-  while (depth > 0) {
+  while (depth > 0 && j < css.length) {
     if (css[j] === "{") depth++;
     else if (css[j] === "}") depth--;
     j++;
   }
+  if (depth > 0) throw new Error(`unterminated block: ${selector}`);
   return css.slice(start, j - 1);
 }
 
@@ -55,8 +56,8 @@ function inferType(name, value) {
   return "string";
 }
 
-const rootMap = new Map(decls(blockValues(":root {")));
-const darkMap = new Map(decls(blockValues('.dark,\n  [data-theme="dark"] {')));
+const rootMap = new Map(decls(blockValues(/:root,\s*\.light,\s*\[data-theme="light"\]\s*\{/)));
+const darkMap = new Map(decls(blockValues(/\.dark,\s*\[data-theme="dark"\]\s*\{/)));
 
 const categories = [
   ["type", ["--aui-font", "--aui-font-mono", ...[...rootMap.keys()].filter((n) => n.startsWith("--aui-text-"))]],

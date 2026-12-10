@@ -7,7 +7,13 @@
  * contracts. See docs/rfc/RFC-0001-monorepo-fase-0.md section 4.2.
  */
 
-export { parseAnsi, ansi256Color, type AnsiSegment } from "./ansi.js";
+export {
+  parseAnsi,
+  ansi256Color,
+  type AnsiSegment,
+  type AnsiTheme,
+  type ParseAnsiOptions,
+} from "./ansi.js";
 export { formatTokens, formatPercent } from "./format.js";
 export {
   contextRows,

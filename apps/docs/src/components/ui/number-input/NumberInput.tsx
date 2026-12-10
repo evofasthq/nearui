@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, createUniqueId, Show } from "solid-js";
 
 export type NumberInputProps = {
   label: string;
@@ -13,7 +13,7 @@ export type NumberInputProps = {
 };
 
 export function NumberInput(props: NumberInputProps) {
-  const id = `number-${props.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const id = `number-${createUniqueId()}`;
   const messageId = `${id}-message`;
   const [draft, setDraft] = createSignal<string | null>(null);
   const min = () => props.min ?? Number.NEGATIVE_INFINITY;
@@ -60,7 +60,6 @@ export function NumberInput(props: NumberInputProps) {
           onBlur={(event) => commit(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
-              commit(event.currentTarget.value);
               event.currentTarget.blur();
             } else if (event.key === "ArrowUp") {
               event.preventDefault();

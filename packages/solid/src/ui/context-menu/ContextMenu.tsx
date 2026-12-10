@@ -1,6 +1,7 @@
 import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { createPortalTheme } from "../theme-scope";
 
 export type ContextMenuItem = {
   label: string;
@@ -34,6 +35,7 @@ export function ContextMenu(props: ContextMenuProps) {
   let root: HTMLDivElement | undefined;
   let panel: HTMLDivElement | undefined;
   const buttons: (HTMLButtonElement | undefined)[] = [];
+  const theme = createPortalTheme(() => root, open);
 
   const enabledIndices = () =>
     props.items.map((item, index) => ({ item, index })).filter((entry) => !entry.item.disabled);
@@ -138,7 +140,8 @@ export function ContextMenu(props: ContextMenuProps) {
             role="menu"
             aria-label={props.label ?? "Context menu"}
             style={{ left: `${position().x}px`, top: `${position().y}px` }}
-            class={`ds-enter ds-enter-bottom fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${props.panelClass ?? ""}`}
+            data-theme={theme().theme}
+            class={`${theme().className}ds-enter ds-enter-bottom fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${props.panelClass ?? ""}`}
             onContextMenu={(event) => event.preventDefault()}
             onKeyDown={(event) => {
               const list = enabledIndices();

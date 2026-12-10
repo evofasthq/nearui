@@ -73,6 +73,10 @@ export function Conversation(props: ConversationProps) {
     if (!viewport || !stick) return;
     const target = viewport.scrollHeight - viewport.clientHeight;
     const diff = target - viewport.scrollTop;
+    if (reducedMotion) {
+      viewport.scrollTop = target;
+      return;
+    }
     if (diff <= 0.5) {
       viewport.scrollTop = target;
       return;
@@ -127,6 +131,13 @@ export function Conversation(props: ConversationProps) {
     reducedMotion = motion.matches;
     const onMotionChange = () => {
       reducedMotion = motion.matches;
+      if (!reducedMotion) return;
+      if (followFrame) {
+        cancelAnimationFrame(followFrame);
+        followFrame = 0;
+      }
+      const node = viewportEl;
+      if (node && stick && props.autoScroll !== false) node.scrollTop = node.scrollHeight;
     };
     motion.addEventListener("change", onMotionChange);
 
@@ -143,6 +154,10 @@ export function Conversation(props: ConversationProps) {
         if (props.autoScroll === false || !stick) return;
         const response = node.querySelector('[data-streaming="true"]');
         if (props.particles !== false && response && field?.stream(response)) showParticles(response);
+        if (reducedMotion) {
+          node.scrollTop = node.scrollHeight;
+          return;
+        }
         if (!followFrame) followFrame = requestAnimationFrame(follow);
       });
     });

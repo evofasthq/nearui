@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Match, Show, Switch, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "@lucide/solid";
 
@@ -30,11 +30,20 @@ const tones = {
   danger: { wash: "bg-danger-soft", mark: "text-danger" },
 };
 
-const toneMarks = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleAlert };
-
 function ToneMark(props: { tone: NonNullable<AlertProps["tone"]> }) {
-  const Mark = toneMarks[props.tone];
-  return <Mark size={16} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0" />;
+  return (
+    <Switch fallback={<Info size={16} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0" />}>
+      <Match when={props.tone === "success"}>
+        <CircleCheck size={16} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0" />
+      </Match>
+      <Match when={props.tone === "warning"}>
+        <TriangleAlert size={16} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0" />
+      </Match>
+      <Match when={props.tone === "danger"}>
+        <CircleAlert size={16} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0" />
+      </Match>
+    </Switch>
+  );
 }
 
 export function Alert(props: AlertProps) {

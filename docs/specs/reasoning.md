@@ -19,6 +19,8 @@
 
 Streaming state shows the live label with the twinkle pattern; completed shows duration. Auto-opens while streaming by default.
 
+The streaming shimmer and the in-progress spinner run a finite loop (about 4 seconds), then hold still. The label text, `role="status"` text and `aria-busy` keep the streaming state visible without motion.
+
 ## Customization
 
 Every class prop adds to the default classes; CSS cascade decides conflicting declarations. They react to changes and never create a part that would not otherwise render.

@@ -1,7 +1,8 @@
 /*
  * nearui tokens (@nearui/tokens).
  *
- * This file is the canonical contract: values light in :root, dark overrides
+ * This file is the canonical contract: light values in :root (repeated on
+ * .light / [data-theme="light"] so a subtree can pin light), dark overrides
  * in .dark / [data-theme="dark"], and built-in visual styles (glass, neu,
  * clay) under [data-style="..."]. Downstream files must NOT redeclare values:
  * dark.css = dark overrides only (split out of this file, re-imported below
@@ -13,7 +14,14 @@
  */
 
 @layer base {
-  :root {
+  /*
+   * One light block, three entry points. :root is the page default; .light
+   * and [data-theme="light"] repeat the same values so a subtree can pin
+   * itself to light inside a dark page, tokens and color-scheme alike.
+   */
+  :root,
+  .light,
+  [data-theme="light"] {
     color-scheme: light;
 
     /* type */
@@ -118,17 +126,9 @@
   }
 
   /*
-   * A subtree can pin itself to light mode with .light or
-   * [data-theme="light"] inside a dark page (and vice versa below).
-   * color-scheme is declared on BOTH selectors so native controls
-   * (range, select, checkbox) follow the subtree they live in,
-   * not the page root.
+   * Dark overrides. Same selectors the light block above repeats, so the
+   * nearest ancestor marker wins and a subtree can flip either way.
    */
-  .light,
-  [data-theme="light"] {
-    color-scheme: light;
-  }
-
   .dark,
   [data-theme="dark"] {
     color-scheme: dark;
@@ -332,7 +332,9 @@
   }
 
   @media (pointer: coarse) {
-    :root {
+    :root,
+    .light,
+    [data-theme="light"] {
       --aui-control-sm: 32px;
       --aui-control: 36px;
       --aui-control-lg: 40px;
@@ -381,6 +383,11 @@
       background-color var(--aui-duration-quick) ease-out;
   }
 
+  /*
+   * Loops are finite: three passes, then the resting frame holds, so a
+   * loading surface never animates forever and its status text still reads.
+   * Sheen: 3 x 1.6s; twinkle: 3 x 1.4s, both under the 5s spec cap.
+   */
   .ds-motion-sheen {
     background-image: linear-gradient(
       100deg,
@@ -389,11 +396,11 @@
       var(--aui-subtle) 60%
     );
     background-size: 300% 100%;
-    animation: ds-sheen 1.6s linear infinite;
+    animation: ds-sheen 1.6s linear 3;
   }
 
   .ds-motion-twinkle {
-    animation: ds-twinkle 1.4s ease-in-out infinite;
+    animation: ds-twinkle 1.4s ease-in-out 3;
   }
 
   @keyframes ds-sheen {

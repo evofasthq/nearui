@@ -77,18 +77,15 @@ export default function App() {
     },
   );
 
-  // parseAnsi picks its palette from the .dark class at call time, so the
-  // probes track mode() to re-parse (and re-color) on theme toggle.
-  const segments = createMemo<AnsiSegment[]>(() => {
-    mode();
-    return parseAnsi(ANSI_SAMPLE);
-  });
+  // parseAnsi takes the palette theme explicitly, so the probes re-parse with
+  // the current mode instead of reading the document class.
+  const segments = createMemo<AnsiSegment[]>(() => parseAnsi(ANSI_SAMPLE, { theme: mode() }));
 
   const cores = createMemo(() => {
     const plain = segments()
       .map((s) => s.text)
       .join("");
-    const c196 = ansi256Color(196, "#000");
+    const c196 = ansi256Color(196, mode());
     return [
       { name: "formatTokens(84200)", value: formatTokens(84_200), pass: formatTokens(84_200) === "84k" },
       { name: "formatPercent(0.32)", value: formatPercent(0.32), pass: formatPercent(0.32) === "32%" },

@@ -5,7 +5,7 @@
   border: 1.5px solid currentColor;
   border-right-color: transparent;
   border-radius: 999px;
-  animation: ds-spin 700ms linear infinite;
+  animation: ds-spin 700ms linear 7;
 }
 
 .ds-spinner-lg {

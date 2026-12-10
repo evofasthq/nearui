@@ -3,7 +3,19 @@
  * reset, bold, italic, underline, dim, standard/bright fg + bg, 256-colour
  * and truecolor sequences. Unknown or malformed sequences are dropped, never
  * shown. Links (OSC 8) and other escapes are stripped.
+ *
+ * This module is DOM-free. The palette comes from the `theme` option, so the
+ * framework package resolves the effective theme of the subtree (nearest
+ * `.dark` / `.light` / `[data-theme]` scope, then computed `color-scheme`)
+ * and feeds it back when that scope changes.
  */
+
+export type AnsiTheme = "light" | "dark";
+
+export type ParseAnsiOptions = {
+  /** Palette for the 16 standard/bright colours. Defaults to "light". */
+  theme?: AnsiTheme;
+};
 
 export type AnsiSegment = {
   text: string;
@@ -17,23 +29,32 @@ export type AnsiSegment = {
 
 const ESC = "\u001b";
 
-// Dark-theme palette: the repo palette hues, verified >= 4.5:1 on the dark
-// terminal ground (#1c1c1e). Base (30-37) is brightened so body text passes;
-// the hues stay the repo's.
-const DARK_FG = ["#ff8a7a", "#5fd08f", "#ffc06a", "#4fb0fe", "#ee3e9e", "#14b3f0", "#e8e8e8", "#ffffff"];
-const DARK_BRIGHT_FG = ["#ffa494", "#5fd08f", "#ffc06a", "#4cc1ff", "#f472b6", "#14b3f0", "#ffffff", "#ffffff"];
-// Light-theme palette: the repo status hues verified >= 4.5:1 on white.
-const LIGHT_FG = ["#c4320a", "#176f40", "#955000", "#0066cc", "#ee3e9e", "#0e7490", "#3f3f46", "#111827"];
-const LIGHT_BRIGHT_FG = ["#c4320a", "#176f40", "#955000", "#0066cc", "#c2185b", "#0e7490", "#111827", "#000000"];
+// Standard SGR order: 0 black, 1 red, 2 green, 3 yellow, 4 blue, 5 magenta,
+// 6 cyan, 7 white. Hues are the repo palette, verified >= 4.5:1 on the theme
+// ground (#ffffff light, #1c1c1e dark); bright variants stay readable too.
+const LIGHT_ANSI = ["#18181b", "#c4320a", "#176f40", "#955000", "#0066cc", "#c2185b", "#0e7490", "#52525b"];
+const LIGHT_ANSI_BRIGHT = ["#3f3f46", "#b91c1c", "#15803d", "#a16207", "#1d4ed8", "#be185d", "#155e75", "#71717a"];
+const DARK_ANSI = ["#8e8e93", "#ff8a7a", "#5fd08f", "#ffc06a", "#4fb0fe", "#f472b6", "#14b3f0", "#e8e8e8"];
+const DARK_ANSI_BRIGHT = ["#c7c7cc", "#ffa494", "#7ee2a8", "#ffd08a", "#6cc3ff", "#f9a8d4", "#4cc9f5", "#ffffff"];
 
-function paletteFor(bright: boolean): string[] {
-  const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
-  return (dark ? (bright ? DARK_BRIGHT_FG : DARK_FG) : bright ? LIGHT_BRIGHT_FG : LIGHT_FG);
-}
+const PALETTES: Record<AnsiTheme, readonly [readonly string[], readonly string[]]> = {
+  light: [LIGHT_ANSI, LIGHT_ANSI_BRIGHT],
+  dark: [DARK_ANSI, DARK_ANSI_BRIGHT],
+};
 
-export function ansi256Color(index: number, brightFallback: string): string {
-  if (index < 8) return paletteFor(false)[index] ?? brightFallback;
-  if (index < 16) return paletteFor(true)[index - 8] ?? brightFallback;
+// CSS clamps out-of-range components; rounding keeps the output compact.
+const rgb = (r: number, g: number, b: number) =>
+  `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+
+/**
+ * Colour for a 256-colour index. 0-15 follow the theme palette, 16-255 are
+ * the fixed cube/greyscale ramp. Out-of-range indices return "" so the
+ * caller keeps the colour it already had.
+ */
+export function ansi256Color(index: number, theme: AnsiTheme = "light"): string {
+  if (!Number.isInteger(index) || index < 0 || index > 255) return "";
+  if (index < 8) return PALETTES[theme][0]![index]!;
+  if (index < 16) return PALETTES[theme][1]![index - 8]!;
   if (index < 232) {
     const n = index - 16;
     const r = Math.floor(n / 36);
@@ -46,10 +67,6 @@ export function ansi256Color(index: number, brightFallback: string): string {
   return rgb(v, v, v);
 }
 
-function rgb(r: number, g: number, b: number): string {
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
 type Style = {
   fg?: string;
   bg?: string;
@@ -59,45 +76,58 @@ type Style = {
   dim?: boolean;
 };
 
-const RESET: Style = {};
+// SGR 0 clears every attribute; codes after it in the same sequence still apply.
+function reset(next: Style): void {
+  next.fg = undefined;
+  next.bg = undefined;
+  next.bold = undefined;
+  next.dim = undefined;
+  next.italic = undefined;
+  next.underline = undefined;
+}
 
-function applyCodes(style: Style, codes: number[]): Style {
+function applyCodes(style: Style, codes: number[], theme: AnsiTheme): Style {
   const next: Style = { ...style };
   for (let i = 0; i < codes.length; i++) {
     const code = codes[i]!;
-    if (code === 0) Object.assign(next, RESET);
+    if (code === 0) reset(next);
     else if (code === 1) next.bold = true;
     else if (code === 2) next.dim = true;
     else if (code === 3) next.italic = true;
     else if (code === 4) next.underline = true;
     else if (code === 22) {
-      next.bold = false;
-      next.dim = false;
-    } else if (code === 23) next.italic = false;
-    else if (code === 24) next.underline = false;
+      next.bold = undefined;
+      next.dim = undefined;
+    } else if (code === 23) next.italic = undefined;
+    else if (code === 24) next.underline = undefined;
     else if (code === 39) next.fg = undefined;
     else if (code === 49) next.bg = undefined;
-    else if (code >= 30 && code <= 37) next.fg = paletteFor(false)[code - 30];
-    else if (code >= 40 && code <= 47) next.bg = paletteFor(false)[code - 40];
-    else if (code >= 90 && code <= 97) next.fg = paletteFor(true)[code - 90];
-    else if (code >= 100 && code <= 107) next.bg = paletteFor(true)[code - 100];
+    else if (code >= 30 && code <= 37) next.fg = PALETTES[theme][0]![code - 30]!;
+    else if (code >= 40 && code <= 47) next.bg = PALETTES[theme][0]![code - 40]!;
+    else if (code >= 90 && code <= 97) next.fg = PALETTES[theme][1]![code - 90]!;
+    else if (code >= 100 && code <= 107) next.bg = PALETTES[theme][1]![code - 100]!;
     else if (code === 38 || code === 48) {
+      // Extended colour: 5;<n> or 2;<r>;<g>;<b>. A truncated sequence is
+      // dropped with the rest of its list; its payload never reads as SGR.
       const isFg = code === 38;
       const mode = codes[i + 1];
-      if (mode === 5 && codes[i + 2] !== undefined) {
-        const c = ansi256Color(codes[i + 2]!, isFg ? (next.fg ?? "") : (next.bg ?? ""));
-        if (isFg) next.fg = c;
-        else next.bg = c;
+      if (mode === 5) {
+        const c = ansi256Color(codes[i + 2]!, theme);
         i += 2;
-      } else if (mode === 2 && codes[i + 2] !== undefined && codes[i + 3] !== undefined && codes[i + 4] !== undefined) {
-        const c = rgb(codes[i + 2]!, codes[i + 3]!, codes[i + 4]!);
+        if (!c) continue;
         if (isFg) next.fg = c;
         else next.bg = c;
+      } else if (mode === 2 && codes[i + 4] !== undefined) {
+        const c = rgb(codes[i + 2]!, codes[i + 3]!, codes[i + 4]!);
         i += 4;
+        if (isFg) next.fg = c;
+        else next.bg = c;
+      } else {
+        break;
       }
     }
   }
-  // Strip falsey flags so segment equality stays cheap.
+  // Strip cleared flags so segment equality stays cheap.
   if (!next.bold) delete next.bold;
   if (!next.dim) delete next.dim;
   if (!next.italic) delete next.italic;
@@ -107,8 +137,12 @@ function applyCodes(style: Style, codes: number[]): Style {
   return next;
 }
 
+const isDigit = (ch: string | undefined): boolean =>
+  ch !== undefined && ch >= "0" && ch <= "9";
+
 /** Parse raw output into styled segments. Newlines stay inside segment text. */
-export function parseAnsi(input: string): AnsiSegment[] {
+export function parseAnsi(input: string, options: ParseAnsiOptions = {}): AnsiSegment[] {
+  const theme = options.theme ?? "light";
   const segments: AnsiSegment[] = [];
   let style: Style = {};
   let buffer = "";
@@ -129,19 +163,17 @@ export function parseAnsi(input: string): AnsiSegment[] {
     }
     const next = input[i + 1];
     if (next === "[") {
-      const end = input.indexOf("m", i + 2);
-      const semi = input.indexOf(";", i + 2);
-      const isSgr = end !== -1 && (semi === -1 || semi < end) && /^[0-9;]*$/.test(input.slice(i + 2, end));
-      if (isSgr) {
+      let j = i + 2;
+      while (j < input.length && (isDigit(input[j]) || input[j] === ";")) j++;
+      if (input[j] === "m") {
         flush();
-        const raw = input.slice(i + 2, end);
+        const raw = input.slice(i + 2, j);
         const codes = raw === "" ? [0] : raw.split(";").map((n) => (n === "" ? 0 : Number.parseInt(n, 10)));
-        style = applyCodes(style, codes.filter((n) => Number.isFinite(n)));
-        i = end + 1;
+        style = applyCodes(style, codes, theme);
+        i = j + 1;
         continue;
       }
       // Non-SGR CSI (cursor moves etc.): skip to the final byte.
-      let j = i + 2;
       while (j < input.length && !/[A-Za-z~]/.test(input[j]!)) j++;
       i = j + 1;
       continue;

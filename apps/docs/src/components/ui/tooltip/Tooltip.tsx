@@ -5,6 +5,7 @@ import { createEffect,
   Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { createPortalTheme } from "../theme-scope";
 import "./tooltip.css";
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
@@ -19,6 +20,10 @@ export type TooltipProps = {
   align?: TooltipAlign;
   /** Hover delay in ms before the panel appears. Focus opens immediately. */
   delay?: number;
+  /** Extra classes for the element wrapping the trigger content. */
+  triggerClass?: string;
+  /** Extra classes for the floating panel. */
+  panelClass?: string;
 };
 
 const GAP = 6;
@@ -33,6 +38,7 @@ export function Tooltip(props: TooltipProps) {
   const [panelEl, setPanelEl] = createSignal<HTMLElement>();
   const [position, setPosition] = createSignal<TooltipPosition>({ top: 0, left: 0, side: props.side ?? "top" });
   const [ready, setReady] = createSignal(false);
+  const theme = createPortalTheme(triggerEl, open);
   let rootEl: HTMLElement | undefined;
 
   let openTimer: number | undefined;
@@ -145,14 +151,22 @@ export function Tooltip(props: TooltipProps) {
     },
   );
 
+  // Keep an existing description (hint, error message) and add the tooltip
+  // to it; restore the trigger's own value when the tooltip goes away.
   createEffect(
     () => undefined,
     () => {
       const target = rootEl?.querySelector<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       );
-      target?.setAttribute("aria-describedby", id);
-      return () => target?.removeAttribute("aria-describedby");
+      if (!target) return;
+      const previous = target.getAttribute("aria-describedby");
+      const tokens = previous ? previous.split(/\s+/).filter(Boolean) : [];
+      if (!tokens.includes(id)) target.setAttribute("aria-describedby", [...tokens, id].join(" "));
+      return () => {
+        if (previous === null) target.removeAttribute("aria-describedby");
+        else target.setAttribute("aria-describedby", previous);
+      };
     },
   );
 
@@ -174,7 +188,7 @@ export function Tooltip(props: TooltipProps) {
         if (!next || !event.currentTarget.contains(next)) scheduleClose();
       }}
     >
-      <span ref={setTriggerEl} class="inline-flex">
+      <span ref={setTriggerEl} class={`inline-flex ${props.triggerClass ?? ""}`}>
         {props.children}
       </span>
       <Show when={open()}>
@@ -185,8 +199,11 @@ export function Tooltip(props: TooltipProps) {
             id={id}
             data-side={position().side}
             data-ready={ready() ? "true" : "false"}
-            class="ds-tooltip-panel"
+            data-theme={theme().theme}
+            class={`${theme().className}ds-tooltip-panel ${props.panelClass ?? ""}`}
             style={{ top: `${position().top}px`, left: `${position().left}px` }}
+            onPointerEnter={cancelTimers}
+            onPointerLeave={scheduleClose}
           >
             {props.label}
           </span>

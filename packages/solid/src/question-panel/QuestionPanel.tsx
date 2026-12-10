@@ -226,14 +226,18 @@ export function QuestionPanel(props: QuestionPanelProps) {
         </Button>
 
         <Show when={props.request.mode === "plan"}>
-          <Button variant="ghost" size="sm" class="ds-question-panel__foot-button" onClick={() => props.onChat?.()}>
-            <MessageSquare size={12} stroke-width={2} aria-hidden="true" />
-            Chat about this
-          </Button>
-          <Button variant="ghost" size="sm" class="ds-question-panel__foot-button" onClick={() => props.onSkip?.()}>
-            <SkipForward size={12} stroke-width={2} aria-hidden="true" />
-            Skip interview
-          </Button>
+          <Show when={props.onChat}>
+            <Button variant="ghost" size="sm" class="ds-question-panel__foot-button" onClick={() => props.onChat?.()}>
+              <MessageSquare size={12} stroke-width={2} aria-hidden="true" />
+              Chat about this
+            </Button>
+          </Show>
+          <Show when={props.onSkip}>
+            <Button variant="ghost" size="sm" class="ds-question-panel__foot-button" onClick={() => props.onSkip?.()}>
+              <SkipForward size={12} stroke-width={2} aria-hidden="true" />
+              Skip interview
+            </Button>
+          </Show>
         </Show>
       </div>
     </div>

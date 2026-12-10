@@ -20,6 +20,8 @@
 
 Copy uses @nearui/core clipboard (async Clipboard API, textarea fallback, never throws).
 
+Syntax colors follow the effective theme of the block, not the page: the nearest `.light` / `.dark` / `[data-theme]` ancestor decides, so a code block pinned to light inside a dark page renders the light Shiki palette and the reverse. The palette switch reads `color-scheme` (via `light-dark()`); engines without it fall back to the page-level `.dark` / `[data-theme="dark"]` match.
+
 ## Customization
 
 Every class prop adds to the default classes; CSS cascade decides conflicting declarations. They react to changes and never create a part that would not otherwise render.

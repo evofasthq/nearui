@@ -11,11 +11,11 @@
 | `request*` | `QuestionRequest`: prompt list plus `mode` (`default` accept/cancel, `plan` adds interview exits) |
 | `onAnswer*` | (answers) => void, payload from `answeredOnly` |
 | `onCancel*` | () => void |
-| `onChat? / onSkip?` | optional exits |
+| `onChat? / onSkip?` | optional exits; each button renders only when its callback is passed |
 
 ## Behavior
 
-Draft rules (core): single-select holds at most one label and re-click clears it; multi-select toggles in click order; free text never clears labels; `answeredOnly` drops untouched entries and trims notes. Submit is disabled until `isComplete`.
+Draft rules (core): single-select holds at most one label and re-click clears it; multi-select toggles in click order; free text never clears labels; `answeredOnly` drops untouched entries and trims notes. Submit is disabled until `isComplete`. In `plan` mode the “Chat about this” and “Skip interview” buttons appear only when `onChat` / `onSkip` is provided, so no visible control is inert.
 
 ## Customization
 

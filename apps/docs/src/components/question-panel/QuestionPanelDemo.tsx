@@ -1,8 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
 import { Page, Section } from "../docs/Doc";
 import { Button } from "../ui/button/Button";
-import { QuestionPanel } from "./QuestionPanel";
-import type { QuestionRequest } from "./types";
+import { QuestionPanel, type QuestionRequest } from "@nearui/solid/question-panel";
 
 const SINGLE: QuestionRequest = {
   toolCallId: "call_single",

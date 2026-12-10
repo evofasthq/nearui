@@ -244,6 +244,14 @@
 .ccc__field {
   position: relative;
   padding: 0 4px;
+  border-radius: var(--aui-radius-sm);
+}
+/* The textarea draws no outline of its own; the field shows the shared
+   inset ring (ds-ring-inside geometry) so a keyboard user can see where
+   typing lands. */
+.ccc__field:has(> .ccc__message:focus-visible) {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: calc(var(--aui-focus-offset) * -1);
 }
 .ccc__message,
 .ccc__draft {

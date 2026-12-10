@@ -51,3 +51,7 @@ primitives to use that framework's headless library.
 - **Reduced motion.** Motion tokens (`--aui-duration-*`, `--aui-ease`,
   `--aui-spring`) drive transitions; nothing animates without respecting
   `prefers-reduced-motion` where the reference implementation does.
+- **Finite loops.** A loading or streaming animation repeats for at most
+  5 seconds, then holds its resting state. The status stays legible without
+  motion: visible status text, a static glyph, or a solid caret. Never end a
+  loop on a frame that would imply the activity finished or vanished.

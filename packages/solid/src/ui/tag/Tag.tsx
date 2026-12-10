@@ -1,4 +1,4 @@
-import { For, Show, omit } from "solid-js";
+import { createUniqueId, For, Show, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
 
@@ -63,7 +63,7 @@ export type TagInputProps = {
 };
 
 export function TagInput(props: TagInputProps) {
-  const id = `tags-${props.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const id = `tags-${createUniqueId()}`;
   const messageId = `${id}-message`;
   let input: HTMLInputElement | undefined;
 

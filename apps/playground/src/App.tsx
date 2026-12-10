@@ -158,7 +158,7 @@ async function copyExport(kind: "css" | "json") {
 }
 
 const ansiSample = "npm run build\n\x1b[32m✓ built\x1b[0m in 1.4s\n\x1b[2mdist/assets/index.js\x1b[0m";
-const segments = (): AnsiSegment[] => parseAnsi(ansiSample);
+const segments = (): AnsiSegment[] => parseAnsi(ansiSample, { theme: mode() });
 
 function hexOf(value: string): string {
   if (/^#[0-9a-f]{6}$/i.test(value)) return value;

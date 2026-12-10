@@ -8,6 +8,8 @@ import {
 } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { createPortalTheme } from "../theme-scope";
+import { createOverlayLayer } from "../overlay-layer";
 import "./color-picker.css";
 
 /** A preset: a color, or a color with a name ("Blue") read out and shown as its tooltip. */
@@ -219,6 +221,8 @@ function useValue(props: ValueProps) {
 type PanelProps = {
   value: () => string;
   onChange: (value: string) => void;
+  /** The value lives outside: display what the owner accepted, never a rejected interaction. */
+  controlled?: boolean;
   alpha?: boolean;
   presets?: ColorPreset[];
   class?: string;
@@ -256,8 +260,11 @@ function Panel(props: PanelProps) {
 
   const rgb = () => toRgba(c());
   const hex = () => format(rgb(), alpha());
+  // A controlled panel only shows what the owner accepted: it reports the
+  // change and leaves the draft untouched, so a rejected change never leaves
+  // the panel disagreeing with the trigger.
   const set = (next: Hsva) => {
-    setC(next);
+    if (!props.controlled) setC(next);
     const out = format(toRgba(next), alpha());
     if (out !== props.value()) props.onChange(out);
   };
@@ -532,6 +539,7 @@ export function ColorPickerPanel(props: ColorPickerPanelProps) {
       <Panel
         value={value}
         onChange={setValue}
+        controlled={props.value !== undefined}
         alpha={props.alpha}
         presets={props.presets}
         class={props.panelClass}
@@ -565,11 +573,10 @@ export function ColorPicker(props: ColorPickerProps) {
   let cardEl: HTMLDivElement | undefined;
   const [cardVisible, setCardVisible] = createSignal(false);
   const [cardPos, setCardPos] = createSignal({ top: 0, left: 0, actualSide: side(), actualAlign: align() });
-  // Open from the start leaves focus where it is; only an opening moves it.
-  // Seeded by the first apply run below (undefined = not yet known), so the
-  // body never reads open state.
-  let wasClosed: boolean | undefined;
 
+  const theme = createPortalTheme(() => wrapEl, open);
+  // Register the card so a popover holding the trigger treats it as nested.
+  createOverlayLayer({ active: open, panel: () => cardEl, origin: () => buttonEl, escape: true });
   const rgba = () => parse(value());
   const shown = () => (rgba() ? format(rgba()!, false).toUpperCase() : value());
   const opacityLabel = () =>
@@ -615,13 +622,12 @@ export function ColorPicker(props: ColorPickerProps) {
   // Focus, outside press, Escape, tab-away.
   createEffect(
     () => open(),
-    (isOpen) => {
-      if (wasClosed === undefined) wasClosed = !isOpen;
+    (isOpen, wasOpen) => {
       if (!isOpen) return;
-      if (wasClosed && cardEl && !cardEl.contains(document.activeElement)) {
+      // A real closed -> open transition moves focus; `defaultOpen` does not.
+      if (wasOpen === false && cardEl && !cardEl.contains(document.activeElement)) {
         cardEl.querySelector<HTMLElement>("[role=slider]")?.focus({ preventScroll: true });
       }
-      wasClosed = false;
 
       let within = Boolean(cardEl?.contains(document.activeElement));
       const onPointerDown = (e: PointerEvent) => {
@@ -749,9 +755,10 @@ export function ColorPicker(props: ColorPickerProps) {
           <div
             ref={(el) => (cardEl = el)}
             id={`${uid}-card`}
-            class={`ds-clp__pop ${local.popoverClass ?? ""}`}
+            class={`${theme().className}ds-clp__pop ${local.popoverClass ?? ""}`}
             role="dialog"
             aria-label={label()}
+            data-theme={theme().theme}
             data-side={cardPos().actualSide}
             data-align={cardPos().actualAlign}
             data-ready={cardVisible() ? "true" : "false"}
@@ -760,6 +767,7 @@ export function ColorPicker(props: ColorPickerProps) {
             <Panel
               value={value}
               onChange={setValue}
+              controlled={props.value !== undefined}
               alpha={props.alpha}
               presets={props.presets}
               class={local.panelClass}

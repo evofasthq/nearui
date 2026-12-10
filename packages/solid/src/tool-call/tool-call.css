@@ -150,7 +150,8 @@ button.ds-tool-call__header:focus-visible {
 }
 
 .ds-tool-call__spin {
-  animation: ds-tool-call-spin 900ms linear infinite;
+  /* Spins 4.5s, then holds still; the "Running" status text carries the state. */
+  animation: ds-tool-call-spin 900ms linear 5;
 }
 
 @keyframes ds-tool-call-spin {

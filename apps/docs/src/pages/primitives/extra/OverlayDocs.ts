@@ -65,7 +65,7 @@ export const overlayDocs: Record<string, ComponentDoc> = {
       { name: "HoverCardContent.children", type: "JSX.Element", description: "Card content." },
       { name: "HoverCardContent.class", type: "string", description: "Additional panel classes." },
     ],
-    notes: ["Escape closes and returns focus to the trigger; focus moving outside the trigger and panel also closes the card."],
+    notes: ["Escape closes and returns focus to the focusable control inside the trigger (the wrapper itself is made focusable when it holds none); focus moving outside the trigger and panel also closes the card."],
   },
   "context-menu": {
     dependencies: ["solid-js", "solid-js/web (Portal)"],

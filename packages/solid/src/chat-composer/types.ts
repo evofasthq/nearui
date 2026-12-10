@@ -26,6 +26,8 @@ export type ComposerAttachment = {
   kind?: "file" | "image" | "pdf";
   /** Object URL used as the chip thumbnail for images. */
   preview?: string;
+  /** The picked or dropped file, so the host can upload it. */
+  file?: File;
 };
 
 export type ComposerGoal = { id: string; text: string };

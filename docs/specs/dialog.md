@@ -28,6 +28,10 @@
 
 Native `<dialog>` top layer semantics preferred: page behind is inert, `::backdrop` dims. Focus returns to the trigger on close. Port via per-framework headless dialog (Kobalte/Radix/Reka/Bits).
 
+The focus loop resolves its focusable elements on every Tab press, so controls
+added, removed, hidden, or disabled while the panel is open are honoured; when
+none remain, focus stays on the panel.
+
 ## Customization
 
 Class props augment the default classes; they never replace them, so appearance,
