@@ -92,9 +92,9 @@
   height: 28px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--aui-border-strong);
+  border: 0;
   border-radius: var(--aui-radius-sm);
-  background: var(--aui-surface);
+  background: transparent;
   color: var(--aui-muted);
   cursor: pointer;
   opacity: 0;
