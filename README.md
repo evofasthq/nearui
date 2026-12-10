@@ -89,6 +89,8 @@ Entry nearui memuat token, mapping Tailwind, dan sumber class komponen. CSS per 
 
 Untuk membuat salinan template tema di direktori proyek, jalankan `npx nearui init`, lalu impor `./nearui-theme.css` setelah stylesheet nearui. Gunakan `npx nearui init --output src/nearui-theme.css` untuk memilih lokasi lain; direktori tujuannya harus sudah ada. Perintah tidak menimpa file yang sudah ada.
 
+Untuk memulai tanpa menimpa preset visual, gunakan `npx nearui init --minimal`; tambahkan hanya token yang ingin diubah. Opsi `--minimal` dan `--output` tersedia mulai `@nearui/solid@0.0.0-alpha.4` dan dapat digabung.
+
 Contoh `theme.css` milik aplikasi, diimpor setelah nearui:
 
 ```css

@@ -191,7 +191,7 @@ The values are declared in `@nearui/tokens/tokens.css` inside a CSS `base` casca
 
 ### Create a theme file
 
-In `0.0.0-alpha.3`, the supported command creates a complete override template at `nearui-theme.css` in the current directory. Run it in a project where `@nearui/solid` is installed:
+The command creates a complete override template at `nearui-theme.css` in the current directory. Run it in a project where `@nearui/solid` is installed:
 
 ```bash
 npx nearui init
@@ -225,17 +225,15 @@ Edit the token values in that file. A smaller override is also valid:
 
 The font token values only work when the app actually loads those fonts. nearui does not ship fonts, and the template's Geist names are not a fallback: set `--aui-font` and `--aui-font-mono` to fonts available in the app.
 
-### `--output` availability
+### Minimal overrides and custom output
 
-`--output` exists only in the repository source; it is not available in the published npm `0.0.0-alpha.3` package. Use it like this:
+Starting with `0.0.0-alpha.4`, use `--minimal` to create an override file without token values, preserving the built-in visual presets. Combine it with `--output` to choose a path:
 
 ```bash
-npx nearui init --output src/nearui-theme.css
+npx nearui init --minimal --output src/nearui-theme.css
 ```
 
-That flag is **not in the published `0.0.0-alpha.3` CLI**. In alpha.3, `npx nearui init --output src/nearui-theme.css` prints `Usage: nearui init` and exits with a non-zero status. Use the plain `npx nearui init` command on alpha.3, then move the generated file if it belongs elsewhere. Use `--output` only after installing a build whose CLI includes it.
-
-When available, `--output` requires the parent directory to already exist and still refuses to overwrite an existing file. Both forms write a copy of `@nearui/tokens/template.css`; the package defaults remain untouched.
+The parent directory must already exist. Both modes refuse to overwrite an existing file. Without `--minimal`, the command copies the complete token template; its overrides can mask the built-in presets. Earlier `0.0.0-alpha.3` supports only `npx nearui init`.
 
 ### Dark mode
 
