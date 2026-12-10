@@ -4,7 +4,7 @@
  * Tones are CSS colours (see context-meter.css), not framework classes.
  */
 
-import type { ContextUsage } from "./context-types";
+import type { ContextUsage } from "./context-types.js";
 
 export type ContextRow = {
   label: string;

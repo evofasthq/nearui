@@ -7,7 +7,7 @@
  * - free text is held per question and does not clear the labels.
  */
 
-import type { QuestionAnswer, QuestionPrompt } from "./question-types";
+import type { QuestionAnswer, QuestionPrompt } from "./question-types.js";
 
 export type QuestionDraft = Record<string, { labels: string[]; notes: string }>;
 

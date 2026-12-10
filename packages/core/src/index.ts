@@ -7,8 +7,8 @@
  * contracts. See docs/rfc/RFC-0001-monorepo-fase-0.md section 4.2.
  */
 
-export { parseAnsi, ansi256Color, type AnsiSegment } from "./ansi";
-export { formatTokens, formatPercent } from "./format";
+export { parseAnsi, ansi256Color, type AnsiSegment } from "./ansi.js";
+export { formatTokens, formatPercent } from "./format.js";
 export {
   contextRows,
   contextCells,
@@ -19,9 +19,9 @@ export {
   type ContextRow,
   type ContextCell,
   type ContextTones,
-} from "./context-usage";
-export type { ContextUsage, ContextCategory } from "./context-types";
-export { copyText } from "./clipboard";
+} from "./context-usage.js";
+export type { ContextUsage, ContextCategory } from "./context-types.js";
+export { copyText } from "./clipboard.js";
 export {
   emptyDraft,
   toggleChoice,
@@ -30,10 +30,10 @@ export {
   isComplete,
   answeredOnly,
   type QuestionDraft,
-} from "./questions";
+} from "./questions.js";
 export type {
   QuestionChoice,
   QuestionPrompt,
   QuestionAnswer,
   QuestionRequest,
-} from "./question-types";
+} from "./question-types.js";

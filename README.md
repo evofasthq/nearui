@@ -58,6 +58,8 @@ npm run preview   # pratinjau hasil build
 npm run check     # type-check: tsc --noEmit
 ```
 
+Perintah dev, check, dan build dari root membangun `@nearui/core` dan `@nearui/tokens` terlebih dahulu. Untuk membangun keduanya secara terpisah, jalankan `npm run build:shared`; `npm pack` masing-masing paket juga menjalankan build melalui `prepack`.
+
 Setelah `npm run dev`, dokumentasi berjalan di URL lokal Vite (default `http://localhost:5173`). Navigasi memakai hash routing:
 
 | Rute | Isi |

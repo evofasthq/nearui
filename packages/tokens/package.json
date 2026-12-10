@@ -10,19 +10,21 @@
     "./tailwind-theme.css": "./tailwind-theme.css",
     "./template.css": "./template.css",
     "./theme.schema.json": "./theme.schema.json",
-    ".": "./index.ts"
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
   },
-  "types": "./index.ts",
+  "types": "./dist/index.d.ts",
   "files": [
     "tokens.css",
     "dark.css",
     "tailwind-theme.css",
     "template.css",
     "theme.schema.json",
-    "index.ts",
+    "dist",
     "scripts/generate-theme-schema.mjs"
   ],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "generate:schema": "node scripts/generate-theme-schema.mjs"
   }
 }

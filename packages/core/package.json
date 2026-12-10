@@ -4,22 +4,22 @@
   "private": false,
   "type": "module",
   "description": "Framework-agnostic logic and shared types for nearui components (ANSI parsing, context accounting, clipboard, questionnaire drafts). No framework imports.",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./ansi": "./src/ansi.ts",
-    "./format": "./src/format.ts",
-    "./context-usage": "./src/context-usage.ts",
-    "./context-types": "./src/context-types.ts",
-    "./clipboard": "./src/clipboard.ts",
-    "./questions": "./src/questions.ts",
-    "./question-types": "./src/question-types.ts"
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./ansi": { "types": "./dist/ansi.d.ts", "import": "./dist/ansi.js" },
+    "./format": { "types": "./dist/format.d.ts", "import": "./dist/format.js" },
+    "./context-usage": { "types": "./dist/context-usage.d.ts", "import": "./dist/context-usage.js" },
+    "./context-types": { "types": "./dist/context-types.d.ts", "import": "./dist/context-types.js" },
+    "./clipboard": { "types": "./dist/clipboard.d.ts", "import": "./dist/clipboard.js" },
+    "./questions": { "types": "./dist/questions.d.ts", "import": "./dist/questions.js" },
+    "./question-types": { "types": "./dist/question-types.d.ts", "import": "./dist/question-types.js" }
   },
-  "files": [
-    "src"
-  ],
+  "files": ["dist"],
   "scripts": {
-    "check": "tsc --noEmit -p tsconfig.json"
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "prepack": "npm run build"
   }
 }

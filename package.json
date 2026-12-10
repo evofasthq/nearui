@@ -7,6 +7,16 @@
     "apps/*"
   ],
   "scripts": {
+    "build:shared": "npm run build -w @nearui/core && npm run build -w @nearui/tokens",
+    "predev": "npm run build:shared",
+    "predev:docs": "npm run build:shared",
+    "predev:playground": "npm run build:shared",
+    "prebuild": "npm run build:shared",
+    "prebuild:docs": "npm run build:shared",
+    "prebuild:playground": "npm run build:shared",
+    "precheck": "npm run build:shared",
+    "precheck:docs": "npm run build:shared",
+    "precheck:playground": "npm run build:shared",
     "dev": "npm run dev -w @nearui/docs",
     "dev:docs": "npm run dev -w @nearui/docs",
     "dev:playground": "npm run dev -w @nearui/playground",

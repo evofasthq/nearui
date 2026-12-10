@@ -73,6 +73,7 @@
     "shiki": "^4.6.1"
   },
   "scripts": {
+    "prebuild": "npm run build -w @nearui/core && npm run build -w @nearui/tokens",
     "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
     "check": "tsc --noEmit -p tsconfig.json",
     "prepack": "npm run build"
