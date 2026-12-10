@@ -238,63 +238,63 @@
       "name": "--aui-blue",
       "category": "palette",
       "type": "color",
-      "light": "#0190fe",
+      "light": "#39718a",
       "dark": null
     },
     {
       "name": "--aui-green",
       "category": "palette",
       "type": "color",
-      "light": "#5fc88a",
+      "light": "#53806a",
       "dark": null
     },
     {
       "name": "--aui-amber",
       "category": "palette",
       "type": "color",
-      "light": "#e8b000",
+      "light": "#a4762c",
       "dark": null
     },
     {
       "name": "--aui-orange",
       "category": "palette",
       "type": "color",
-      "light": "#f28a2e",
+      "light": "#b56b42",
       "dark": null
     },
     {
       "name": "--aui-red",
       "category": "palette",
       "type": "color",
-      "light": "#f04438",
+      "light": "#b6574a",
       "dark": null
     },
     {
       "name": "--aui-pink",
       "category": "palette",
       "type": "color",
-      "light": "#ee3e9e",
+      "light": "#a75e70",
       "dark": null
     },
     {
       "name": "--aui-purple",
       "category": "palette",
       "type": "color",
-      "light": "#a651f0",
+      "light": "#796b87",
       "dark": null
     },
     {
       "name": "--aui-teal",
       "category": "palette",
       "type": "color",
-      "light": "#13b3a0",
+      "light": "#477f79",
       "dark": null
     },
     {
       "name": "--aui-cyan",
       "category": "palette",
       "type": "color",
-      "light": "#14b3f0",
+      "light": "#548999",
       "dark": null
     },
     {
