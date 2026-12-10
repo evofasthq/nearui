@@ -112,7 +112,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
         type="button"
         aria-haspopup="menu"
         aria-expanded={(open() ? "true" : "false")}
-        aria-controls={open() ? `${id}}-menu` : undefined}
+        aria-controls={open() ? `${id}-menu` : undefined}
         class="ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none pointer-coarse:min-h-11 hover:bg-subtle"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
@@ -169,7 +169,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
                   {(item) => (
                     <button
                       type="button"
-                      role="menuitem"
+                      role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
                       data-menu-item
                       data-menu-index={entries().indexOf(item)}
                       disabled={item.disabled}

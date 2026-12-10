@@ -27,8 +27,28 @@ Enter sends, Shift+Enter inserts a newline; Enter that confirms an IME
 composition does not send. Submit is available when the draft has text or at
 least one attachment, so an attachment-only message can be sent, and is
 disabled when no `onSend` is passed; sending clears the draft and the
-attachment list. Menus close on Escape and
-selection; focus returns to the editor.
+attachment list. Menus close on Escape and selection; focus returns to the
+trigger that opened the menu.
+
+The Enter contract is stated, not implied: the footer shows the shortcut
+(“Enter to send, Shift+Enter for a new line.”) and the editor carries the same
+words as its accessible description, so a screen-reader user hears it on
+focus. Without `onSend` the composer has nothing to submit, so Enter inserts a
+newline like Shift+Enter and both the footer and the description name only the
+newline shortcut. The footer hint is decorative (`aria-hidden`) to avoid
+announcing the sentence twice, and it collapses below a 420px container so it
+never crowds the folder and apps rows; the description is unaffected.
+
+Removing an item never drops focus to `body`. Removing an attachment focuses
+the remove control of the chip that takes its place (the following one, else
+the preceding one) and, when the strip empties, the editor. Removing a goal
+follows the same rule; when the tray disappears with its last goal, focus goes
+to the open goal field if there is one, else the tray's add control, else the
+toolbar Add button. Focus is applied after the list update flushes, so the
+target is the one that survived — a controlled list may remove more than the
+clicked item. Closing the goal form with Escape or the add control returns
+focus to the tray's add button, or the toolbar Add button when the tray goes
+away with it.
 
 Menu keyboard model: opening a menu focuses its panel and shows the active
 row. Arrow keys, Home and End move the active row and scroll it into view;

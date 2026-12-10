@@ -130,10 +130,10 @@ export function Menubar(props: MenubarProps) {
               ref={(element) => (topButtons[menuIndex()] = element)}
               type="button"
               role="menuitem"
-              tabindex={focusIndex() === menuIndex() ? 0 : -1}
+              tabindex={(focusIndex() < props.menus.length ? focusIndex() : 0) === menuIndex() ? 0 : -1}
               aria-haspopup="menu"
               aria-expanded={(openMenu() === menuIndex() ? "true" : "false")}
-              aria-controls={openMenu() === menuIndex() ? `${id}}-menu-${menuIndex()}` : undefined}
+              aria-controls={openMenu() === menuIndex() ? `${id}-menu-${menuIndex()}` : undefined}
               class={`ds-ring ds-press cursor-pointer rounded-sm px-2.5 py-1 text-base select-none pointer-coarse:min-h-11 ${
                 openMenu() === menuIndex() ? "bg-subtle text-ink ds-pressed" : "text-ink hover:bg-subtle"
               }`}
@@ -239,7 +239,7 @@ export function Menubar(props: MenubarProps) {
                         aria-haspopup={item.items?.length ? "menu" : undefined}
                         aria-expanded={(item.items?.length) ? (submenu() === itemIndex() ? "true" : "false") : undefined}
                         aria-controls={item.items?.length && submenu() === itemIndex()
-                            ? `${id}}-submenu-${menuIndex()}-${itemIndex()}`
+                            ? `${id}-submenu-${menuIndex()}-${itemIndex()}`
                             : undefined
                         }
                         class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -299,8 +299,8 @@ export function Menubar(props: MenubarProps) {
                               event.preventDefault();
                               setSubmenu(null);
                               queueMicrotask(() =>
-                                document
-                                  .querySelector<HTMLButtonElement>(
+                                root
+                                  ?.querySelector<HTMLButtonElement>(
                                     `[data-menubar-menu="${menuIndex()}"][data-menubar-item="${itemIndex()}"]`,
                                   )
                                   ?.focus(),
@@ -321,8 +321,8 @@ export function Menubar(props: MenubarProps) {
                               event.preventDefault();
                               setSubmenu(null);
                               queueMicrotask(() =>
-                                document
-                                  .querySelector<HTMLButtonElement>(
+                                root
+                                  ?.querySelector<HTMLButtonElement>(
                                     `[data-menubar-menu="${menuIndex()}"][data-menubar-item="${itemIndex()}"]`,
                                   )
                                   ?.focus(),

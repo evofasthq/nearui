@@ -202,47 +202,43 @@ export function Combobox(props: ComboboxProps) {
         />
         <Show when={open()}>
           <div
-            id={listboxId}
             class="ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-full overflow-hidden rounded-lg border border-border bg-overlay text-ink shadow-popover"
           >
-            <Show
-              when={filtered().length > 0}
-              fallback={
-                <p role="status" class="ds-fade-in px-3 py-2 text-sm text-muted [overflow-wrap:anywhere]">
-                  {props.emptyMessage ?? "No matches"}
-                </p>
-              }
+            <div
+              id={listboxId}
+              role="listbox"
+              aria-label={props.label}
+              class="max-h-56 overflow-auto py-1"
             >
-              <div
-                role="listbox"
-                aria-label={props.label}
-                class="max-h-56 overflow-auto py-1"
-              >
-                <For each={filtered()}>
-                  {(option, index) => (
-                    <div
-                      id={`${base}-option-${index()}`}
-                      role="option"
-                      aria-selected={(option.value === currentValue() ? "true" : "false")}
-                      aria-disabled={(option.disabled ? "true" : undefined)}
-                      class={`mx-1 flex items-center gap-2 rounded-sm px-2 py-1.5 text-base transition-[background-color,color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] [overflow-wrap:anywhere] ${
-                        option.disabled
-                          ? "cursor-not-allowed text-muted opacity-50"
-                          : index() === active()
-                            ? "cursor-pointer bg-subtle text-ink"
-                            : "cursor-pointer text-muted"
-                      }`}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onMouseMove={() => {
-                        if (!option.disabled) setActive(index());
-                      }}
-                      onClick={() => choose(option)}
-                    >
-                      {option.label}
-                    </div>
-                  )}
-                </For>
-              </div>
+              <For each={filtered()}>
+                {(option, index) => (
+                  <div
+                    id={`${base}-option-${index()}`}
+                    role="option"
+                    aria-selected={(option.value === currentValue() ? "true" : "false")}
+                    aria-disabled={(option.disabled ? "true" : undefined)}
+                    class={`mx-1 flex items-center gap-2 rounded-sm px-2 py-1.5 text-base transition-[background-color,color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] [overflow-wrap:anywhere] ${
+                      option.disabled
+                        ? "cursor-not-allowed text-muted opacity-50"
+                        : index() === active()
+                          ? "cursor-pointer bg-subtle text-ink"
+                          : "cursor-pointer text-muted"
+                    }`}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseMove={() => {
+                      if (!option.disabled) setActive(index());
+                    }}
+                    onClick={() => choose(option)}
+                  >
+                    {option.label}
+                  </div>
+                )}
+              </For>
+            </div>
+            <Show when={filtered().length === 0}>
+              <p id={`${base}-status`} role="status" class="ds-fade-in px-3 py-2 text-sm text-muted [overflow-wrap:anywhere]">
+                {props.emptyMessage ?? "No matches"}
+              </p>
             </Show>
           </div>
         </Show>

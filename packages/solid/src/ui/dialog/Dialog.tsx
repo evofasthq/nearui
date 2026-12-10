@@ -1,4 +1,4 @@
-import { createUniqueId, Show } from "solid-js";
+import { createSignal, createUniqueId, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
 import { useModalFocus } from "../use-modal-focus";
@@ -32,19 +32,21 @@ export type DialogProps = {
 
 export function Dialog(props: DialogProps) {
   const id = createUniqueId();
-  let panel: HTMLDivElement | undefined;
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+  const [rootEl, setRootEl] = createSignal<HTMLDivElement>();
 
   useModalFocus({
     open: () => props.open,
     onEscape: () => props.onClose(),
-    panel: () => panel,
+    panel: panelEl,
+    container: rootEl,
     initialFocus: () =>
-      props.initialFocusSelector ? panel?.querySelector<HTMLElement>(props.initialFocusSelector) : undefined,
+      props.initialFocusSelector ? panelEl()?.querySelector<HTMLElement>(props.initialFocusSelector) : undefined,
   });
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-30 flex items-end justify-center sm:items-center">
+      <div ref={setRootEl} class="fixed inset-0 z-30 flex items-end justify-center sm:items-center">
         <button
           type="button"
           aria-label="Close dialog"
@@ -53,7 +55,7 @@ export function Dialog(props: DialogProps) {
           onClick={() => props.onClose()}
         />
         <div
-          ref={panel}
+          ref={setPanelEl}
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}

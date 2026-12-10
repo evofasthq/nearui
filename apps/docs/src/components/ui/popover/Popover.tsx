@@ -8,6 +8,7 @@ import { createContext,
   type Accessor } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { createOverlayLayer } from "../overlay-layer";
 import "./popover.css";
 
 export type PopoverPlacement =
@@ -73,6 +74,8 @@ type PopoverContextValue = {
   positioned: Accessor<boolean>;
   toggle: () => void;
   close: (restoreFocus?: boolean) => void;
+  /** Whether Escape currently belongs to this popover rather than an outer overlay. */
+  ownsEscape: () => boolean;
   setTriggerEl: (element: HTMLButtonElement) => void;
   setPanelEl: (element: HTMLDivElement | undefined) => void;
 };
@@ -100,6 +103,12 @@ export function Popover(props: PopoverProps) {
 
   const isControlled = () => props.open !== undefined;
   const open = () => (isControlled() ? Boolean(props.open) : internalOpen());
+  const layer = createOverlayLayer({
+    active: open,
+    panel: panelEl,
+    origin: triggerEl,
+    escape: () => props.closeOnEscape !== false,
+  });
 
   const requestOpen = (next: boolean) => {
     if (next === open()) return;
@@ -194,6 +203,10 @@ export function Popover(props: PopoverProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || props.closeOnEscape === false) return;
+      // Escape belongs to the newest open overlay: a nested popover above this
+      // one closes first, and a dialog below leaves Escape alone while this
+      // popover owns it.
+      if (!layer.ownsEscape()) return;
       event.preventDefault();
       close(true);
     };
@@ -202,7 +215,7 @@ export function Popover(props: PopoverProps) {
       if (props.closeOnOutsideClick === false) return;
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (triggerEl()?.contains(target) || panelEl()?.contains(target)) return;
+      if (triggerEl()?.contains(target) || panelEl()?.contains(target) || layer.contains(target)) return;
       close(false);
     };
 
@@ -210,7 +223,7 @@ export function Popover(props: PopoverProps) {
       if (props.closeOnOutsideClick === false) return;
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (triggerEl()?.contains(target) || panelEl()?.contains(target)) return;
+      if (triggerEl()?.contains(target) || panelEl()?.contains(target) || layer.contains(target)) return;
       close(false);
     };
 
@@ -258,6 +271,7 @@ export function Popover(props: PopoverProps) {
         positioned,
         toggle,
         close,
+        ownsEscape: layer.ownsEscape,
         setTriggerEl,
         setPanelEl,
       }}
@@ -296,7 +310,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (!context.open()) context.toggle();
-        } else if (event.key === "Escape" && context.open()) {
+        } else if (event.key === "Escape" && context.open() && context.ownsEscape()) {
           event.preventDefault();
           context.close(true);
         }

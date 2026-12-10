@@ -65,7 +65,7 @@ export function QuestionPanelDemo() {
       title="Question panel"
       lede="Answer surface for a parked agent question: one question at a time, draft survives navigation."
     >
-      <Section title="Question panel" note="Accept stays disabled until every question is answered. Cancelling or restarting remounts with an empty draft.">
+      <Section title="Question panel" note="Accept stays disabled until every question is answered. Cancelling or restarting remounts with an empty draft. Single-select choices behave as a radiogroup: arrow keys move and select, Home/End jump, and Next/Back focus the new prompt.">
         <div class="space-y-4">
           <div class="flex flex-wrap gap-2">
             <For each={REQUESTS}>

@@ -1,4 +1,4 @@
-import { createUniqueId, Show } from "solid-js";
+import { createSignal, createUniqueId, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
 import { useModalFocus } from "../use-modal-focus";
@@ -16,19 +16,21 @@ export type DrawerProps = {
 
 export function Drawer(props: DrawerProps) {
   const id = createUniqueId();
-  let panel: HTMLDivElement | undefined;
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+  const [rootEl, setRootEl] = createSignal<HTMLDivElement>();
 
   const close = () => props.onOpenChange(false);
 
   useModalFocus({
     open: () => props.open,
     onEscape: close,
-    panel: () => panel,
+    panel: panelEl,
+    container: rootEl,
   });
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4">
+      <div ref={setRootEl} class="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4">
         <button
           type="button"
           aria-label="Close panel"
@@ -37,11 +39,11 @@ export function Drawer(props: DrawerProps) {
           onClick={close}
         />
         <div
-          ref={panel}
+          ref={setPanelEl}
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}
-          aria-describedby={props.description ? `${id}}-description` : undefined}
+          aria-describedby={props.description ? `${id}-description` : undefined}
           tabindex={-1}
           class={`ds-enter ds-enter-bottom relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-0 sm:h-fit sm:max-h-[80dvh] sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
         >

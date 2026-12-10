@@ -17,6 +17,8 @@ Chat/AI components (the nearui differentiator) plus core primitives:
 | [select](select.md) | `packages/solid/src/ui/select/Select.tsx` | — |
 | [dialog](dialog.md) | `packages/solid/src/ui/dialog/Dialog.tsx` | — |
 | [tabs](tabs.md) | `packages/solid/src/ui/tabs/Tabs.tsx` | — |
+| [combobox](combobox.md) | `packages/solid/src/ui/combobox/Combobox.tsx` | — |
+| [segmented-control](segmented-control.md) | `packages/solid/src/ui/segmented-control/SegmentedControl.tsx` | — |
 | [tooltip](tooltip.md) | `packages/solid/src/ui/tooltip/Tooltip.tsx` | — |
 | [chat-composer](chat-composer.md) | `packages/solid/src/chat-composer/` | — |
 | [conversation](conversation.md) | `packages/solid/src/conversation/` | — |

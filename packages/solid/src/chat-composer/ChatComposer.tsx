@@ -1,4 +1,13 @@
-import { createEffect, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  For,
+  onCleanup,
+  onFlush,
+  onSettled,
+  Show,
+} from "solid-js";
 import "./chat-composer.css";
 import Menu from "./Menu";
 import type {
@@ -121,6 +130,12 @@ export type ChatComposerProps = {
 };
 
 const TRACE_BARS = 16;
+
+// The footer hint and the field description state the same contract; the spec
+// documents it. Without `onSend`, Enter does nothing, so only the newline
+// shortcut is described.
+const ENTER_HINT = "Enter to send, Shift+Enter for a new line.";
+const NEWLINE_HINT = "Shift+Enter for a new line.";
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -249,6 +264,8 @@ export default function ChatComposer(props: ChatComposerProps) {
   const [dragging, setDragging] = createSignal(false);
   let fileInput: HTMLInputElement | undefined;
   let goalInput: HTMLInputElement | undefined;
+  let goalAddBtn: HTMLButtonElement | undefined;
+  const hintId = `ccc-hint-${createUniqueId()}`;
   let attachSeq = 0;
   let goalSeq = 0;
   let dragDepth = 0;
@@ -451,13 +468,20 @@ export default function ChatComposer(props: ChatComposerProps) {
     if (fileInput) fileInput.value = "";
   }
 
-  function removeAttachment(id: string) {
+  function removeAttachment(id: string, from?: HTMLElement) {
     const target = attachments().find((item) => item.id === id);
     if (target?.preview && objectUrls.has(target.preview)) {
       URL.revokeObjectURL(target.preview);
       objectUrls.delete(target.preview);
     }
+    // Focus must not fall to <body>: the chip that takes this one's place keeps
+    // it, and an emptied strip hands it back to the editor. Read the neighbour
+    // from the DOM before the list update, since <For> keeps its node.
+    const chip = from?.closest(".ccc__attach");
+    const nextChip = chip?.nextElementSibling ?? chip?.previousElementSibling;
+    const next = nextChip?.querySelector<HTMLElement>(".ccc__attach-remove");
     commitAttachments(attachments().filter((item) => item.id !== id));
+    onFlush(() => (next?.isConnected ? next : visibleInput)?.focus({ preventScroll: true }));
   }
 
   function onDragEnter(event: DragEvent) {
@@ -500,7 +524,10 @@ export default function ChatComposer(props: ChatComposerProps) {
   function closeGoalForm() {
     setGoalForm(false);
     setGoalDraft("");
-    triggerEls.add?.focus({ preventScroll: true });
+    // The tray's add control mounts with the form's removal, so focus after
+    // that flush; the toolbar trigger is the fallback when the tray itself
+    // goes away with the last goal.
+    onFlush(() => (goalAddBtn?.isConnected ? goalAddBtn : triggerEls.add)?.focus({ preventScroll: true }));
   }
 
   function addGoal() {
@@ -514,9 +541,24 @@ export default function ChatComposer(props: ChatComposerProps) {
     visibleInput?.focus();
   }
 
-  function removeGoal(id: string) {
+  function removeGoal(id: string, from?: HTMLElement) {
+    const row = from?.closest(".ccc__goal");
+    const nextRow = row?.nextElementSibling ?? row?.previousElementSibling;
+    const next = nextRow?.querySelector<HTMLElement>(".ccc__goal-remove");
     commitGoals(goals().filter((goal) => goal.id !== id));
-    if (goals().length === 0) setGoalForm(false);
+    // The tray unmounts with its last goal, so focus goes to the control that
+    // adds one back rather than falling to <body>. With the form open the tray
+    // stays, so its field is the nearest place to keep typing.
+    onFlush(() => {
+      const target = next?.isConnected
+        ? next
+        : goalInput?.isConnected
+          ? goalInput
+          : goalAddBtn?.isConnected
+            ? goalAddBtn
+            : triggerEls.add;
+      target?.focus({ preventScroll: true });
+    });
   }
 
   function selectMenu(id: MenuId) {
@@ -631,7 +673,7 @@ export default function ChatComposer(props: ChatComposerProps) {
                       type="button"
                       class="ccc__attach-remove"
                       aria-label={`Remove ${file.name}`}
-                      onClick={() => removeAttachment(file.id)}
+                      onClick={(event) => removeAttachment(file.id, event.currentTarget)}
                     >
                       <Close />
                     </button>
@@ -667,11 +709,14 @@ export default function ChatComposer(props: ChatComposerProps) {
               value={value()}
               placeholder={props.placeholder ?? "Start by typing..."}
               aria-label="Message"
+              aria-describedby={hintId}
               spellcheck={false}
               dir="auto"
               onInput={(event) => setValue(event.currentTarget.value)}
               onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.shiftKey) return;
+                // Without onSend, Enter has nothing to submit: leave it to the
+                // textarea so it inserts a newline like Shift+Enter.
+                if (event.key !== "Enter" || event.shiftKey || !props.onSend) return;
                 // Confirm with an IME must not submit the draft.
                 if (event.isComposing || event.keyCode === 229) return;
                 event.preventDefault();
@@ -681,6 +726,9 @@ export default function ChatComposer(props: ChatComposerProps) {
             <div ref={(el) => (draftEl = el)} class="ccc__draft" aria-hidden="true" dir="auto">
               <span class="ccc__heard">{heard()}</span>
             </div>
+            <span id={hintId} class="ccc__sr-only">
+              {props.onSend ? ENTER_HINT : NEWLINE_HINT}
+            </span>
           </div>
 
           <div class={`ccc__tools ${props.toolsClass ?? ""}`}>
@@ -815,6 +863,7 @@ export default function ChatComposer(props: ChatComposerProps) {
               </span>
               <Show when={goals().length > 0 && !goalForm()}>
                 <button
+                  ref={(el) => (goalAddBtn = el)}
                   type="button"
                   class="ccc__goals-add"
                   aria-label="Add a goal"
@@ -840,7 +889,7 @@ export default function ChatComposer(props: ChatComposerProps) {
                         type="button"
                         class="ccc__goal-remove"
                         aria-label={`Remove goal: ${goal.text}`}
-                        onClick={() => removeGoal(goal.id)}
+                        onClick={(event) => removeGoal(goal.id, event.currentTarget)}
                       >
                         <Close />
                       </button>
@@ -902,6 +951,9 @@ export default function ChatComposer(props: ChatComposerProps) {
               {currentFolder()?.name ?? "Work in a folder"}
             </span>
           </button>
+          <span class="ccc__hint" aria-hidden="true">
+            {props.onSend ? ENTER_HINT : NEWLINE_HINT}
+          </span>
           <Show when={apps().length > 0}>
             <button
               ref={(el) => (triggerEls.apps = el)}

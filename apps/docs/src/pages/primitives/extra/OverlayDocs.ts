@@ -106,7 +106,7 @@ export const overlayDocs: Record<string, ComponentDoc> = {
       { name: "MenubarSubmenuItem.shortcut", type: "string", description: "Shortcut hint aligned to the item end." },
       { name: "MenubarSubmenuItem.icon", type: "JSX.Element", description: "Optional leading icon." },
     ],
-    notes: ["Left and Right move roving focus between top-level menus; Down opens the menu; Right opens a submenu; Escape closes and restores focus."],
+    notes: ["Left and Right move roving focus between top-level menus; Down opens the menu; Right opens a submenu; Escape closes and restores focus.", "Focus restoration from a submenu is scoped to that menubar, so several menubars on one page never steal each other's focus."],
   },
   "navigation-menu": {
     dependencies: ["solid-js", "lucide-solid (ChevronDown)"],

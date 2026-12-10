@@ -97,7 +97,7 @@ export function Rating(props: RatingProps) {
   };
 
   const tabIndex = (index: number) => {
-    if (inert()) return -1;
+    if (props.disabled) return -1;
     return index === (value() > 0 ? value() - 1 : 0) ? 0 : -1;
   };
 

@@ -28,9 +28,23 @@
 
 Native `<dialog>` top layer semantics preferred: page behind is inert, `::backdrop` dims. Focus returns to the trigger on close. Port via per-framework headless dialog (Kobalte/Radix/Reka/Bits).
 
-The focus loop resolves its focusable elements on every Tab press, so controls
-added, removed, hidden, or disabled while the panel is open are honoured; when
-none remain, focus stays on the panel.
+Only the topmost open modal owns Escape and Tab: a modal that opened later
+handles both, and the one underneath leaves them alone. Overlays opened from
+inside a panel are part of that modal: a portaled popover or tooltip owns
+Escape first (it closes and the modal stays open), and a focused control that
+consumed Escape with `preventDefault()` also keeps the modal open. Escape
+still does nothing in an alert dialog except being consumed.
+
+While a modal is open, the document outside its backdrop container is
+`inert` and `aria-hidden="true"`; the panel, its backdrop container, and every
+overlay portaled from inside the panel are exempt. Closing restores every
+attribute exactly, so stacked modals each add and drop their own marks: the
+page and a lower modal are never left inert or exposed by the other's close.
+
+The focus loop resolves its focusable elements on every Tab press across the
+panel and every overlay portaled from it, so controls added, removed, hidden,
+or disabled while the panel is open are honoured; when none remain, focus
+stays on the panel.
 
 ## Customization
 

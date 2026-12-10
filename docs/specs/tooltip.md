@@ -27,8 +27,14 @@ holds no control, which then gets `tabindex="-1"`) is linked with
 appended and the original value restored when the tooltip unmounts.
 
 The panel accepts pointer input, so moving the pointer from the trigger onto
-the panel keeps it open; it closes only after the pointer leaves both. Escape
-does not close a tooltip (it never takes focus).
+the panel keeps it open; it closes only after the pointer leaves both.
+
+Escape dismisses an open tooltip while focus is on or inside its trigger; the
+tooltip closes immediately (timers cancelled) and focus stays on the trigger,
+or returns to the trigger's control when focus had moved into the panel. A
+tooltip without focus inside it does not take Escape from another overlay: an
+enclosing dialog stays open, and a dialog under a focused tooltip also stays
+open when Escape dismisses only the tooltip.
 
 The panel carries the theme markers of the subtree the trigger lives in
 (`.dark` / `.light` / `data-theme`) when that subtree is not the document root,

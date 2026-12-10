@@ -22,6 +22,10 @@ Arrow keys move focus and selection (roving tabindex). First tab active by defau
 the list: if the selected item disappears, the first remaining item becomes
 active; an empty list has no active tab and no zero-tabindex tab.
 
+Only the active panel is rendered. The selected tab points at it with
+`aria-controls`; every inactive tab omits `aria-controls`, so no tab references
+an id that is not in the document. `aria-selected` stays on all tabs.
+
 ## Customization
 
 Class props augment the default classes; they never replace them, so the

@@ -106,7 +106,7 @@ export default function ReasoningDemoPage() {
     >
       <Section
         title="Reasoning"
-        note="Text arrives incrementally while the model streams. The panel opens during generation, measures elapsed time, then closes one second after completion."
+        note="Text arrives incrementally while the model streams. The panel opens during generation, measures elapsed time, then closes one second after completion unless you are still reading, focusing, or selecting inside it."
       >
         <div class="space-y-3 rounded-lg border border-border bg-surface p-5">
           <Reasoning isStreaming={reasoningStreaming()}>

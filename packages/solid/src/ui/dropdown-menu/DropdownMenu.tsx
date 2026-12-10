@@ -179,7 +179,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
                   {(item) => (
                     <button
                       type="button"
-                      role="menuitem"
+                      role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
                       data-menu-item
                       data-menu-index={entries().indexOf(item)}
                       disabled={item.disabled}

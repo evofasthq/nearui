@@ -195,6 +195,7 @@ export const formExtraDocs: Record<string, ComponentDoc> = {
     ],
     notes: [
       "The input keeps focus while the listbox is open; aria-activedescendant tracks the highlighted option.",
+      "aria-controls names the listbox only while open, and the listbox stays mounted even when nothing matches; the empty message is a sibling role=status, so no reference dangles.",
       "Arrow keys wrap through the filtered options, Enter selects, and Escape closes without selecting.",
     ],
   },

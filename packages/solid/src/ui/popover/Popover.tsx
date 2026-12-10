@@ -78,6 +78,8 @@ type PopoverContextValue = {
   theme: Accessor<PortalTheme>;
   toggle: () => void;
   close: (restoreFocus?: boolean) => void;
+  /** Whether Escape currently belongs to this popover rather than an outer overlay. */
+  ownsEscape: () => boolean;
   setTriggerEl: (element: HTMLButtonElement) => void;
   setPanelEl: (element: HTMLDivElement | undefined) => void;
 };
@@ -107,7 +109,12 @@ export function Popover(props: PopoverProps) {
 
   const isControlled = () => props.open !== undefined;
   const open = () => (isControlled() ? Boolean(props.open) : internalOpen());
-  const layer = createOverlayLayer({ active: open, panel: panelEl, origin: triggerEl, escape: true });
+  const layer = createOverlayLayer({
+    active: open,
+    panel: panelEl,
+    origin: triggerEl,
+    escape: () => props.closeOnEscape !== false,
+  });
   const theme = createPortalTheme(triggerEl, open);
 
   const requestOpen = (next: boolean) => {
@@ -203,8 +210,10 @@ export function Popover(props: PopoverProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || props.closeOnEscape === false) return;
-      // A nested popover owns Escape while it is open; closing here would take it down too.
-      if (layer.hasNested()) return;
+      // Escape belongs to the newest open overlay: a nested popover, color card,
+      // or focused tooltip above this one closes first, and a dialog below this
+      // one leaves Escape alone while this popover owns it.
+      if (!layer.ownsEscape()) return;
       event.preventDefault();
       close(true);
     };
@@ -271,6 +280,7 @@ export function Popover(props: PopoverProps) {
         theme,
         toggle,
         close,
+        ownsEscape: layer.ownsEscape,
         setTriggerEl,
         setPanelEl,
       }}
@@ -309,7 +319,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (!context.open()) context.toggle();
-        } else if (event.key === "Escape" && context.open()) {
+        } else if (event.key === "Escape" && context.open() && context.ownsEscape()) {
           event.preventDefault();
           context.close(true);
         }

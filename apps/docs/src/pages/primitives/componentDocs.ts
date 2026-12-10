@@ -98,11 +98,11 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       { name: "max", type: "number", default: "5", description: "Number of rating choices." },
       { name: "label", type: "string", default: '"Rating"', description: "Accessible name for the rating group." },
       { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Size of the rating icons." },
-      { name: "readOnly", type: "boolean", default: "false", description: "Displays a rating without allowing changes." },
+      { name: "readOnly", type: "boolean", default: "false", description: "Displays a rating without allowing changes; the group stays focusable so the value is announced." },
       { name: "disabled", type: "boolean", default: "false", description: "Disables the controls." },
       { name: "class", type: "string", description: "Additional wrapper classes." },
     ],
-    notes: ["Arrow keys change the rating; Home or Delete clears it and End selects the maximum."],
+    notes: ["Arrow keys change the rating; Home or Delete clears it and End selects the maximum.", "A read-only rating keeps one tab stop so screen readers announce the current value; a disabled rating removes every star from the tab order."],
   },
   "form-field": {
     dependencies: ["solid-js"],
@@ -195,7 +195,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       {
         name: "pressed",
         type: "boolean",
-        description: "Maps to aria-pressed and adds the selected background when true.",
+        description: "Optional toggle state; true/false maps to aria-pressed and the selected background. Omit it for a plain action button, which then has no aria-pressed.",
       },
       {
         name: "children",
@@ -219,7 +219,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         description: "Remaining native button attributes and event handlers are forwarded.",
       },
     ],
-    notes: ["Use pressed for toggle buttons so the state is announced, not only styled."],
+    notes: ["Use pressed for toggle buttons so the state is announced, not only styled; leave it out for one-shot actions so they are not announced as toggles."],
   },
 
   "text-field": {
@@ -446,6 +446,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     ],
     notes: [
       "The component uses a checkbox input with role=\"switch\"; the track and thumb styling live in switch.css.",
+      "The label span names the input through aria-labelledby, so the description stays out of the accessible name and is announced through aria-describedby; a consumer aria-describedby is kept.",
       "Read the state from event.currentTarget.checked in onChange.",
     ],
   },
@@ -497,6 +498,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     ],
     notes: [
       "Group radios by sharing name and drive checked from your own selected value.",
+      "The label span names the input through aria-labelledby, so the description stays out of the accessible name and is announced through aria-describedby; a consumer aria-describedby is kept.",
       "The radio dot is styled by radio.css using the ds-radio class.",
     ],
   },
@@ -1154,7 +1156,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     notes: [
       "The control is a radiogroup of buttons: selected segments use role=\"radio\" and aria-checked.",
       "Arrow keys move and change selection; Home and End jump to the first and last segment.",
-      "Only the selected segment is tabbable (roving tabindex).",
+      "Only one segment is tabbable (roving tabindex); when value matches no option, the first segment is the tab stop so the group stays reachable.",
     ],
   },
 
@@ -1179,7 +1181,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     ],
     notes: [
       "Active state is internal and starts at items[0].id; if items change and the selected id disappears, the first remaining item becomes active.",
-      "Ids for tabs and panels are generated with createUniqueId and linked with aria-controls/aria-labelledby.",
+      "Ids for tabs and panels are generated with createUniqueId; the active tab points at its rendered panel with aria-controls, and inactive tabs omit the attribute so no id dangles.",
       "Arrow keys move between tabs and activate them; Home and End jump to the edges.",
     ],
   },
@@ -1454,6 +1456,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
     notes: [
       "Focus moves to the first focusable element (or the panel) on open and is restored on close.",
       "Tab and Shift+Tab are trapped inside the panel; Escape and backdrop clicks call onClose.",
+      "Only the topmost open modal takes Tab and Escape: stacked dialogs close one layer per Escape, and a popover or focused tooltip opened from inside closes before its dialog.",
+      "While open, the page outside the dialog is inert and aria-hidden; closing restores every attribute, so stacked modals unwind without leaving the page locked or exposed.",
       "The panel is a bottom sheet on small screens and a centered modal from the sm breakpoint up.",
     ],
   },
@@ -1486,7 +1490,8 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       "MenuItem is { label: string; onSelect?: () => void; disabled?: boolean; danger?: boolean; shortcut?: string; icon?: JSX.Element; checked?: boolean }.",
       "Selecting an item runs onSelect and closes the menu; clicking outside, pressing Escape, or tabbing away also closes it.",
       "Arrow keys and Home/End move focus among enabled items; disabled items are skipped.",
-      "checked renders a checkmark in the icon slot; checked={false} renders the slot but no mark.",
+      "checked renders a checkmark in the icon slot and switches the item to role=menuitemcheckbox with aria-checked; checked={false} renders the slot but no mark.",
+      "Items without checked keep role=menuitem and no aria-checked.",
       "shortcut is rendered as plain kbd text and is not registered as a global key handler.",
     ],
   },
@@ -1534,6 +1539,7 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
       "The panel renders through a portal with fixed positioning, so scroll containers (for example a collapsed sidebar rail) cannot clip it.",
       "The trigger is linked to the panel with aria-describedby; an existing aria-describedby on the trigger is kept, with the tooltip id appended. The panel uses role=\"tooltip\".",
       "The panel accepts pointer events and closes only after the pointer leaves both trigger and panel.",
+      "Escape dismisses an open tooltip while its trigger or panel holds focus, and focus stays on the trigger's control; a tooltip without focus inside leaves Escape to the dialog behind it.",
       "Position flips to the roomier side and clamps to the viewport on scroll and resize.",
     ],
   },

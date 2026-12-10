@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,7 +19,7 @@ import {
   toggleChoice,
   type QuestionDraft,
 } from "./questions";
-import type { QuestionRequest } from "./types";
+import type { QuestionPrompt, QuestionRequest } from "./types";
 import "./question-panel.css";
 
 export type QuestionPanelProps = {
@@ -52,7 +52,14 @@ export type QuestionPanelProps = {
  * One question is shown at a time: a questionnaire can ask several, and
  * stacking them forces the reader to scan everything before answering
  * anything. Back and Next move between them; the draft survives the move,
- * so an answer can be revised after seeing a later question.
+ * so an answer can be revised after seeing a later question. Moving between
+ * questions moves focus to the new prompt, and a polite live region
+ * announces the position so the change is never silent.
+ *
+ * Single-select choices are exposed as a radiogroup with roving tabindex:
+ * arrow keys move and select, Home/End jump to the ends. Re-clicking the
+ * picked radio clears it, so a misclick stays undoable. Multi-select keeps
+ * toggle-button semantics (`aria-pressed`), since several labels may be held.
  *
  * The shell stays on the repo card convention (neutral border, surface);
  * the picked choice uses --aui-primary like the repo radio/checkbox.
@@ -63,6 +70,12 @@ export function QuestionPanel(props: QuestionPanelProps) {
   const [draft, setDraft] = createSignal<QuestionDraft>(emptyDraft(props.request.questions));
   const [index, setIndex] = createSignal(0);
   const [submitted, setSubmitted] = createSignal(false);
+  const [announcement, setAnnouncement] = createSignal("");
+  const [radioFocus, setRadioFocus] = createSignal(0);
+
+  const promptId = `${createUniqueId()}-prompt`;
+  let promptEl: HTMLParagraphElement | undefined;
+  let choicesEl: HTMLDivElement | undefined;
 
   const total = createMemo(() => props.request.questions.length);
   const current = createMemo(() => props.request.questions[index()]);
@@ -74,6 +87,54 @@ export function QuestionPanel(props: QuestionPanelProps) {
   );
   const answeredSoFar = createMemo(() =>
     props.request.questions.slice(0, index() + 1).every((question) => isAnswered(draft(), question)),
+  );
+
+  // Native radio behavior: the arrow keys move focus and selection together.
+  const moveRadio = (question: QuestionPrompt, event: KeyboardEvent, from: number) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const count = question.choices.length;
+    if (count === 0) return;
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowRight":
+        next = (from + 1) % count;
+        break;
+      case "ArrowUp":
+      case "ArrowLeft":
+        next = (from - 1 + count) % count;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = count - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const choice = question.choices[next];
+    if (!choice) return;
+    // Move-and-select, but never clear: a one-choice question wraps onto the
+    // radio that is already checked, and that must stay checked.
+    if (!draft()[question.question]?.labels.includes(choice.label)) {
+      setDraft((d) => toggleChoice(d, question, choice.label));
+    }
+    choicesEl?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+  };
+
+  // Next/Back replaced the visible question: the position goes to the live
+  // region and focus lands on the new prompt, which is read on arrival. The
+  // first render is skipped so the host keeps the initial focus.
+  createEffect(
+    () => index(),
+    (next, previous) => {
+      if (previous === undefined) return;
+      setAnnouncement(`Question ${next + 1} of ${total()}`);
+      setRadioFocus(0);
+      promptEl?.focus();
+    },
   );
 
   const submit = () => {
@@ -131,25 +192,61 @@ export function QuestionPanel(props: QuestionPanelProps) {
             </For>
           </span>
         </Show>
+        <span class="ds-question-panel__sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {announcement()}
+        </span>
       </div>
 
       <Show when={current()}>
         {(question) => (
           <div class={`ds-question-panel__body ${props.bodyClass ?? ""}`}>
-            <p class={`ds-question-panel__prompt ${props.promptClass ?? ""}`}>{question().question}</p>
+            <p
+              id={promptId}
+              ref={(element) => {
+                promptEl = element;
+              }}
+              class={`ds-question-panel__prompt ${props.promptClass ?? ""}`}
+              tabindex={-1}
+            >
+              {question().question}
+            </p>
 
-            <div class="ds-question-panel__choices" role="group" aria-label={`Choices for: ${question().question}`}>
+            <div
+              ref={(element) => {
+                choicesEl = element;
+              }}
+              class="ds-question-panel__choices"
+              role={question().multiSelect ? "group" : "radiogroup"}
+              aria-labelledby={promptId}
+            >
               <For each={question().choices}>
-                {(choice) => {
+                {(choice, position) => {
                   const picked = createMemo(
                     () => draft()[question().question]?.labels.includes(choice.label) ?? false,
                   );
+                  const tabStop = () => {
+                    const chosen = question().choices.findIndex((option) =>
+                      draft()[question().question]?.labels.includes(option.label),
+                    );
+                    if (chosen !== -1) return chosen === position();
+                    const fallback = Math.min(radioFocus(), question().choices.length - 1);
+                    return fallback === position();
+                  };
                   return (
                     <button
                       type="button"
                       class={`ds-question-panel__choice ${picked() ? "ds-question-panel__choice--picked" : ""} ${props.choiceClass ?? ""}`}
-                      aria-pressed={picked() ? "true" : "false"}
+                      role={question().multiSelect ? undefined : "radio"}
+                      aria-checked={question().multiSelect ? undefined : picked() ? "true" : "false"}
+                      aria-pressed={question().multiSelect ? (picked() ? "true" : "false") : undefined}
+                      tabindex={question().multiSelect ? undefined : tabStop() ? 0 : -1}
                       onClick={() => setDraft((d) => toggleChoice(d, question(), choice.label))}
+                      onFocus={() => {
+                        if (!question().multiSelect) setRadioFocus(position());
+                      }}
+                      onKeyDown={(event) => {
+                        if (!question().multiSelect) moveRadio(question(), event, position());
+                      }}
                     >
                       <span
                         class={`ds-question-panel__marker ${question().multiSelect ? "ds-question-panel__marker--square" : "ds-question-panel__marker--round"} ${picked() ? "ds-question-panel__marker--picked" : ""}`}

@@ -1,4 +1,4 @@
-import { createUniqueId, Show } from "solid-js";
+import { createSignal, createUniqueId, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { TriangleAlert } from "@lucide/solid";
 import { Button } from "../button/Button";
@@ -37,7 +37,8 @@ export type AlertDialogProps = {
 
 export function AlertDialog(props: AlertDialogProps) {
   const id = createUniqueId();
-  let panel: HTMLDivElement | undefined;
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+  const [rootEl, setRootEl] = createSignal<HTMLDivElement>();
   let cancelButton: HTMLButtonElement | undefined;
 
   const cancel = () => {
@@ -49,16 +50,17 @@ export function AlertDialog(props: AlertDialogProps) {
     open: () => props.open,
     // Escape stays swallowed: only the actions can dismiss an alert.
     onEscape: () => {},
-    panel: () => panel,
+    panel: panelEl,
+    container: rootEl,
     initialFocus: () => cancelButton,
   });
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-40 flex items-center justify-center p-4">
+      <div ref={setRootEl} class="fixed inset-0 z-40 flex items-center justify-center p-4">
         <div aria-hidden="true" class={`ds-fade-in absolute inset-0 bg-backdrop backdrop-blur-[var(--aui-blur)] ${props.overlayClass ?? ""}`} />
         <div
-          ref={panel}
+          ref={setPanelEl}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}

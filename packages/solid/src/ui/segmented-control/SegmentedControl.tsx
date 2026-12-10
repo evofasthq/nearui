@@ -16,6 +16,8 @@ export type SegmentedControlProps = {
 export function SegmentedControl(props: SegmentedControlProps) {
   const buttons: HTMLButtonElement[] = [];
 
+  const hasSelection = () => props.options.some((option) => option.value === props.value);
+
   const move = (index: number) => {
     const next = (index + props.options.length) % props.options.length;
     props.onChange(props.options[next].value);
@@ -33,7 +35,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
               type="button"
               role="radio"
               aria-checked={(selected() ? "true" : "false")}
-              tabindex={selected() ? 0 : -1}
+              tabindex={(selected() || (!hasSelection() && index() === 0)) ? 0 : -1}
               class={`ds-ring ds-press inline-flex h-7 shrink-0 pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 selected() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
               } ${props.optionClass ?? ""}`}

@@ -799,6 +799,26 @@
   gap: 10px;
   margin-left: auto;
 }
+/* Discoverable keyboard contract in the footer; the field's description
+   carries the same words for screen readers. Both margins auto share the free
+   space, keeping this between the folder row and the apps row. */
+.ccc__hint {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-size: var(--aui-text-xs);
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--aui-muted);
+  pointer-events: none;
+}
+@container (max-width: 420px) {
+  .ccc__hint {
+    display: none;
+  }
+}
 .ccc__logos {
   display: flex;
   align-items: center;

@@ -5,6 +5,7 @@ import { createEffect,
   Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { createOverlayLayer } from "../overlay-layer";
 import { createPortalTheme } from "../theme-scope";
 import "./tooltip.css";
 
@@ -28,6 +29,8 @@ export type TooltipProps = {
 
 const GAP = 6;
 const VIEWPORT_PADDING = 8;
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 type TooltipPosition = { top: number; left: number; side: TooltipSide };
 
@@ -40,6 +43,18 @@ export function Tooltip(props: TooltipProps) {
   const [ready, setReady] = createSignal(false);
   const theme = createPortalTheme(triggerEl, open);
   let rootEl: HTMLElement | undefined;
+
+  // Escape belongs to the tooltip only while its trigger or panel holds
+  // focus; a hover-only tooltip leaves Escape to the dialog underneath.
+  const layer = createOverlayLayer({
+    active: open,
+    panel: panelEl,
+    origin: () => rootEl,
+    escape: () => {
+      const active = document.activeElement;
+      return Boolean(active && (rootEl?.contains(active) || panelEl()?.contains(active)));
+    },
+  });
 
   let openTimer: number | undefined;
   let closeTimer: number | undefined;
@@ -65,6 +80,17 @@ export function Tooltip(props: TooltipProps) {
   };
 
   onCleanup(cancelTimers);
+
+  const control = () => rootEl?.querySelector<HTMLElement>(FOCUSABLE);
+
+  /** Closes without the close delay and returns focus to the trigger's control. */
+  const dismiss = () => {
+    cancelTimers();
+    const hadFocus = Boolean(panelEl()?.contains(document.activeElement));
+    setOpen(false);
+    setReady(false);
+    if (hadFocus) control()?.focus({ preventScroll: true });
+  };
 
   const updatePosition = () => {
     const trigger = triggerEl();
@@ -142,9 +168,16 @@ export function Tooltip(props: TooltipProps) {
         setOpen(false);
         setReady(false);
       };
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (!layer.ownsEscape()) return;
+        event.preventDefault();
+        dismiss();
+      };
       window.addEventListener("resize", onViewportChange);
       window.addEventListener("scroll", onViewportChange, true);
       document.addEventListener("pointerdown", onPointerDown, true);
+      document.addEventListener("keydown", onKeyDown);
 
       const observer = new ResizeObserver(updatePosition);
       const panel = panelEl();
@@ -156,6 +189,7 @@ export function Tooltip(props: TooltipProps) {
         window.removeEventListener("resize", onViewportChange);
         window.removeEventListener("scroll", onViewportChange, true);
         document.removeEventListener("pointerdown", onPointerDown, true);
+        document.removeEventListener("keydown", onKeyDown);
         observer.disconnect();
       };
     },
@@ -166,9 +200,7 @@ export function Tooltip(props: TooltipProps) {
   createEffect(
     () => undefined,
     () => {
-      const target = rootEl?.querySelector<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
+      const target = control();
       if (!target) return;
       const previous = target.getAttribute("aria-describedby");
       const tokens = previous ? previous.split(/\s+/).filter(Boolean) : [];

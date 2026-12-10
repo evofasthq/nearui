@@ -138,7 +138,7 @@ export function Menubar(props: MenubarProps) {
               ref={(element) => (topButtons[menuIndex()] = element)}
               type="button"
               role="menuitem"
-              tabindex={focusIndex() === menuIndex() ? 0 : -1}
+              tabindex={(focusIndex() < props.menus.length ? focusIndex() : 0) === menuIndex() ? 0 : -1}
               aria-haspopup="menu"
               aria-expanded={(openMenu() === menuIndex() ? "true" : "false")}
               aria-controls={openMenu() === menuIndex() ? `${id}-menu-${menuIndex()}` : undefined}
@@ -307,8 +307,8 @@ export function Menubar(props: MenubarProps) {
                               event.preventDefault();
                               setSubmenu(null);
                               queueMicrotask(() =>
-                                document
-                                  .querySelector<HTMLButtonElement>(
+                                root
+                                  ?.querySelector<HTMLButtonElement>(
                                     `[data-menubar-menu="${menuIndex()}"][data-menubar-item="${itemIndex()}"]`,
                                   )
                                   ?.focus(),
@@ -329,8 +329,8 @@ export function Menubar(props: MenubarProps) {
                               event.preventDefault();
                               setSubmenu(null);
                               queueMicrotask(() =>
-                                document
-                                  .querySelector<HTMLButtonElement>(
+                                root
+                                  ?.querySelector<HTMLButtonElement>(
                                     `[data-menubar-menu="${menuIndex()}"][data-menubar-item="${itemIndex()}"]`,
                                   )
                                   ?.focus(),

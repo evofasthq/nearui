@@ -53,9 +53,38 @@ export function Reasoning(props: ReasoningProps) {
   });
 
   let startTime: number | null = streaming() ? Date.now() : null;
-  let lastStreaming = streaming();
   let hasAutoClosed = false;
   let closeTimer: number | undefined;
+  let panelEl: HTMLDivElement | undefined;
+
+  // Never unmount the panel out from under the user: a focused link, a text
+  // selection, or a pointer resting on it means they are still reading or
+  // copying. A focused panel otherwise loses focus to <body>, and either way
+  // the content vanishes mid-read. Hold the auto-close while that interaction
+  // lasts, then close as usual once it ends.
+  const userIsInteracting = () => {
+    const panel = panelEl;
+    if (!panel || !panel.isConnected) return false;
+    if (panel.matches(":hover")) return true;
+    const active = document.activeElement;
+    if (active !== null && panel.contains(active)) return true;
+    const selection = document.getSelection();
+    return Boolean(
+      selection && !selection.isCollapsed && selection.anchorNode && panel.contains(selection.anchorNode),
+    );
+  };
+
+  const scheduleAutoClose = () => {
+    closeTimer = window.setTimeout(() => {
+      if (userIsInteracting()) {
+        scheduleAutoClose();
+        return;
+      }
+      closeTimer = undefined;
+      hasAutoClosed = true;
+      setOpen(false);
+    }, AUTO_CLOSE_DELAY);
+  };
 
   // Streaming lifecycle: start the clock on stream, record the duration and
   // auto-close the panel once when the stream finishes before the user sees it.
@@ -82,11 +111,7 @@ export function Reasoning(props: ReasoningProps) {
     }
 
     if (props.open !== undefined || props.defaultOpen === false || hasAutoClosed || !isOpen()) return;
-    closeTimer = window.setTimeout(() => {
-      closeTimer = undefined;
-      hasAutoClosed = true;
-      setOpen(false);
-    }, AUTO_CLOSE_DELAY);
+    scheduleAutoClose();
     },
   );
 
@@ -130,6 +155,7 @@ export function Reasoning(props: ReasoningProps) {
       <Show when={isOpen()}>
         <div
           id={panelId}
+          ref={(element) => (panelEl = element)}
           class="aui-reasoning__panel"
           role="region"
           aria-label={`${props.label ?? "Reasoning"} content`}
