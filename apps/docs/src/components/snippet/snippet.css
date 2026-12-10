@@ -1,0 +1,59 @@
+/* Snippet: one-line code reference. Surface mirrors InputGroup (border,
+   shadow-card, radius) because the repo InputGroup cannot compose children. */
+.ds-snippet {
+  display: flex;
+  height: var(--aui-control-lg);
+  min-width: 0;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--aui-control-border);
+  border-radius: var(--aui-radius);
+  background: var(--aui-surface);
+  box-shadow: var(--aui-shadow-card);
+  font-family: var(--aui-font-mono);
+  transition:
+    border-color var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-snippet:hover {
+  border-color: var(--aui-border-strong);
+}
+
+.ds-snippet:focus-within {
+  border-color: var(--aui-focus);
+}
+
+.ds-snippet__addon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--aui-space-6);
+  padding: 0 var(--aui-space-8);
+}
+
+.ds-snippet__addon[data-align="inline-end"] {
+  padding-right: var(--aui-space-4);
+}
+
+.ds-snippet__input {
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  padding: 0 var(--aui-space-8);
+  outline: none;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-sm);
+  color: var(--aui-ink);
+  text-overflow: ellipsis;
+}
+
+.ds-snippet__addon-text {
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-sm);
+  font-weight: 400;
+  color: var(--aui-muted);
+  white-space: nowrap;
+  user-select: none;
+}

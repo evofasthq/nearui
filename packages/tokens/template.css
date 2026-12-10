@@ -1,0 +1,149 @@
+/*
+ * nearui theme template (@nearui/tokens/template.css).
+ *
+ * Copy this file into your app and edit the values. The defaults in
+ * tokens.css stay untouched; values here win by cascade order when this
+ * file is imported after tokens.css. Font tokens have no fallback: set
+ * --aui-font and --aui-font-mono to fonts your app provides.
+ */
+
+:root {
+color-scheme: light;
+
+    /* type */
+    --aui-font: "Geist Variable";
+    --aui-font-mono: "Geist Mono Variable";
+    --aui-text-xs: 11px;
+    --aui-text-sm: 12px;
+    --aui-text-base: 13px;
+    --aui-text-md: 14px;
+    --aui-text-lg: 16px;
+    --aui-text-xl: 20px;
+    --aui-text-2xl: 24px;
+    --aui-text-3xl: 30px;
+
+    /* text */
+    --aui-ink: rgba(0, 0, 0, 0.88);
+    --aui-muted: rgba(0, 0, 0, 0.62);
+    --aui-placeholder: rgba(0, 0, 0, 0.56);
+
+    /* surfaces */
+    --aui-surface: #ffffff;
+    --aui-subtle: rgba(0, 0, 0, 0.03);
+    --aui-overlay: #ffffff;
+    --aui-backdrop: rgba(0, 0, 0, 0.4);
+
+    /* page behind the cards; styles that tint surfaces (neu, clay, glass)
+       move the page instead, so raised surfaces stay readable */
+    --aui-page: var(--aui-surface);
+    --aui-blur: 0px;
+
+    /* borders */
+    --aui-border: rgba(0, 0, 0, 0.08);
+    --aui-border-strong: rgba(0, 0, 0, 0.13);
+    --aui-control-border: rgba(0, 0, 0, 0.5);
+
+    /* actions */
+    --aui-primary: rgba(0, 0, 0, 0.88);
+    --aui-on-primary: #ffffff;
+    --aui-focus: rgba(0, 96, 226, 0.7);
+
+    /* status */
+    --aui-danger: #c4320a;
+    --aui-on-danger: #ffffff;
+    --aui-danger-soft: rgba(240, 68, 56, 0.1);
+    --aui-warning: #955000;
+    --aui-warning-soft: rgba(242, 138, 46, 0.12);
+    --aui-success: #176f40;
+    --aui-success-soft: rgba(95, 200, 138, 0.14);
+    --aui-info: #0066cc;
+    --aui-info-soft: rgba(1, 144, 254, 0.1);
+
+    /* palette */
+    --aui-blue: #0190fe;
+    --aui-green: #5fc88a;
+    --aui-amber: #e8b000;
+    --aui-orange: #f28a2e;
+    --aui-red: #f04438;
+    --aui-pink: #ee3e9e;
+    --aui-purple: #a651f0;
+    --aui-teal: #13b3a0;
+    --aui-cyan: #14b3f0;
+
+    /* radius */
+    --aui-radius-sm: 5px;
+    --aui-radius: 7px;
+    --aui-radius-lg: 10px;
+
+    /* shadows */
+    --aui-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1),
+      0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --aui-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14),
+      0 2px 6px -2px rgba(0, 0, 0, 0.06);
+
+    --aui-shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+
+    /* spacing — a 2px grid */
+    --aui-space-2: 2px;
+    --aui-space-4: 4px;
+    --aui-space-6: 6px;
+    --aui-space-8: 8px;
+    --aui-space-12: 12px;
+    --aui-space-16: 16px;
+    --aui-space-24: 24px;
+
+    /* control heights */
+    --aui-control-sm: 24px;
+    --aui-control: 28px;
+    --aui-control-lg: 32px;
+
+    /* motion */
+    --aui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --aui-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --aui-duration-instant: 120ms;
+    --aui-duration-quick: 160ms;
+    --aui-duration-standard: 220ms;
+    --aui-duration-calm: 320ms;
+    --aui-duration-slow: 420ms;
+
+    /* focus */
+    --aui-focus-width: 2px;
+    --aui-focus-offset: 2px;
+}
+
+.dark,
+[data-theme="dark"] {
+color-scheme: dark;
+
+    --aui-ink: rgba(255, 255, 255, 0.9);
+    --aui-muted: rgba(255, 255, 255, 0.62);
+    --aui-placeholder: rgba(255, 255, 255, 0.5);
+
+    --aui-surface: #1c1c1e;
+    --aui-subtle: rgba(255, 255, 255, 0.04);
+    --aui-overlay: #1c1c1e;
+    --aui-backdrop: rgba(0, 0, 0, 0.55);
+
+    --aui-border: rgba(255, 255, 255, 0.08);
+    --aui-border-strong: rgba(255, 255, 255, 0.16);
+    --aui-control-border: rgba(255, 255, 255, 0.5);
+
+    --aui-primary: rgba(255, 255, 255, 0.92);
+    --aui-on-primary: #161618;
+    --aui-focus: rgba(77, 141, 255, 0.8);
+
+    --aui-danger: #ff8a7a;
+    --aui-on-danger: #161618;
+    --aui-danger-soft: rgba(255, 107, 95, 0.14);
+    --aui-warning: #ffc06a;
+    --aui-warning-soft: rgba(255, 176, 76, 0.14);
+    --aui-success: #5fd08f;
+    --aui-success-soft: rgba(95, 208, 143, 0.16);
+    --aui-info: #4fb0fe;
+    --aui-info-soft: rgba(79, 176, 254, 0.14);
+
+    --aui-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --aui-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+      0 12px 28px -10px rgba(0, 0, 0, 0.6);
+    --aui-shadow-pressed: inset 0 1px 2px rgba(255, 255, 255, 0.14);
+}

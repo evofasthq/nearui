@@ -1,0 +1,80 @@
+{
+  "name": "@nearui/solid",
+  "version": "0.0.0-alpha.0",
+  "private": false,
+  "type": "module",
+  "description": "Solid 2.0 components for nearui: UI primitives and chat/AI components built on @nearui/tokens and @nearui/core.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js"
+    },
+    "./chat-composer": {
+      "types": "./dist/chat-composer/ChatComposer.d.ts",
+      "import": "./dist/chat-composer/ChatComposer.js"
+    },
+    "./conversation": {
+      "types": "./dist/conversation/index.d.ts",
+      "import": "./dist/conversation/index.js"
+    },
+    "./code-block": {
+      "types": "./dist/code-block/CodeBlock.d.ts",
+      "import": "./dist/code-block/CodeBlock.js"
+    },
+    "./tool-call": {
+      "types": "./dist/tool-call/ToolCall.d.ts",
+      "import": "./dist/tool-call/ToolCall.js"
+    },
+    "./reasoning": {
+      "types": "./dist/reasoning/index.d.ts",
+      "import": "./dist/reasoning/index.js"
+    },
+    "./terminal": {
+      "types": "./dist/terminal/index.d.ts",
+      "import": "./dist/terminal/index.js"
+    },
+    "./context-meter": {
+      "types": "./dist/context-meter/index.d.ts",
+      "import": "./dist/context-meter/index.js"
+    },
+    "./question-panel": {
+      "types": "./dist/question-panel/index.d.ts",
+      "import": "./dist/question-panel/index.js"
+    },
+    "./snippet": {
+      "types": "./dist/snippet/index.d.ts",
+      "import": "./dist/snippet/index.js"
+    },
+    "./copy-button": {
+      "types": "./dist/copy-button/CopyButton.d.ts",
+      "import": "./dist/copy-button/CopyButton.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
+  },
+  "dependencies": {
+    "@lucide/solid": "1.89.0",
+    "@nearui/core": "*",
+    "@nearui/tokens": "*",
+    "shiki": "^4.6.1"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "prepack": "npm run build"
+  }
+}

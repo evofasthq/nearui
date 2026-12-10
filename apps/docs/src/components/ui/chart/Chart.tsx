@@ -1,0 +1,293 @@
+import { createMemo, createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
+
+export type ChartKind = "line" | "bar";
+
+export type ChartTone = "info" | "success" | "warning" | "danger" | "purple" | "teal";
+
+export type ChartSeries = {
+  label: string;
+  /** One value per label. Missing or non-finite values are left out. */
+  values: number[];
+  tone?: ChartTone;
+};
+
+export type ChartProps = {
+  kind: ChartKind;
+  title: string;
+  description?: string;
+  labels: string[];
+  series: ChartSeries[];
+  /** Visible label under the category axis. */
+  xLabel?: string;
+  /** Visible label beside the value axis. */
+  yLabel?: string;
+  formatValue?: (value: number) => string;
+  /** Plot height in pixels. Defaults to 200. */
+  height?: number;
+  class?: string;
+};
+
+const toneColors: Record<ChartTone, string> = {
+  info: "var(--aui-info)",
+  success: "var(--aui-success)",
+  warning: "var(--aui-warning)",
+  danger: "var(--aui-danger)",
+  purple: "var(--aui-purple)",
+  teal: "var(--aui-teal)",
+};
+
+const toneRotation: ChartTone[] = ["info", "success", "warning", "purple", "teal", "danger"];
+
+const layout = { top: 12, right: 16, bottom: 34, left: 48 };
+
+/**
+ * An SVG line or bar chart with visible axes, a text legend and a
+ * visually-hidden table of the same values. The caller supplies all data and
+ * the chart never animates on its own.
+ */
+export function Chart(props: ChartProps) {
+  const titleId = createUniqueId();
+  const descId = createUniqueId();
+  let container: HTMLDivElement | undefined;
+  const [width, setWidth] = createSignal(480);
+
+  onSettled(() => {
+    if (!container) return;
+    const measure = () => setWidth(Math.max(240, Math.round(container!.getBoundingClientRect().width)));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  });
+
+  const height = () => Math.max(120, props.height ?? 200);
+  const innerWidth = () => Math.max(80, width() - layout.left - layout.right);
+  const innerHeight = () => Math.max(60, height() - layout.top - layout.bottom);
+  const count = () => props.labels.length;
+  const colorFor = (series: ChartSeries, index: number) => toneColors[series.tone ?? toneRotation[index % toneRotation.length]];
+
+  const format = (value: number) => {
+    const custom = props.formatValue?.(value);
+    if (custom !== undefined) return custom;
+    return Math.abs(value) >= 1000 ? value.toLocaleString() : String(Math.round(value * 10) / 10);
+  };
+
+  const bounds = createMemo(() => {
+    let min = 0;
+    let max = 0;
+    for (const series of props.series) {
+      const limit = Math.min(series.values.length, count());
+      for (let index = 0; index < limit; index += 1) {
+        const value = series.values[index];
+        if (!Number.isFinite(value)) continue;
+        if (value < min) min = value;
+        if (value > max) max = value;
+      }
+    }
+    return max === min ? { min, max: min + 1 } : { min, max };
+  });
+
+  const ticks = createMemo(() =>
+    Array.from({ length: 5 }, (_, index) => bounds().min + ((bounds().max - bounds().min) * index) / 4),
+  );
+
+  const xAt = (index: number) => layout.left + (innerWidth() / Math.max(1, count())) * (index + 0.5);
+  const yAt = (value: number) =>
+    layout.top + innerHeight() * (1 - (value - bounds().min) / (bounds().max - bounds().min));
+
+  const band = () => innerWidth() / Math.max(1, count());
+  const groupWidth = () => band() * 0.72;
+  const barWidth = () => groupWidth() / Math.max(1, props.series.length);
+  const barX = (index: number, seriesIndex: number) =>
+    layout.left + index * band() + (band() - groupWidth()) / 2 + seriesIndex * barWidth();
+
+  // Show fewer category labels as the plot narrows so they never collide.
+  const labelStep = () => Math.max(1, Math.ceil(count() / Math.max(2, Math.floor(innerWidth() / 64))));
+
+  const linePoints = (series: ChartSeries) =>
+    series.values
+      .map((value, index) =>
+        index < count() && Number.isFinite(value) ? `${xAt(index)},${yAt(value)}` : null,
+      )
+      .filter((point): point is string => point !== null)
+      .join(" ");
+
+  return (
+    <figure class={`min-w-0 ${props.class ?? ""}`}>
+      <figcaption class="mb-2 min-w-0">
+        <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{props.title}</p>
+        <Show when={props.description}>
+          <p class="text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>
+        </Show>
+      </figcaption>
+      <Show
+        when={count() > 0}
+        fallback={
+          <p class="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+            No data to chart.
+          </p>
+        }
+      >
+        <div ref={container} class="w-full min-w-0">
+          <svg
+            width="100%"
+            height={height()}
+            viewBox={`0 0 ${width()} ${height()}`}
+            role="img"
+            aria-labelledby={titleId}
+            aria-describedby={descId}
+          >
+            <title id={titleId}>{props.title}</title>
+            <desc id={descId}>
+              {props.description ??
+                `${props.kind === "line" ? "Line" : "Bar"} chart with ${count()} categories and ${props.series.length} series.`}
+            </desc>
+            <g class="text-xs">
+              <For each={ticks()}>
+                {(tick) => (
+                  <g>
+                    <line
+                      x1={layout.left}
+                      x2={width() - layout.right}
+                      y1={yAt(tick)}
+                      y2={yAt(tick)}
+                      stroke="var(--aui-border)"
+                      stroke-width={1}
+                    />
+                    <text x={layout.left - 8} y={yAt(tick) + 3} text-anchor="end" class="fill-muted">
+                      {format(tick)}
+                    </text>
+                  </g>
+                )}
+              </For>
+
+              <Show when={props.kind === "bar"}>
+                <For each={props.series}>
+                  {(series, seriesIndex) => (
+                    <For each={props.labels}>
+                      {(_, index) => (
+                        <Show when={Number.isFinite(series.values[index()])}>
+                          <rect
+                            x={barX(index(), seriesIndex())}
+                            y={Math.min(yAt(series.values[index()]), yAt(0))}
+                            width={Math.max(1, barWidth() - 1.5)}
+                            height={Math.max(0, Math.abs(yAt(series.values[index()]) - yAt(0)))}
+                            rx={2}
+                            fill={colorFor(series, seriesIndex())}
+                          />
+                        </Show>
+                      )}
+                    </For>
+                  )}
+                </For>
+              </Show>
+
+              <Show when={props.kind === "line"}>
+                <For each={props.series}>
+                  {(series, seriesIndex) => (
+                    <>
+                      <polyline
+                        points={linePoints(series)}
+                        fill="none"
+                        stroke={colorFor(series, seriesIndex())}
+                        stroke-width={2}
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <For each={series.values}>
+                        {(value, index) => (
+                          <Show when={Number.isFinite(value) && index() < count()}>
+                            <circle cx={xAt(index())} cy={yAt(value)} r={2.5} fill={colorFor(series, seriesIndex())} />
+                          </Show>
+                        )}
+                      </For>
+                    </>
+                  )}
+                </For>
+              </Show>
+
+              <For each={props.labels}>
+                {(label, index) => (
+                  <Show when={index() % labelStep() === 0}>
+                    <text
+                      x={xAt(index())}
+                      y={layout.top + innerHeight() + 16}
+                      text-anchor="middle"
+                      class="fill-muted"
+                    >
+                      {label}
+                    </text>
+                  </Show>
+                )}
+              </For>
+
+              <Show when={props.yLabel}>
+                <text
+                  x={12}
+                  y={layout.top + innerHeight() / 2}
+                  transform={`rotate(-90 12 ${layout.top + innerHeight() / 2})`}
+                  text-anchor="middle"
+                  class="fill-muted"
+                >
+                  {props.yLabel}
+                </text>
+              </Show>
+              <Show when={props.xLabel}>
+                <text
+                  x={layout.left + innerWidth() / 2}
+                  y={height() - 4}
+                  text-anchor="middle"
+                  class="fill-muted"
+                >
+                  {props.xLabel}
+                </text>
+              </Show>
+            </g>
+          </svg>
+        </div>
+
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1" aria-label="Legend">
+          <For each={props.series}>
+            {(series, index) => (
+              <li class="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted">
+                <span
+                  class="h-2 w-2 shrink-0 rounded-sm"
+                  style={{ background: colorFor(series, index()) }}
+                  aria-hidden="true"
+                />
+                <span class="[overflow-wrap:anywhere]">{series.label}</span>
+              </li>
+            )}
+          </For>
+        </ul>
+
+        <table class="sr-only">
+          <caption>{props.title} data</caption>
+          <thead>
+            <tr>
+              <th scope="col">Label</th>
+              <For each={props.series}>{(series) => <th scope="col">{series.label}</th>}</For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.labels}>
+              {(label, index) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <For each={props.series}>
+                    {(series) => (
+                      <td>
+                        {Number.isFinite(series.values[index()]) ? format(series.values[index()]) : "—"}
+                      </td>
+                    )}
+                  </For>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </Show>
+    </figure>
+  );
+}

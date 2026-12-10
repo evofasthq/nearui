@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nearui theme tokens",
+  "description": "Generated from tokens.css by scripts/generate-theme-schema.mjs. Do not edit by hand.",
+  "tokens": [
+    {
+      "name": "--aui-font",
+      "category": "type",
+      "type": "font",
+      "light": "\"Geist Variable\"",
+      "dark": null
+    },
+    {
+      "name": "--aui-font-mono",
+      "category": "type",
+      "type": "font",
+      "light": "\"Geist Mono Variable\"",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-xs",
+      "category": "type",
+      "type": "length",
+      "light": "11px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-sm",
+      "category": "type",
+      "type": "length",
+      "light": "12px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-base",
+      "category": "type",
+      "type": "length",
+      "light": "13px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-md",
+      "category": "type",
+      "type": "length",
+      "light": "14px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-lg",
+      "category": "type",
+      "type": "length",
+      "light": "16px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-xl",
+      "category": "type",
+      "type": "length",
+      "light": "20px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-2xl",
+      "category": "type",
+      "type": "length",
+      "light": "24px",
+      "dark": null
+    },
+    {
+      "name": "--aui-text-3xl",
+      "category": "type",
+      "type": "length",
+      "light": "30px",
+      "dark": null
+    },
+    {
+      "name": "--aui-ink",
+      "category": "text",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.88)",
+      "dark": "rgba(255, 255, 255, 0.9)"
+    },
+    {
+      "name": "--aui-muted",
+      "category": "text",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.62)",
+      "dark": "rgba(255, 255, 255, 0.62)"
+    },
+    {
+      "name": "--aui-placeholder",
+      "category": "text",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.56)",
+      "dark": "rgba(255, 255, 255, 0.5)"
+    },
+    {
+      "name": "--aui-surface",
+      "category": "surface",
+      "type": "color",
+      "light": "#ffffff",
+      "dark": "#1c1c1e"
+    },
+    {
+      "name": "--aui-subtle",
+      "category": "surface",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.03)",
+      "dark": "rgba(255, 255, 255, 0.04)"
+    },
+    {
+      "name": "--aui-overlay",
+      "category": "surface",
+      "type": "color",
+      "light": "#ffffff",
+      "dark": "#1c1c1e"
+    },
+    {
+      "name": "--aui-backdrop",
+      "category": "surface",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.4)",
+      "dark": "rgba(0, 0, 0, 0.55)"
+    },
+    {
+      "name": "--aui-page",
+      "category": "surface",
+      "type": "string",
+      "light": "var(--aui-surface)",
+      "dark": null
+    },
+    {
+      "name": "--aui-blur",
+      "category": "surface",
+      "type": "length",
+      "light": "0px",
+      "dark": null
+    },
+    {
+      "name": "--aui-border",
+      "category": "border",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.08)",
+      "dark": "rgba(255, 255, 255, 0.08)"
+    },
+    {
+      "name": "--aui-border-strong",
+      "category": "border",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.13)",
+      "dark": "rgba(255, 255, 255, 0.16)"
+    },
+    {
+      "name": "--aui-control-border",
+      "category": "border",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.5)",
+      "dark": "rgba(255, 255, 255, 0.5)"
+    },
+    {
+      "name": "--aui-primary",
+      "category": "action",
+      "type": "color",
+      "light": "rgba(0, 0, 0, 0.88)",
+      "dark": "rgba(255, 255, 255, 0.92)"
+    },
+    {
+      "name": "--aui-on-primary",
+      "category": "action",
+      "type": "color",
+      "light": "#ffffff",
+      "dark": "#161618"
+    },
+    {
+      "name": "--aui-focus",
+      "category": "action",
+      "type": "color",
+      "light": "rgba(0, 96, 226, 0.7)",
+      "dark": "rgba(77, 141, 255, 0.8)"
+    },
+    {
+      "name": "--aui-danger",
+      "category": "status",
+      "type": "color",
+      "light": "#c4320a",
+      "dark": "#ff8a7a"
+    },
+    {
+      "name": "--aui-danger-soft",
+      "category": "status",
+      "type": "color",
+      "light": "rgba(240, 68, 56, 0.1)",
+      "dark": "rgba(255, 107, 95, 0.14)"
+    },
+    {
+      "name": "--aui-warning",
+      "category": "status",
+      "type": "color",
+      "light": "#955000",
+      "dark": "#ffc06a"
+    },
+    {
+      "name": "--aui-warning-soft",
+      "category": "status",
+      "type": "color",
+      "light": "rgba(242, 138, 46, 0.12)",
+      "dark": "rgba(255, 176, 76, 0.14)"
+    },
+    {
+      "name": "--aui-success",
+      "category": "status",
+      "type": "color",
+      "light": "#176f40",
+      "dark": "#5fd08f"
+    },
+    {
+      "name": "--aui-success-soft",
+      "category": "status",
+      "type": "color",
+      "light": "rgba(95, 200, 138, 0.14)",
+      "dark": "rgba(95, 208, 143, 0.16)"
+    },
+    {
+      "name": "--aui-info",
+      "category": "status",
+      "type": "color",
+      "light": "#0066cc",
+      "dark": "#4fb0fe"
+    },
+    {
+      "name": "--aui-info-soft",
+      "category": "status",
+      "type": "color",
+      "light": "rgba(1, 144, 254, 0.1)",
+      "dark": "rgba(79, 176, 254, 0.14)"
+    },
+    {
+      "name": "--aui-blue",
+      "category": "palette",
+      "type": "color",
+      "light": "#0190fe",
+      "dark": null
+    },
+    {
+      "name": "--aui-green",
+      "category": "palette",
+      "type": "color",
+      "light": "#5fc88a",
+      "dark": null
+    },
+    {
+      "name": "--aui-amber",
+      "category": "palette",
+      "type": "color",
+      "light": "#e8b000",
+      "dark": null
+    },
+    {
+      "name": "--aui-orange",
+      "category": "palette",
+      "type": "color",
+      "light": "#f28a2e",
+      "dark": null
+    },
+    {
+      "name": "--aui-red",
+      "category": "palette",
+      "type": "color",
+      "light": "#f04438",
+      "dark": null
+    },
+    {
+      "name": "--aui-pink",
+      "category": "palette",
+      "type": "color",
+      "light": "#ee3e9e",
+      "dark": null
+    },
+    {
+      "name": "--aui-purple",
+      "category": "palette",
+      "type": "color",
+      "light": "#a651f0",
+      "dark": null
+    },
+    {
+      "name": "--aui-teal",
+      "category": "palette",
+      "type": "color",
+      "light": "#13b3a0",
+      "dark": null
+    },
+    {
+      "name": "--aui-cyan",
+      "category": "palette",
+      "type": "color",
+      "light": "#14b3f0",
+      "dark": null
+    },
+    {
+      "name": "--aui-radius-sm",
+      "category": "radius",
+      "type": "length",
+      "light": "5px",
+      "dark": null
+    },
+    {
+      "name": "--aui-radius",
+      "category": "radius",
+      "type": "length",
+      "light": "7px",
+      "dark": null
+    },
+    {
+      "name": "--aui-radius-lg",
+      "category": "radius",
+      "type": "length",
+      "light": "10px",
+      "dark": null
+    },
+    {
+      "name": "--aui-shadow-card",
+      "category": "shadow",
+      "type": "shadow",
+      "light": "0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+      "dark": "0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4)"
+    },
+    {
+      "name": "--aui-shadow-popover",
+      "category": "shadow",
+      "type": "shadow",
+      "light": "0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06)",
+      "dark": "0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6)"
+    },
+    {
+      "name": "--aui-shadow-pressed",
+      "category": "shadow",
+      "type": "shadow",
+      "light": "inset 0 1px 2px rgba(0, 0, 0, 0.08)",
+      "dark": "inset 0 1px 2px rgba(255, 255, 255, 0.14)"
+    },
+    {
+      "name": "--aui-space-2",
+      "category": "spacing",
+      "type": "length",
+      "light": "2px",
+      "dark": null
+    },
+    {
+      "name": "--aui-space-4",
+      "category": "spacing",
+      "type": "length",
+      "light": "4px",
+      "dark": null
+    },
+    {
+      "name": "--aui-space-6",
+      "category": "spacing",
+      "type": "length",
+      "light": "6px",
+      "dark": null
+    },
+    {
+      "name": "--aui-space-8",
+      "category": "spacing",
+      "type": "length",
+      "light": "8px",
+      "dark": null
+    },
+    {
+      "name": "--aui-space-12",
+      "category": "spacing",
+      "type": "length",
+      "light": "12px",
+      "dark": null
+    },
+    {
+      "name": "--aui-space-16",
+      "category": "spacing",
+      "type": "length",
+      "light": "16px",
+      "dark": null
+    },
+    {
+      "name": "--aui-space-24",
+      "category": "spacing",
+      "type": "length",
+      "light": "24px",
+      "dark": null
+    },
+    {
+      "name": "--aui-control-sm",
+      "category": "spacing",
+      "type": "length",
+      "light": "24px",
+      "dark": null
+    },
+    {
+      "name": "--aui-control",
+      "category": "spacing",
+      "type": "length",
+      "light": "28px",
+      "dark": null
+    },
+    {
+      "name": "--aui-control-lg",
+      "category": "spacing",
+      "type": "length",
+      "light": "32px",
+      "dark": null
+    },
+    {
+      "name": "--aui-ease",
+      "category": "motion",
+      "type": "easing",
+      "light": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "dark": null
+    },
+    {
+      "name": "--aui-spring",
+      "category": "motion",
+      "type": "easing",
+      "light": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "dark": null
+    },
+    {
+      "name": "--aui-duration-instant",
+      "category": "motion",
+      "type": "time",
+      "light": "120ms",
+      "dark": null
+    },
+    {
+      "name": "--aui-duration-quick",
+      "category": "motion",
+      "type": "time",
+      "light": "160ms",
+      "dark": null
+    },
+    {
+      "name": "--aui-duration-standard",
+      "category": "motion",
+      "type": "time",
+      "light": "220ms",
+      "dark": null
+    },
+    {
+      "name": "--aui-duration-calm",
+      "category": "motion",
+      "type": "time",
+      "light": "320ms",
+      "dark": null
+    },
+    {
+      "name": "--aui-duration-slow",
+      "category": "motion",
+      "type": "time",
+      "light": "420ms",
+      "dark": null
+    },
+    {
+      "name": "--aui-focus-width",
+      "category": "focus",
+      "type": "length",
+      "light": "2px",
+      "dark": null
+    },
+    {
+      "name": "--aui-focus-offset",
+      "category": "focus",
+      "type": "length",
+      "light": "2px",
+      "dark": null
+    },
+    {
+      "name": "--aui-on-danger",
+      "category": "other",
+      "type": "color",
+      "light": "#ffffff",
+      "dark": "#161618"
+    }
+  ]
+}

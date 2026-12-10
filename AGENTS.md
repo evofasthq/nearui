@@ -2,6 +2,30 @@
 
 Solid 2.0 (`solid-js@^2.0.5`, `@solidjs/web@^2.0.5`) + Vite 8 + Tailwind CSS v4 (`tailwindcss@^4.3.5`, `@tailwindcss/vite`). CSS-first config: theme tokens live in `src/design/tokens.css`, mapped to Tailwind namespaces via `@theme` in `src/styles/app.css` (`bg-surface`, `text-muted`, `border-border`, …). Per-component CSS files under `src/components/` sit beside Tailwind utilities; don't re-declare tokens in `app.css`.
 
+## Monorepo target (RFC-0001, Fase 0)
+
+Roadmap: [`docs/rfc/RFC-0001-monorepo-fase-0.md`](docs/rfc/RFC-0001-monorepo-fase-0.md). Fase 0 mengekstrak fondasi bersama sebelum framework baru ditulis; jangan memulai package framework sebelum `tokens` + `core` + spec berdiri. Fase 0a, 0b, dan 1 selesai (2026-12-10; publish npm menunggu kredensial pemilik): situs tinggal di `apps/docs/src/`, playground di `apps/playground/`, token/core di `packages/`. File lama di root sudah dihapus; shim kompatibilitas Fase 0a ikut terhapus bersama pemindahan.
+
+Target layout (npm workspaces, root tetap private):
+
+```
+packages/tokens/        @nearui/tokens — tokens.css, dark.css, tailwind-theme.css, template.css, theme.schema.json
+packages/core/          @nearui/core — TS murni: ansi, format, context-usage, clipboard, questions, types
+packages/solid/         @nearui/solid — implementasi referensi (Fase 1 publishable), lalu react/vue/svelte
+apps/docs/              situs dokumentasi (src/ hari ini)
+apps/playground/        editor token live gaya tweakcn, ekspor template.css
+docs/specs/             spec per komponen: props, state, keyboard, a11y, fixture
+```
+
+Package boundaries (one-way: `tokens`/`core` → framework packages; never reverse, never framework-to-framework):
+
+- **`@nearui/tokens` is the only place token values are declared.** A component reads `var(--aui-*)`, never a literal. `tailwind-theme.css` (`@theme` mapping) lives here too; do not re-declare tokens in `app.css` or in components. `template.css` is the user-copyable override layer (shadcn-style): defaults ship in `tokens.css`, user values in their copy of `template.css` win by cascade. Font tokens keep no fallback: the host app provides `--aui-font` and `--aui-font-mono`.
+- **`theme.schema.json` is generated from `tokens.css`.** Never hand-edit it. Playground and future CLI read it; a token change without regenerating is drift. `src/design/tokens.ts` is the docs-data predecessor and is retired once generation runs.
+- **`@nearui/core` imports no framework.** No `solid-js`, `react`, `vue`, or `svelte` in core, and no DOM except `clipboard.ts`, which returns a boolean. `reasoning/utils.ts` stays Solid-side as-is (it uses `createSignal`); split pure logic into core only when a framework port actually needs it.
+- **Framework packages carry presentation + wiring only.** No duplicated core logic, no literal colors or spacing. Complex primitives (dialog, select, menu, popover, tooltip) sit on the per-framework headless library (Kobalte/Radix/Reka/Bits); do not reimplement overlay behavior from scratch.
+- **Specs in `docs/specs/` are the source of truth when implementations diverge.** Change behavior in the spec first, then each framework package. Fixtures are shared across docs, playground, and tests.
+- **Publishing is npm, scope `@nearui`** (`@nearui/tokens`, `@nearui/core`, `@nearui/solid`, later `react`/`vue`/`svelte`). Library build is separate from the docs site build (`vite build` today produces the showcase, not a bundle). Changing or removing a token name/value is a breaking change for `template.css` users: bump `@nearui/tokens` accordingly. The porting order and subset (chat/AI components + core primitives first, React second framework) are fixed in the RFC; do not port all 72 primitives to every framework by default.
+
 ## Solid 2.0
 
 This project uses Solid 2.0 (`solid-js` 2.x with `@solidjs/web`). Components run once;

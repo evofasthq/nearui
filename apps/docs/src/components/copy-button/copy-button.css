@@ -1,0 +1,92 @@
+/* Copy affordance shared by CodeBlock and ToolCall. */
+.ds-copy-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aui-space-4);
+  height: var(--aui-control-sm);
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--aui-radius-sm);
+  background: transparent;
+  color: var(--aui-muted);
+  font-family: var(--aui-font);
+  font-size: var(--aui-text-sm);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--aui-duration-instant) var(--aui-ease),
+    background-color var(--aui-duration-instant) var(--aui-ease),
+    scale var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-copy-button:not(:disabled):active {
+  scale: 0.95;
+}
+
+.ds-copy-button:hover {
+  background: color-mix(in srgb, var(--aui-ink) 6%, transparent);
+  color: var(--aui-ink);
+}
+
+.ds-copy-button:focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: 1px;
+}
+
+.ds-copy-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.ds-copy-button[data-state="copied"] {
+  color: var(--aui-success);
+}
+
+.ds-copy-button[data-state="error"] {
+  color: var(--aui-danger);
+}
+
+.ds-copy-button[data-icon-only="true"] {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+
+.ds-copy-button__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.ds-copy-button__label {
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-copy-button__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .ds-copy-button[data-icon-only="true"] {
+    width: var(--aui-control-sm);
+    height: var(--aui-control-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-copy-button {
+    transition: none;
+  }
+  .ds-copy-button:not(:disabled):active {
+    scale: 1;
+  }
+}

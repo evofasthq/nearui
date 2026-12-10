@@ -1,0 +1,45 @@
+/*
+ * Dark values only (@nearui/tokens/dark.css).
+ *
+ * Split out of tokens.css so hosts can layer modes themselves. Import after
+ * tokens.css (or instead of its .dark block) and toggle with .dark or
+ * [data-theme="dark"]. In the full tokens.css this block already lives
+ * inline; importing both is harmless because later equal-specificity rules win.
+ */
+
+  .dark,
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --aui-ink: rgba(255, 255, 255, 0.9);
+    --aui-muted: rgba(255, 255, 255, 0.62);
+    --aui-placeholder: rgba(255, 255, 255, 0.5);
+
+    --aui-surface: #1c1c1e;
+    --aui-subtle: rgba(255, 255, 255, 0.04);
+    --aui-overlay: #1c1c1e;
+    --aui-backdrop: rgba(0, 0, 0, 0.55);
+
+    --aui-border: rgba(255, 255, 255, 0.08);
+    --aui-border-strong: rgba(255, 255, 255, 0.16);
+    --aui-control-border: rgba(255, 255, 255, 0.5);
+
+    --aui-primary: rgba(255, 255, 255, 0.92);
+    --aui-on-primary: #161618;
+    --aui-focus: rgba(77, 141, 255, 0.8);
+
+    --aui-danger: #ff8a7a;
+    --aui-on-danger: #161618;
+    --aui-danger-soft: rgba(255, 107, 95, 0.14);
+    --aui-warning: #ffc06a;
+    --aui-warning-soft: rgba(255, 176, 76, 0.14);
+    --aui-success: #5fd08f;
+    --aui-success-soft: rgba(95, 208, 143, 0.16);
+    --aui-info: #4fb0fe;
+    --aui-info-soft: rgba(79, 176, 254, 0.14);
+
+    --aui-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --aui-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+      0 12px 28px -10px rgba(0, 0, 0, 0.6);
+    --aui-shadow-pressed: inset 0 1px 2px rgba(255, 255, 255, 0.14);
+  }

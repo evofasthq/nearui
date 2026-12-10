@@ -1,0 +1,90 @@
+.ds-slider {
+  appearance: none;
+  background: transparent;
+}
+
+.ds-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--aui-primary) var(--ds-slider-fill, 0%),
+    var(--aui-subtle) var(--ds-slider-fill, 0%)
+  );
+}
+
+.ds-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--aui-subtle);
+}
+
+.ds-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--aui-primary);
+}
+
+.ds-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 1px solid var(--aui-border-strong);
+  border-radius: 50%;
+  background: var(--aui-surface);
+  box-shadow: var(--aui-shadow-card);
+  transition:
+    scale var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease),
+    border-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--aui-border-strong);
+  border-radius: 50%;
+  background: var(--aui-surface);
+  box-shadow: var(--aui-shadow-card);
+  transition:
+    scale var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease),
+    border-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-slider:not(:disabled):hover::-webkit-slider-thumb {
+  scale: 1.12;
+  box-shadow: var(--aui-shadow-popover);
+}
+
+.ds-slider:not(:disabled):hover::-moz-range-thumb {
+  scale: 1.12;
+  box-shadow: var(--aui-shadow-popover);
+}
+
+.ds-slider:not(:disabled):active::-webkit-slider-thumb {
+  scale: 1.05;
+}
+
+.ds-slider:not(:disabled):active::-moz-range-thumb {
+  scale: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-slider::-webkit-slider-thumb,
+  .ds-slider::-moz-range-thumb {
+    transition: none;
+  }
+  .ds-slider:not(:disabled):hover::-webkit-slider-thumb,
+  .ds-slider:not(:disabled):hover::-moz-range-thumb,
+  .ds-slider:not(:disabled):active::-webkit-slider-thumb,
+  .ds-slider:not(:disabled):active::-moz-range-thumb {
+    scale: 1;
+  }
+}
+
+.ds-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

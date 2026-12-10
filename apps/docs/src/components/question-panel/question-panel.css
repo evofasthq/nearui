@@ -1,0 +1,205 @@
+/* QuestionPanel: parked agent question above the composer. The shell follows
+   the repo card convention (neutral border, surface fill); a picked choice
+   uses --aui-primary like the repo radio/checkbox controls. Green is kept
+   only for the answered tick, which marks a completed state. */
+
+.ds-question-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-12);
+  border: 1px solid var(--aui-border);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface);
+  padding: var(--aui-space-12) 14px;
+}
+
+.ds-question-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-8);
+}
+
+.ds-question-panel__head-icon {
+  flex: none;
+  color: var(--aui-muted);
+}
+
+.ds-question-panel__head-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--aui-text-sm);
+  font-weight: 500;
+  color: var(--aui-muted);
+}
+
+.ds-question-panel__mode {
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-subtle);
+  padding: 1px var(--aui-space-4);
+  font-family: var(--aui-font-mono);
+  font-size: 9px;
+  color: var(--aui-muted);
+}
+
+.ds-question-panel__count {
+  flex: none;
+  font-family: var(--aui-font-mono);
+  font-size: 10px;
+  color: var(--aui-muted);
+}
+
+.ds-question-panel__ticks {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--aui-space-4);
+}
+
+.ds-question-panel__tick {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--aui-border-strong);
+  transition: background-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-question-panel__tick--answered {
+  background: var(--aui-success);
+}
+
+.ds-question-panel__tick--current {
+  background: color-mix(in srgb, var(--aui-ink) 55%, transparent);
+}
+
+.ds-question-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-6);
+}
+
+.ds-question-panel__prompt {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--aui-ink);
+}
+
+.ds-question-panel__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-4);
+}
+
+.ds-question-panel__choice {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: var(--aui-space-8);
+  border: 1px solid var(--aui-border);
+  border-radius: var(--aui-radius);
+  background: transparent;
+  padding: var(--aui-space-6) var(--aui-space-8);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--aui-duration-instant) var(--aui-ease),
+    background-color var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-question-panel__choice:hover {
+  border-color: var(--aui-border-strong);
+  background: color-mix(in srgb, var(--aui-subtle) 60%, transparent);
+}
+
+.ds-question-panel__choice:focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: calc(var(--aui-focus-offset) * -1);
+}
+
+.ds-question-panel__choice--picked {
+  border-color: var(--aui-border-strong);
+  background: var(--aui-subtle);
+}
+
+.ds-question-panel__marker {
+  display: flex;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  border: 1px solid var(--aui-control-border);
+  background: var(--aui-surface);
+}
+
+.ds-question-panel__marker--square {
+  border-radius: 3px;
+}
+
+.ds-question-panel__marker--round {
+  border-radius: 999px;
+}
+
+.ds-question-panel__marker--picked {
+  border-color: var(--aui-primary);
+  background: var(--aui-primary);
+}
+
+.ds-question-panel__choice-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-question-panel__choice-label {
+  font-size: var(--aui-text-sm);
+  line-height: 1.35;
+  color: var(--aui-muted);
+}
+
+.ds-question-panel__choice--picked .ds-question-panel__choice-label {
+  color: var(--aui-ink);
+}
+
+.ds-question-panel__choice-description {
+  font-size: var(--aui-text-xs);
+  line-height: 1.4;
+  color: var(--aui-placeholder);
+}
+
+.ds-question-panel__notes {
+  height: var(--aui-control-lg);
+  border-radius: var(--aui-radius);
+  background: var(--aui-overlay);
+}
+
+.ds-question-panel__notes:focus-within {
+  border-color: var(--aui-focus);
+}
+
+.ds-question-panel__notes-input {
+  padding: 0 var(--aui-space-8);
+  font-size: 11.5px;
+}
+
+.ds-question-panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-6);
+}
+
+.ds-question-panel__foot-button {
+  height: 28px;
+  font-size: 11.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-question-panel__choice,
+  .ds-question-panel__tick {
+    transition: none;
+  }
+}

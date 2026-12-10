@@ -1,0 +1,43 @@
+.ds-radio {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--aui-control-border);
+  border-radius: 50%;
+  background: var(--aui-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--aui-duration-instant) var(--aui-ease),
+    border-color var(--aui-duration-instant) var(--aui-ease),
+    box-shadow var(--aui-duration-instant) var(--aui-ease),
+    scale var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-radio:not(:disabled):hover {
+  border-color: var(--aui-border-strong);
+}
+
+.ds-radio:not(:disabled):active {
+  scale: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-radio {
+    transition-duration: 1ms;
+  }
+  .ds-radio:not(:disabled):active {
+    scale: 1;
+  }
+}
+
+.ds-radio:checked {
+  border-color: var(--aui-primary);
+  background-color: var(--aui-primary);
+  box-shadow: inset 0 0 0 4px var(--aui-surface);
+}
+
+.ds-radio:disabled {
+  cursor: not-allowed;
+}

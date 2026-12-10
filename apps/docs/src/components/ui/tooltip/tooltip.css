@@ -1,0 +1,54 @@
+.ds-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.ds-tooltip-panel {
+  position: fixed;
+  z-index: 50;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 4px 8px;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-ink);
+  color: var(--aui-surface);
+  font-size: var(--aui-text-sm);
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--aui-duration-instant) var(--aui-ease),
+    translate var(--aui-duration-instant) var(--aui-ease);
+}
+
+.ds-tooltip-panel[data-side="top"] {
+  translate: 0 2px;
+}
+
+.ds-tooltip-panel[data-side="bottom"] {
+  translate: 0 -2px;
+}
+
+.ds-tooltip-panel[data-side="left"] {
+  translate: 2px 0;
+}
+
+.ds-tooltip-panel[data-side="right"] {
+  translate: -2px 0;
+}
+
+.ds-tooltip-panel[data-ready="true"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tooltip-panel {
+    transition: none;
+    translate: 0 0;
+  }
+}

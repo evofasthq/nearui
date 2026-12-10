@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "../../../packages/tokens/tokens.css";
+@import "../../../packages/tokens/tailwind-theme.css";
+
+@source "../../../packages/solid/src";
+
+@layer base {
+  body {
+    background-color: var(--aui-page);
+    color: var(--aui-ink);
+    font-family: var(--aui-font);
+    font-size: var(--aui-text-base);
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Compact token editor rows: nearui TextField at sidebar density. The
+   name (label) and current value (hint) come from TextField itself; the
+   swatch stays a native color input because nearui has no row-sized
+   color picker yet. */
+@layer components {
+  .token-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem;
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-lg);
+    background-color: var(--aui-surface);
+    padding: 0.5rem;
+  }
+
+  .token-row label {
+    font-family: var(--aui-font-mono);
+    font-size: var(--aui-text-xs);
+  }
+
+  .token-row input:not([type="color"]) {
+    font-family: var(--aui-font-mono);
+    font-size: var(--aui-text-xs);
+    height: 1.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .token-row p {
+    font-family: var(--aui-font-mono);
+    font-size: var(--aui-text-xs);
+    line-height: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .token-swatch {
+    width: 2.25rem;
+    height: 1.75rem;
+    cursor: pointer;
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-sm);
+    background-color: var(--aui-surface);
+    padding: 0.125rem;
+  }
+}

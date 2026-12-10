@@ -1,0 +1,28 @@
+{
+  "name": "@nearui/tokens",
+  "version": "0.0.0-alpha.0",
+  "private": false,
+  "type": "module",
+  "description": "Design tokens for nearui: --aui-* CSS custom properties (light/dark/visual styles), Tailwind v4 theme mapping, user template, and generated theme schema.",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./dark.css": "./dark.css",
+    "./tailwind-theme.css": "./tailwind-theme.css",
+    "./template.css": "./template.css",
+    "./theme.schema.json": "./theme.schema.json",
+    ".": "./index.ts"
+  },
+  "types": "./index.ts",
+  "files": [
+    "tokens.css",
+    "dark.css",
+    "tailwind-theme.css",
+    "template.css",
+    "theme.schema.json",
+    "index.ts",
+    "scripts/generate-theme-schema.mjs"
+  ],
+  "scripts": {
+    "generate:schema": "node scripts/generate-theme-schema.mjs"
+  }
+}
