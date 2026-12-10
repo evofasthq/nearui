@@ -1,0 +1,11 @@
+# nearui
+
+> nearui is an alpha UI library for Solid 2, with shared design tokens and framework-independent utilities. React and Vue packages are planned; Astro integration is not currently supported.
+
+## Documentation
+
+- [Installation and theming](./ai/guide.md): package setup, Solid 2, Tailwind v4, customization and version caveats.
+- [API reference index](./ai/api.md): public exports, component types and behavioral specifications.
+- [Source repository](https://github.com/evofasthq/nearui): manifests, implementation and release information.
+
+The guides describe the repository's current source, which may be newer than the npm alpha release. Check installed versions before using an API.

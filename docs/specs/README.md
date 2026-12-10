@@ -4,27 +4,32 @@ Source of truth for behavior when framework implementations diverge.
 Change behavior here first, then update each framework package.
 Defined in `docs/rfc/RFC-0001-monorepo-fase-0.md` section 4.3.
 
-## Scope (Fase 0 subset)
+## Scope
 
 Chat/AI components (the nearui differentiator) plus core primitives:
 
 | Spec | Implementation (Solid reference) | Shared logic |
 | --- | --- | --- |
-| [button](button.md) | `src/components/ui/button/Button.tsx` | — |
-| [text-field](text-field.md) | `src/components/ui/text-field/TextField.tsx` | — |
-| [select](select.md) | `src/components/ui/select/Select.tsx` | — |
-| [dialog](dialog.md) | `src/components/ui/dialog/Dialog.tsx` | headless per framework |
-| [tabs](tabs.md) | `src/components/ui/tabs/Tabs.tsx` | — |
-| [tooltip](tooltip.md) | `src/components/ui/tooltip/Tooltip.tsx` | headless per framework |
-| [chat-composer](chat-composer.md) | `src/components/chat-composer/` | — |
-| [conversation](conversation.md) | `src/components/conversation/` | — |
-| [code-block](code-block.md) | `src/components/code-block/` | `@nearui/core` clipboard |
-| [tool-call](tool-call.md) | `src/components/tool-call/` | `@nearui/core` clipboard |
-| [reasoning](reasoning.md) | `src/components/reasoning/` | — |
-| [terminal](terminal.md) | `src/components/terminal/` | `@nearui/core` `parseAnsi` |
-| [context-meter](context-meter.md) | `src/components/context-meter/` | `@nearui/core` context accounting |
-| [question-panel](question-panel.md) | `src/components/question-panel/` | `@nearui/core` questionnaire drafts |
-| [snippet](snippet.md) | `src/components/snippet/` | `@nearui/core` clipboard |
+| [button](button.md) | `packages/solid/src/ui/button/Button.tsx` | — |
+| [card](card.md) | `packages/solid/src/ui/card/Card.tsx` | — |
+| [text-field](text-field.md) | `packages/solid/src/ui/text-field/TextField.tsx` | — |
+| [select](select.md) | `packages/solid/src/ui/select/Select.tsx` | — |
+| [dialog](dialog.md) | `packages/solid/src/ui/dialog/Dialog.tsx` | — |
+| [tabs](tabs.md) | `packages/solid/src/ui/tabs/Tabs.tsx` | — |
+| [tooltip](tooltip.md) | `packages/solid/src/ui/tooltip/Tooltip.tsx` | — |
+| [chat-composer](chat-composer.md) | `packages/solid/src/chat-composer/` | — |
+| [conversation](conversation.md) | `packages/solid/src/conversation/` | — |
+| [code-block](code-block.md) | `packages/solid/src/code-block/` | `@nearui/core` clipboard |
+| [tool-call](tool-call.md) | `packages/solid/src/tool-call/` | `@nearui/core` clipboard |
+| [reasoning](reasoning.md) | `packages/solid/src/reasoning/` | — |
+| [terminal](terminal.md) | `packages/solid/src/terminal/` | `@nearui/core` `parseAnsi` |
+| [context-meter](context-meter.md) | `packages/solid/src/context-meter/` | `@nearui/core` context accounting |
+| [question-panel](question-panel.md) | `packages/solid/src/question-panel/` | `@nearui/core` questionnaire drafts |
+| [snippet](snippet.md) | `packages/solid/src/snippet/` | `@nearui/core` clipboard |
+
+The Solid reference implements dialog and tooltip without a headless
+dependency. RFC-0001 section 4.4 expects framework ports of these
+primitives to use that framework's headless library.
 
 ## Shared rules (all components)
 
@@ -39,8 +44,9 @@ Chat/AI components (the nearui differentiator) plus core primitives:
 - **Keyboard.** Every interactive element reachable by Tab; Escape
   closes overlays; arrow keys where the pattern calls for them (Tabs,
   Select, menus). Focus is never lost to `body` on close.
-- **Fixtures.** Demo data is shared across docs, playground, and
-  tests. A behavior change updates the fixture and this spec together.
+- **Fixtures.** Demo data lives with the docs demo or page that renders
+  it, not in a shared fixture consumed by docs, playground, and tests.
+  A behavior change updates that demo and this spec together.
 - **Reduced motion.** Motion tokens (`--aui-duration-*`, `--aui-ease`,
   `--aui-spring`) drive transitions; nothing animates without respecting
   `prefers-reduced-motion` where the reference implementation does.

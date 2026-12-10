@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="public/icon.svg" width="72" alt="nearui logo" />
+  <img src="apps/docs/public/icon.svg" width="72" alt="nearui logo" />
 </p>
 
 <h1 align="center">nearui</h1>
 
 <p align="center">
-  UI library untuk <strong>Solid 2.0</strong> + <strong>Tailwind CSS v4</strong>, dibangun di atas design token CSS-first (<code>--aui-*</code>) — dengan situs dokumentasi interaktif sebagai showcase.
+  Library komponen UI multi-framework berbasis design token bersama. Implementasi referensi saat ini memakai <strong>Solid 2.0</strong> dan <strong>Tailwind CSS v4</strong>.
 </p>
 
   <a href="#memulai">Memulai</a> ·
@@ -20,19 +20,21 @@
 
 ## Ringkasan
 
-**nearui** adalah library komponen UI untuk aplikasi Solid, mencakup primitif umum (button, form, overlay, navigasi, data display) dan komponen khusus chat/AI (composer, conversation, reasoning, tool call, terminal, context meter).
+**nearui** ditujukan sebagai library komponen UI untuk berbagai framework, mencakup primitif umum dan komponen khusus chat/AI. Saat ini implementasi yang tersedia adalah Solid 2; React, Vue, Svelte, dan dukungan Astro ada dalam roadmap, belum merupakan package atau integrasi yang tersedia.
 
-Semua nilai visual — warna, tipografi, radius, bayangan, spacing, motion — adalah **kontrak token** di [`src/design/tokens.css`](src/design/tokens.css). Komponen membaca token `--aui-*`, tidak pernah literal. Token yang sama dipetakan ke namespace Tailwind v4 di [`src/styles/app.css`](src/styles/app.css), sehingga utility seperti `bg-surface`, `text-muted`, `border-border`, dan `shadow-popover` memakai nilai token yang sama.
+Token CSS didefinisikan di [`packages/tokens/tokens.css`](packages/tokens/tokens.css) dan dipetakan ke Tailwind v4 melalui [`packages/tokens/tailwind-theme.css`](packages/tokens/tailwind-theme.css).
 
-> **Status:** `@nearui/tokens`, `@nearui/core`, dan `@nearui/solid` tersedia sebagai workspace lokal. Publikasi npm masih menunggu kredensial pemilik scope `@nearui`.
+> **Status:** `@nearui/tokens`, `@nearui/core`, dan `@nearui/solid` tersedia di npm dengan dist-tag `alpha`. Solid 2 adalah implementasi framework yang tersedia saat ini.
 
 ## Fitur utama
 
-- **72 ekspor primitif** dari barrel [`src/components/ui/index.ts`](src/components/ui/index.ts) — actions, forms, feedback, disclosure, navigation, content, overlays, dan chat.
+- Primitif Solid diekspor dari [`packages/solid/src/ui/index.ts`](packages/solid/src/ui/index.ts).
 - **Komponen chat/AI** — `ChatComposer`, `Conversation`/`Message`, `CodeBlock`, `ToolCall`, `Reasoning`/`ChainOfThought`, `Snippet`, `Terminal`, `ContextMeter`, `QuestionPanel`.
-- **Design token CSS-first** — satu sumber kebenaran di `src/design/tokens.css`, dipetakan ke Tailwind via `@theme`. Tema terang/gelap cukup dengan class `.dark` (atau `data-theme="dark"`) di `<html>`; subtree bisa mengunci tema sendiri dengan `.light` / `[data-theme="light"]` (dan sebaliknya).
+- **Design token CSS-first** — sumber di `packages/tokens/tokens.css`, dipetakan ke Tailwind via `@theme`. Tema gelap menggunakan `.dark` atau `[data-theme="dark"]`.
 - **Dokumentasi interaktif** — setiap komponen punya halaman preview + contoh kode, lengkap dengan command palette (`Ctrl/⌘ + K`), pencarian, dan toggle terang/gelap.
 - **Solid 2.0 native** — props dibaca tanpa destructuring, `createEffect(compute, apply)`, store via draft setter. Detail aturan: [`AGENTS.md`](AGENTS.md) dan `node_modules/solid-js/CHEATSHEET.md`.
+
+Dokumentasi teks untuk AI: [`llms.txt`](apps/docs/public/llms.txt), [panduan instalasi](apps/docs/public/ai/guide.md), dan [indeks API](apps/docs/public/ai/api.md). File yang sama tersedia dari root situs docs tanpa JavaScript.
 
 ## Tech stack
 
@@ -129,7 +131,7 @@ Kemampuan meneruskan atribut native dan mengubah bagian internal berbeda menurut
 
 ## Komponen
 
-### Primitif UI — `src/components/ui/`
+### Primitif UI — `packages/solid/src/ui/`
 
 | Kelompok | Komponen |
 | --- | --- |
@@ -141,15 +143,15 @@ Kemampuan meneruskan atribut native dan mengubah bagian internal berbeda menurut
 | Overlays | `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `DropdownMenu`, `ContextMenu`, `Popover`, `Tooltip`, `HoverCard`, `Command`, `Direction`, `ScrollArea` |
 | Chat | `Message`, `Bubble`, `MessageScroller`, `Attachment`, `Marker`, `Trace`, `Questionnaire` |
 
-### Komponen chat/AI — `src/components/`
+### Komponen chat/AI — `packages/solid/src/`
 
-Di luar `ui/`, tiap komponen punya folder sendiri (komponen + CSS per komponen + halaman demo):
+Di luar `ui/`, tiap komponen punya folder sendiri:
 
 `chat-composer/` (`ChatComposer`, `Menu`) · `conversation/` (`Conversation`, `Message`) · `code-block/` · `tool-call/` · `reasoning/` (`Reasoning`, `ChainOfThought`) · `snippet/` · `terminal/` · `context-meter/` · `question-panel/` · `copy-button/` · `app-shell/` (`BrandMark`)
 
 ## Design system
 
-Nilai token didefinisikan sekali di [`src/design/tokens.css`](src/design/tokens.css) dan dipetakan ke utility Tailwind di [`src/styles/app.css`](src/styles/app.css) — jangan deklarasikan ulang token di `app.css` maupun di komponen.
+Nilai token berada di [`packages/tokens/tokens.css`](packages/tokens/tokens.css), dengan mapping Tailwind di [`packages/tokens/tailwind-theme.css`](packages/tokens/tailwind-theme.css).
 
 | Namespace token | Contoh utility | Halaman dokumentasi |
 | --- | --- | --- |
@@ -159,17 +161,17 @@ Nilai token didefinisikan sekali di [`src/design/tokens.css`](src/design/tokens.
 | Bayangan | `shadow-card`, `shadow-popover` | `#/design/shadows` |
 | Spacing, motion (`--aui-ease`, `--aui-spring`), fokus (`--aui-focus`), lapisan (z-index) | — | `#/design/spacing`, `#/design/motion`, `#/design/focus`, `#/design/layers` |
 
-Implementasi token yang benar selalu membaca `var(--aui-*)`; halaman-halaman di atas adalah referensi visualnya dan datanya dicerminkan di [`src/design/tokens.ts`](src/design/tokens.ts).
+Gunakan `var(--aui-*)` untuk membaca token. Metadata dan schema ada di [`packages/tokens/`](packages/tokens/).
 
-### Template token (rencana, RFC-0001 §5)
+### Template token (RFC-0001 §5)
 
-Mengikuti pola shadcn, nilai token akan bisa di-copy dan diubah tanpa menyentuh kode komponen:
+Nilai token dapat disalin dan diubah tanpa menyentuh kode komponen:
 
 - `tokens.css` pada `@nearui/tokens` memuat nilai default nearui (light di `:root`, dark di `.dark`).
 - `template.css` adalah salinan yang bisa di-copy user; nilai di dalamnya menimpa token yang sama lewat cascade, jadi tema kustom tidak membutuhkan fork library.
 - `theme.schema.json` (hasil generate dari `tokens.css`, jangan diedit manual) mendeskripsikan tiap token untuk dibaca playground dan CLI kelak.
 
-### Playground (rencana, RFC-0001 §6)
+### Playground (RFC-0001 §6)
 
 `apps/playground/` adalah editor token live gaya tweakcn (Fase 0b selesai): panel kontrol per token dari `theme.schema.json`, pratinjau langsung komponen Solid, toggle light/dark, preset bawaan, dan ekspor hasilnya sebagai `template.css` yang bisa di-copy. State disimpan di URL agar bisa dibagikan tanpa backend. Akun dan penyimpanan cloud di luar scope.
 
@@ -177,25 +179,18 @@ Mengikuti pola shadcn, nilai token akan bisa di-copy dan diubah tanpa menyentuh 
 
 ```
 apps/docs/src/
-  design/        shim ke @nearui/tokens (tokens.css + tokens.ts)
-  styles/        app.css docs; token store di packages/tokens/
-  styles/        app.css — @theme Tailwind v4, mapping token → utility
-  components/
-    ui/          72 primitif (barrel di ui/index.ts), CSS per komponen di sampingnya
-    chat-composer/ conversation/ code-block/ tool-call/ reasoning/
-    snippet/ terminal/ context-meter/ question-panel/ copy-button/
-    app-shell/   BrandMark untuk kerangka dokumentasi
-    docs/        Doc.tsx, ComponentReference.tsx — kerangka halaman dokumentasi
-  pages/         Overview + halaman token design system
-    primitives/  preview + contoh kode per primitif (Actions/Forms/Feedback/…)
-  lib/           utilitas bersama
+  design/        data design system untuk situs
+  styles/        CSS aplikasi docs
+  components/    preview, komponen docs, dan showcase
+  pages/         halaman dokumentasi dan preview komponen
   App.tsx        shell dokumentasi: routing hash, sidebar, command palette, toggle tema
   navigation.ts  peta rute dokumentasi
   index.tsx      entry: font, stylesheet, render
 packages/tokens/  @nearui/tokens: tokens.css, dark.css, tailwind-theme.css, template.css, theme.schema.json
 packages/core/    @nearui/core: logic TS murni + types
+packages/solid/   @nearui/solid: komponen, style entry, CLI tema
 apps/playground/ editor token (schema) + preview, ekspor template.css
-apps/docs/        situs dokumentasi (index.html, vite.config.ts, public/icon.svg)
+apps/docs/        situs dokumentasi dan file teks untuk agen di public/
 ```
 
 ## Roadmap monorepo
@@ -209,6 +204,7 @@ Rencana lengkap, batas package, dan gate tiap fase ada di [`docs/rfc/RFC-0001-mo
 | **1** | `@nearui/solid` publishable (build library terpisah dari situs docs, teruji via tarball), publish alpha `@nearui/tokens`, `@nearui/core`, `@nearui/solid` ke npm (scope `@nearui`) |
 | **2** | `@nearui/react` untuk subset komponen chat/AI (ChatComposer, Conversation, CodeBlock, ToolCall, Reasoning, Terminal, ContextMeter, QuestionPanel) + primitif inti (Button, TextField, Dialog, Select, Tabs, Tooltip) di atas headless library per framework |
 | **3** | `@nearui/vue` lalu `@nearui/svelte` mengikuti permintaan adopsi; bukan porting untuk 72 primitif ke semua framework |
+| **Astro** | Dukungan atau integrasi direncanakan; pendekatan dan urutannya belum ditetapkan. |
 
 Package framework hanya berisi presentasi dan wiring ke `@nearui/tokens` + `@nearui/core`. Perubahan nama atau nilai token adalah breaking change bagi pengguna `template.css`.
 
@@ -226,7 +222,7 @@ npm run check   # verifikasi tipe (tsc --noEmit)
 npm run build   # build produksi
 ```
 
-Token baru cukup ditambahkan di `src/design/tokens.css` lalu dipetakan di blok `@theme` `src/styles/app.css` bila perlu utility baru. Komponen baru di `src/components/ui/<nama>/` didaftarkan di barrel `src/components/ui/index.ts`, ditambahkan ke `PrimitiveId` + `primitiveNav` di [`src/pages/Primitives.tsx`](src/pages/Primitives.tsx), dan dibuatkan preview + contoh kodenya di `src/pages/primitives/`.
+Token baru ditambahkan di `packages/tokens/tokens.css`, dipetakan bila perlu di `packages/tokens/tailwind-theme.css`, lalu schema digenerasi dengan `npm run gen:schema`. Implementasi Solid berada di `packages/solid/src/`; dokumentasi dan preview berada di `apps/docs/src/`.
 
 ### Versi dan kompatibilitas
 
@@ -234,4 +230,4 @@ Lockfile atau versi tepat mengendalikan kapan update dipasang. Perubahan nama at
 
 ## Lisensi
 
-Belum ada berkas `LICENSE` di repo ini, dan paket masih `private`. Tambahkan lisensi sebelum mempublikasikan.
+Belum ada berkas `LICENSE` di repo ini; periksa lisensi sebelum menggunakan atau mendistribusikan package.
