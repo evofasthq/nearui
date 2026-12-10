@@ -23,40 +23,74 @@
   .token-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0.5rem;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
     border: 1px solid var(--aui-border);
     border-radius: var(--aui-radius-lg);
     background-color: var(--aui-surface);
     padding: 0.5rem;
   }
 
-  .token-row label {
-    font-family: var(--aui-font-mono);
-    font-size: var(--aui-text-xs);
-  }
-
-  .token-row input:not([type="color"]) {
-    font-family: var(--aui-font-mono);
-    font-size: var(--aui-text-xs);
-    height: 1.75rem;
-    padding-inline: 0.5rem;
-  }
-
-  .token-row p {
-    font-family: var(--aui-font-mono);
-    font-size: var(--aui-text-xs);
-    line-height: 1rem;
-    overflow-wrap: anywhere;
-  }
-
   .token-swatch {
-    width: 2.25rem;
-    height: 1.75rem;
+    grid-column: 2;
+    grid-row: 2;
+    width: 2.75rem;
+    height: 2.75rem;
     cursor: pointer;
     border: 1px solid var(--aui-border);
     border-radius: var(--aui-radius-sm);
     background-color: var(--aui-surface);
     padding: 0.125rem;
   }
+
+  /* The sidebar is pointer-sized: match the swatch to the compact input. */
+  @media (min-width: 1024px) {
+    .token-swatch {
+      width: 2.25rem;
+      height: 1.75rem;
+    }
+  }
+}
+
+/* Unlayered on purpose: these must win over the utilities TextField carries
+   (grid, text-base, h-9, px-3). Inside @layer components the utilities layer
+   outranks it, which is why the rows were not actually compact. */
+.token-row > div {
+  /* TextField stacks label/input/hint in one wrapper; flatten it so the
+     swatch sits beside the input instead of below the hint. */
+  display: contents;
+}
+
+.token-row label {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+}
+
+/* Touch-sized below lg, compact in the desktop sidebar. */
+.token-row input:not([type="color"]) {
+  grid-column: 1;
+  grid-row: 2;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+  height: 2.75rem;
+  padding-inline: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .token-row input:not([type="color"]) {
+    height: 1.75rem;
+  }
+}
+
+.token-row p {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-text-xs);
+  line-height: 1rem;
+  overflow-wrap: anywhere;
 }

@@ -70,11 +70,11 @@ export function AlertDialog(props: AlertDialogProps) {
               </Show>
             </div>
           </div>
-          <div class="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3">
-            <Button ref={(element) => (cancelButton = element)} variant="secondary" onClick={cancel}>
+          <div class="mt-4 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3">
+            <Button ref={(element) => (cancelButton = element)} variant="secondary" onClick={cancel} class="pointer-coarse:min-h-11">
               {props.cancelLabel ?? "Cancel"}
             </Button>
-            <Button variant={props.destructive ? "danger" : "primary"} onClick={() => props.onConfirm()} loading={props.loading}>
+            <Button variant={props.destructive ? "danger" : "primary"} onClick={() => props.onConfirm()} loading={props.loading} class="pointer-coarse:min-h-11">
               {props.confirmLabel ?? "Confirm"}
             </Button>
           </div>

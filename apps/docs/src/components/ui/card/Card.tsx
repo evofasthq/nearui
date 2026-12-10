@@ -18,7 +18,7 @@ export function Card(props: CardProps) {
             {props.title && <h3 class="text-base font-medium text-ink [overflow-wrap:anywhere]">{props.title}</h3>}
             {props.description && <p class="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>}
           </div>
-          {props.action}
+          {props.action && <div class="flex min-w-0 max-w-full flex-wrap items-start gap-2">{props.action}</div>}
         </header>
       )}
       <div class="p-4">{props.children}</div>

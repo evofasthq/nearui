@@ -36,7 +36,7 @@ export function Select(props: SelectProps) {
           required={local.required}
           aria-invalid={(local.error) ? "true" : undefined}
           aria-describedby={local.error || local.hint ? messageId() : undefined}
-          class={`ds-ring-inside ds-inset h-9 w-full cursor-pointer appearance-none peer rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${local.error ? "border-danger focus:border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+          class={`ds-ring-inside ds-inset h-9 w-full cursor-pointer appearance-none peer pointer-coarse:h-(--aui-control-lg) rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${local.error ? "border-danger focus:border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} bg-surface pl-3 pr-8 text-base text-ink pointer-coarse:text-lg disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
         />
         <ChevronDown
           size={12}

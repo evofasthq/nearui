@@ -27,16 +27,26 @@
 
 .ds-terminal__title {
   display: flex;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: var(--aui-space-6);
+  overflow: hidden;
   color: var(--aui-muted);
   font-size: var(--aui-text-sm);
   white-space: nowrap;
 }
 
+.ds-terminal__title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ds-terminal__header-actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--aui-space-4);
 }
@@ -145,9 +155,18 @@
 }
 
 @media (pointer: coarse) {
+  /* 36px visual, 44px hit area: the header stays 36-44px tall instead of
+     doubling, and the controls still clear a thumb. */
   .ds-terminal__icon-button {
-    width: var(--aui-control-sm);
-    height: var(--aui-control-sm);
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+  /* Vertical bleed only: the two icon buttons sit 4px apart. */
+  .ds-terminal__icon-button::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
 }
 

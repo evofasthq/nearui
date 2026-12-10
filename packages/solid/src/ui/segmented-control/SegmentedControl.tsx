@@ -34,7 +34,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
               role="radio"
               aria-checked={(selected() ? "true" : "false")}
               tabindex={selected() ? 0 : -1}
-              class={`ds-ring ds-press inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
+              class={`ds-ring ds-press inline-flex h-7 shrink-0 pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 selected() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
               } ${props.optionClass ?? ""}`}
               onClick={() => props.onChange(option.value)}

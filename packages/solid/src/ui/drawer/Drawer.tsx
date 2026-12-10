@@ -59,7 +59,7 @@ export function Drawer(props: DrawerProps) {
           tabindex={-1}
           class={`ds-enter ds-enter-bottom relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-lg border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-popover sm:m-0 sm:h-fit sm:max-h-[80dvh] sm:max-w-md sm:rounded-lg sm:pb-0 ${props.class ?? ""}`}
         >
-          <header class={`flex items-start justify-between gap-4 border-b border-border px-4 py-3 ${props.headerClass ?? ""}`}>
+          <header class={`flex shrink-0 items-start justify-between gap-4 border-b border-border px-4 py-3 ${props.headerClass ?? ""}`}>
             <div class="min-w-0">
               <h2 id={`${id}-title`} class={`text-md font-medium text-ink [overflow-wrap:anywhere] ${props.titleClass ?? ""}`}>
                 {props.title}
@@ -73,7 +73,7 @@ export function Drawer(props: DrawerProps) {
             <button
               type="button"
               aria-label={props.closeLabel ?? "Close"}
-              class={`ds-ring ds-press -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.closeButtonClass ?? ""}`}
+              class={`ds-ring ds-press relative -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] hover:bg-subtle hover:text-ink ${props.closeButtonClass ?? ""}`}
               onClick={close}
             >
               <X size={16} aria-hidden="true" />
@@ -83,7 +83,7 @@ export function Drawer(props: DrawerProps) {
             {props.children}
           </div>
           <Show when={props.footer}>
-            <footer class={`flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 ${props.footerClass ?? ""}`}>{props.footer}</footer>
+            <footer class={`flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 ${props.footerClass ?? ""}`}>{props.footer}</footer>
           </Show>
         </div>
       </div>

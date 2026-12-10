@@ -86,12 +86,12 @@ export function AlertDialog(props: AlertDialogProps) {
               </Show>
             </div>
           </div>
-          <div class={`mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 ${props.actionsClass ?? ""}`}>
+          <div class={`mt-4 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 ${props.actionsClass ?? ""}`}>
             <Button
               ref={(element) => (cancelButton = element)}
               variant="secondary"
               onClick={cancel}
-              class={props.cancelButtonClass}
+              class={`pointer-coarse:min-h-11 ${props.cancelButtonClass ?? ""}`}
             >
               {props.cancelLabel ?? "Cancel"}
             </Button>
@@ -99,7 +99,7 @@ export function AlertDialog(props: AlertDialogProps) {
               variant={props.destructive ? "danger" : "primary"}
               onClick={() => props.onConfirm()}
               loading={props.loading}
-              class={props.confirmButtonClass}
+              class={`pointer-coarse:min-h-11 ${props.confirmButtonClass ?? ""}`}
             >
               {props.confirmLabel ?? "Confirm"}
             </Button>

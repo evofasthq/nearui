@@ -179,7 +179,18 @@ export default function App() {
 
   return (
     <div class="mx-auto flex min-h-dvh w-full max-w-7xl flex-col gap-4 p-4 lg:flex-row">
-      <aside class="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:w-80 lg:overflow-y-auto">
+      <aside
+        id="playground-editor"
+        tabindex={-1}
+        class="flex w-full shrink-0 scroll-mt-4 flex-col gap-4 outline-none lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:w-80 lg:overflow-y-auto"
+      >
+        <a
+          href="#playground-preview"
+          class="ds-ring flex min-h-11 items-center justify-center rounded-md border border-control-border bg-surface px-3 text-sm font-medium text-ink shadow-card transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle lg:hidden"
+        >
+          Skip to preview
+        </a>
+
         <header>
           <h1 class="text-xl font-medium text-ink">nearui playground</h1>
           <p class="mt-1 text-sm text-muted">
@@ -222,7 +233,14 @@ export default function App() {
         </For>
       </aside>
 
-      <main class="min-w-0 flex-1">
+      <main id="playground-preview" tabindex={-1} class="min-w-0 flex-1 scroll-mt-4 outline-none">
+        <a
+          href="#playground-editor"
+          class="ds-ring mb-4 flex min-h-11 items-center justify-center rounded-md border border-control-border bg-surface px-3 text-sm font-medium text-ink shadow-card transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle lg:hidden"
+        >
+          Back to token editor
+        </a>
+
         <div class="grid gap-4">
           <Card title="Preview" description="Live tokens applied to nearui components from @nearui/solid.">
             <div class="grid gap-4">

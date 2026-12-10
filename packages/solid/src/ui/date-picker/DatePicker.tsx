@@ -36,6 +36,7 @@ export function DatePicker(props: DatePickerProps) {
   const panelId = `${base}-panel`;
 
   const [open, setOpen] = createSignal(false);
+  const [panelOffset, setPanelOffset] = createSignal(0);
   const [internalValue, setInternalValue] = createSignal<Date | null>(
     props.defaultValue ? new Date(props.defaultValue) : null,
   );
@@ -110,11 +111,24 @@ export function DatePicker(props: DatePickerProps) {
     () => open(),
     (isOpen) => {
     if (!isOpen) return;
+    setPanelOffset(0);
+    const placePanel = () => {
+      if (!panelEl || !rootEl) return;
+      const margin = 8;
+      const left = rootEl.getBoundingClientRect().left;
+      const maxLeft = Math.max(margin, window.innerWidth - margin - panelEl.offsetWidth);
+      setPanelOffset(Math.max(margin, Math.min(left, maxLeft)) - left);
+    };
+
     requestAnimationFrame(() => {
       if (!open()) return;
+      placePanel();
       const target = panelEl?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]');
       (target ?? panelEl)?.focus({ preventScroll: true });
     });
+
+    window.addEventListener("resize", placePanel);
+    return () => window.removeEventListener("resize", placePanel);
     },
   );
 
@@ -155,7 +169,7 @@ export function DatePicker(props: DatePickerProps) {
           <button
             type="button"
             aria-label={props.clearLabel ?? "Clear date"}
-            class={`ds-ring ds-press absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.clearClass ?? ""}`}
+            class={`ds-ring ds-press absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] hover:bg-subtle hover:text-ink ${props.clearClass ?? ""}`}
             onClick={() => {
               emit(null);
               close(true);
@@ -172,7 +186,8 @@ export function DatePicker(props: DatePickerProps) {
             role="dialog"
             aria-label={`${props.label} calendar`}
             tabindex={-1}
-            class={`ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover ${props.panelClass ?? ""}`}
+            style={{ left: `${panelOffset()}px` }}
+            class={`ds-enter ds-enter-bottom absolute top-full z-40 mt-1 max-h-[calc(100dvh_-_2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover ${props.panelClass ?? ""}`}
           >
             <Calendar
               value={selected()}

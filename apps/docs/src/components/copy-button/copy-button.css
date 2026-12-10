@@ -76,9 +76,24 @@
 }
 
 @media (pointer: coarse) {
+  /* 36px visual with an invisible 44px hit area: a thumb-sized target that
+     does not force the header rows to grow past the chrome they can afford. */
+  .ds-copy-button {
+    position: relative;
+    height: 36px;
+    padding: 0 12px;
+  }
   .ds-copy-button[data-icon-only="true"] {
-    width: var(--aui-control-sm);
-    height: var(--aui-control-sm);
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  /* Vertical bleed only: adjacent header controls sit 2-4px apart, so a
+     horizontal bleed would steal their taps. */
+  .ds-copy-button::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
 }
 

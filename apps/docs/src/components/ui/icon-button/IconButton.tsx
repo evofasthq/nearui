@@ -15,8 +15,8 @@ const variants = {
 };
 
 const sizes = {
-  sm: "h-7 w-7",
-  md: "h-8 w-8",
+  sm: "h-7 w-7 pointer-coarse:size-(--aui-control-sm)",
+  md: "h-8 w-8 pointer-coarse:size-(--aui-control)",
 };
 
 export function IconButton(props: IconButtonProps) {

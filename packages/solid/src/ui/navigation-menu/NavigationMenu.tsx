@@ -91,7 +91,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                 <a
                   href={item.href}
                   aria-current={item.current ? "page" : undefined}
-                  class={`ds-ring inline-flex max-w-full cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${item.current ? "font-medium" : ""} ${props.linkClass ?? ""}`}
+                  class={`ds-ring inline-flex max-w-full cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] pointer-coarse:min-h-11 hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${item.current ? "font-medium" : ""} ${props.linkClass ?? ""}`}
                 >
                   {item.label}
                 </a>
@@ -102,7 +102,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                     aria-label={`Show ${item.label} links`}
                     aria-expanded={(openIndex() === index() ? "true" : "false")}
                     aria-controls={openIndex() === index() ? `${id}-panel-${index()}` : undefined}
-                    class={`ds-ring ds-press inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.disclosureClass ?? ""}`}
+                    class={`ds-ring ds-press relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] hover:bg-subtle hover:text-ink ${props.disclosureClass ?? ""}`}
                     onClick={() => {
                       if (openIndex() === index()) close();
                       else openAt(index(), false);
@@ -135,7 +135,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                         <li>
                           <a
                             href={link.href}
-                            class={`ds-ring block rounded-sm px-2 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${props.panelLinkClass ?? ""}`}
+                            class={`ds-ring block rounded-sm px-2 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] pointer-coarse:min-h-11 hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${props.panelLinkClass ?? ""}`}
                           >
                             <span class="block font-medium">{link.label}</span>
                             <Show when={link.description}>

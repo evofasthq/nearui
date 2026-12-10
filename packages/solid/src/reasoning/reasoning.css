@@ -445,3 +445,16 @@
     transition-delay: 0ms !important;
   }
 }
+
+@media (pointer: coarse) {
+  .aui-reasoning__trigger,
+  .aui-cot__header {
+    min-height: 40px;
+  }
+  .aui-cot__step-toggle {
+    min-height: 40px;
+  }
+  .aui-cot__step-chevron {
+    margin-top: 0;
+  }
+}

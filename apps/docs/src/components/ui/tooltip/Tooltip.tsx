@@ -134,8 +134,17 @@ export function Tooltip(props: TooltipProps) {
       queueMicrotask(updatePosition);
 
       const onViewportChange = () => updatePosition();
+      const onPointerDown = (event: PointerEvent) => {
+        if (event.pointerType !== "touch") return;
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (rootEl?.contains(target) || panelEl()?.contains(target)) return;
+        setOpen(false);
+        setReady(false);
+      };
       window.addEventListener("resize", onViewportChange);
       window.addEventListener("scroll", onViewportChange, true);
+      document.addEventListener("pointerdown", onPointerDown, true);
 
       const observer = new ResizeObserver(updatePosition);
       const panel = panelEl();
@@ -146,6 +155,7 @@ export function Tooltip(props: TooltipProps) {
       return () => {
         window.removeEventListener("resize", onViewportChange);
         window.removeEventListener("scroll", onViewportChange, true);
+        document.removeEventListener("pointerdown", onPointerDown, true);
         observer.disconnect();
       };
     },
@@ -177,9 +187,21 @@ export function Tooltip(props: TooltipProps) {
       }}
       class={`ds-tooltip ${props.class ?? ""}`}
       style={props.style}
-      onPointerEnter={scheduleOpen}
-      onPointerLeave={scheduleClose}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") scheduleOpen();
+      }}
+      onPointerLeave={(event) => {
+        // A tap lifts the finger straight off the trigger; the outside-tap
+        // listener below owns dismissal on touch instead.
+        if (event.pointerType !== "touch") scheduleClose();
+      }}
       onFocusIn={() => {
+        cancelTimers();
+        setOpen(true);
+      }}
+      onPointerDown={(event) => {
+        // Touch has no hover; a tap on the trigger is what brings the tooltip.
+        if (event.pointerType !== "touch") return;
         cancelTimers();
         setOpen(true);
       }}
@@ -202,8 +224,12 @@ export function Tooltip(props: TooltipProps) {
             data-theme={theme().theme}
             class={`${theme().className}ds-tooltip-panel ${props.panelClass ?? ""}`}
             style={{ top: `${position().top}px`, left: `${position().left}px` }}
-            onPointerEnter={cancelTimers}
-            onPointerLeave={scheduleClose}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "touch") cancelTimers();
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== "touch") scheduleClose();
+            }}
           >
             {props.label}
           </span>

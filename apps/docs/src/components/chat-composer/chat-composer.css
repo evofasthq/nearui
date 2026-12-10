@@ -1111,7 +1111,7 @@
     height: 34px;
   }
   .ccc__plan-off {
-    height: 26px;
+    height: 32px;
   }
   .ccc__attach-remove {
     width: 28px;
@@ -1123,6 +1123,29 @@
   }
   .ccc__goal-input {
     height: 34px;
+  }
+  /* Focus zoom: iOS scales the page when a field below 16px takes focus, and
+     the composer is the app's main text entry. */
+  /* The recording draft overlays the same text, so it scales with them. */
+  .ccc__message,
+  .ccc__draft,
+  .ccc__goal-input {
+    font-size: 16px;
+  }
+  .ccc__attach-remove,
+  .ccc__goal-remove,
+  .ccc__goals-add,
+  .ccc__plan-off {
+    position: relative;
+  }
+  /* Invisible hit padding around the small visual glyphs. */
+  .ccc__attach-remove::after,
+  .ccc__goal-remove::after,
+  .ccc__goals-add::after,
+  .ccc__plan-off::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
   }
 }
 @media (pointer: coarse) {

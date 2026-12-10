@@ -47,11 +47,11 @@ export function NumberInput(props: NumberInputProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <label for={id} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${props.labelClass ?? ""}`}>{props.label}</label>
-      <div class={`ds-inset flex h-9 w-fit max-w-full items-center overflow-hidden rounded-md border border-control-border bg-surface shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong ${props.fieldClass ?? ""}`}>
+      <div class={`ds-inset flex h-9 w-fit max-w-full items-center overflow-hidden rounded-md border pointer-coarse:h-(--aui-control-lg) border-control-border bg-surface shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong ${props.fieldClass ?? ""}`}>
         <button
           type="button"
           aria-label={`Decrease ${props.label}`}
-          class={`ds-ring ds-press h-full w-8 cursor-pointer text-base text-ink select-none hover:bg-subtle active:bg-border disabled:cursor-not-allowed disabled:opacity-40 ${props.buttonClass ?? ""}`}
+          class={`ds-ring-inside ds-press h-full w-8 shrink-0 cursor-pointer text-base text-ink select-none pointer-coarse:w-(--aui-control-lg) pointer-coarse:text-lg hover:bg-subtle active:bg-border disabled:cursor-not-allowed disabled:opacity-40 ${props.buttonClass ?? ""}`}
           disabled={props.value <= min()}
           onClick={() => bump(-1)}
         >
@@ -67,7 +67,7 @@ export function NumberInput(props: NumberInputProps) {
           aria-valuemax={Number.isFinite(max()) ? max() : undefined}
           aria-describedby={props.hint ? messageId : undefined}
           value={draft() ?? String(props.value)}
-          class={`ds-ring-inside w-16 border-x border-border bg-transparent px-2 text-center text-base tabular-nums text-ink ${props.inputClass ?? ""}`}
+          class={`ds-ring-inside w-16 min-w-0 shrink border-x border-border bg-transparent px-2 text-center text-base tabular-nums text-ink pointer-coarse:text-lg ${props.inputClass ?? ""}`}
           onInput={(event) => setDraft(event.currentTarget.value)}
           onBlur={(event) => commit(event.currentTarget.value)}
           onKeyDown={(event) => {
@@ -85,14 +85,14 @@ export function NumberInput(props: NumberInputProps) {
         <button
           type="button"
           aria-label={`Increase ${props.label}`}
-          class={`ds-ring ds-press h-full w-8 cursor-pointer text-base text-ink select-none hover:bg-subtle active:bg-border disabled:cursor-not-allowed disabled:opacity-40 ${props.buttonClass ?? ""}`}
+          class={`ds-ring-inside ds-press h-full w-8 shrink-0 cursor-pointer text-base text-ink select-none pointer-coarse:w-(--aui-control-lg) pointer-coarse:text-lg hover:bg-subtle active:bg-border disabled:cursor-not-allowed disabled:opacity-40 ${props.buttonClass ?? ""}`}
           disabled={props.value >= max()}
           onClick={() => bump(1)}
         >
           +
         </button>
         <Show when={props.unit}>
-          <span class={`border-l border-border px-2 text-sm text-muted ${props.unitClass ?? ""}`}>{props.unit}</span>
+          <span class={`min-w-0 truncate border-l border-border px-2 text-sm text-muted pointer-coarse:text-base ${props.unitClass ?? ""}`}>{props.unit}</span>
         </Show>
       </div>
       <Show when={props.hint}>

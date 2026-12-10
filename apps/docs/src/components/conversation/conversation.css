@@ -402,18 +402,30 @@
 }
 @media (pointer: coarse) {
   .cnv__scroll-btn {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
   }
+  .cnv__scroll-btn::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+  .msg__actions {
+    gap: 6px;
+  }
+  /* 38px wide plus the 6px gap keeps neighbouring hit areas from overlapping;
+     44px tall clears a thumb without covering the message text. */
   .msg__action {
-    width: 30px;
-    height: 30px;
+    width: 38px;
+    height: 44px;
   }
 }
 @media (max-width: 520px) {
   .cnv__content {
     gap: 20px;
-    padding: 14px 14px 20px;
+    /* The floating scroll button sits over the viewport's lower edge; this
+       reserve keeps the last message reachable beneath it. */
+    padding: 14px 14px 56px;
   }
   .msg[data-from="user"] .msg__content {
     max-width: 88%;

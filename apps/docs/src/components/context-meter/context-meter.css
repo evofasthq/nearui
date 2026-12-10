@@ -54,6 +54,9 @@
 
 .ds-context-meter__panel {
   width: 352px;
+  /* Independent of the floating layer's own clamp: never wider than the
+     viewport, so a phone renders the panel at screen width. */
+  max-width: calc(100vw - 2rem);
   padding: 0;
 }
 
@@ -97,6 +100,7 @@
 
 .ds-context-meter__headline {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--aui-space-6);
 }
@@ -216,4 +220,11 @@
   font-size: 10px;
   color: color-mix(in srgb, var(--aui-placeholder) 85%, transparent);
   white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .ds-context-meter__trigger {
+    height: 36px;
+    padding: 0 var(--aui-space-8);
+  }
 }

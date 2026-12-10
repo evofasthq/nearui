@@ -30,7 +30,7 @@ const underlines: Record<LinkUnderline, string> = {
   always:
     "bg-[linear-gradient(currentcolor,currentcolor)] bg-[position:0_96%] bg-[size:100%_1px] bg-no-repeat",
   hover:
-    "bg-[linear-gradient(currentcolor,currentcolor)] bg-[position:0_96%] bg-[size:0%_1px] bg-no-repeat transition-[background-size,color] duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] hover:bg-[size:100%_1px] motion-reduce:transition-none",
+    "bg-[linear-gradient(currentcolor,currentcolor)] bg-[position:0_96%] bg-[size:0%_1px] bg-no-repeat transition-[background-size,color] duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] hover:bg-[size:100%_1px] [@media(hover:none)]:bg-[size:100%_1px] motion-reduce:transition-none",
   none: "no-underline",
 };
 

@@ -9,7 +9,7 @@ export function TerminalTitle(props: TerminalTitleProps) {
   return (
     <div {...rest} class={`ds-terminal__title ${className ?? ""}`}>
       <TerminalGlyph size={14} stroke-width={1.9} aria-hidden="true" />
-      {children ?? "Terminal"}
+      <span class="ds-terminal__title-text">{children ?? "Terminal"}</span>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { createSignal, createEffect } from "solid-js";
+import { createSignal, createEffect, For } from "solid-js";
 import { Blend, Circle, Layers, Squircle } from "@lucide/solid";
 import { SegmentedControl, type SegmentedOption } from "../ui/segmented-control/SegmentedControl";
 import { Tooltip } from "../ui/tooltip/Tooltip";
@@ -40,15 +40,19 @@ const OPTIONS: SegmentedOption[] = [
 
 export function StyleSwitcher(props: { value: UiStyle; onChange: (style: UiStyle) => void }) {
   return (
-    <Tooltip label="Design style" align="end" class="max-md:hidden">
-      <SegmentedControl
-        label="Design style"
-        options={OPTIONS}
-        value={props.value}
-        onChange={(value) => props.onChange(value as UiStyle)}
-        class="shrink-0"
-      />
-    </Tooltip>
+    <>
+      <label class="shrink-0 xl:hidden">
+        <span class="sr-only">Design style</span>
+        <select class="ds-ring h-11 max-w-24 rounded-md border border-control-border bg-surface px-2 text-sm text-ink" value={props.value} onChange={(event) => props.onChange(event.currentTarget.value as UiStyle)}>
+          <For each={OPTIONS}>{(option) => <option value={option.value}>{option.label}</option>}</For>
+        </select>
+      </label>
+      <div class="hidden xl:block">
+        <Tooltip label="Design style" align="end">
+          <SegmentedControl label="Design style" options={OPTIONS} value={props.value} onChange={(value) => props.onChange(value as UiStyle)} class="shrink-0" />
+        </Tooltip>
+      </div>
+    </>
   );
 }
 

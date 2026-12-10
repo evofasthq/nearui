@@ -17,12 +17,12 @@ export function Breadcrumb(props: BreadcrumbProps) {
                 <Show
                   when={!last() && item().href}
                   fallback={
-                    <span aria-current={last() ? "page" : undefined} class={last() ? "text-ink" : "text-muted"}>
+                    <span aria-current={last() ? "page" : undefined} class={`min-w-0 [overflow-wrap:anywhere] ${last() ? "text-ink" : "text-muted"}`}>
                       {item().label}
                     </span>
                   }
                 >
-                  <a href={item().href} class="ds-ring rounded-sm text-muted underline-offset-2 transition-[color,opacity] duration-[var(--aui-duration-instant)] hover:text-ink hover:underline active:opacity-70">
+                  <a href={item().href} class="ds-ring inline-flex min-w-0 items-center rounded-sm pointer-coarse:min-h-11 text-muted [overflow-wrap:anywhere] underline-offset-2 transition-[color,opacity] duration-[var(--aui-duration-instant)] hover:text-ink hover:underline active:opacity-70">
                     {item().label}
                   </a>
                 </Show>

@@ -51,6 +51,22 @@
   cursor: not-allowed;
 }
 
+/* Coarse pointers: a taller track and a bigger knob, sized off the large control token. */
+@media (pointer: coarse) {
+  .ds-switch {
+    width: var(--aui-control-lg);
+    height: 22px;
+  }
+  .ds-switch::after {
+    width: 16px;
+    height: 16px;
+  }
+  .ds-switch:checked::after {
+    /* content box is width - 2px borders; knob sits 2px from each edge */
+    transform: translateX(calc(var(--aui-control-lg) - 22px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-switch::after {
     transition: none;

@@ -285,7 +285,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
       aria-haspopup="dialog"
       aria-expanded={(context.open() ? "true" : "false")}
       aria-controls={context.open() ? context.panelId : undefined}
-      class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle ${local.class ?? ""}`}
+      class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none pointer-coarse:min-h-11 hover:bg-subtle ${local.class ?? ""}`}
       onClick={(event) => {
         local.onClick?.(event);
         if (!event.defaultPrevented) context.toggle();

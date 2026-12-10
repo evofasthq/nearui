@@ -16,9 +16,9 @@ const variants = {
 };
 
 const sizes = {
-  sm: "h-7 px-2.5 text-sm",
-  md: "h-8 px-3 text-base",
-  lg: "h-10 px-4 text-md",
+  sm: "min-h-7 px-2.5 py-1 text-sm pointer-coarse:min-h-(--aui-control-sm) pointer-coarse:text-md",
+  md: "min-h-8 px-3 py-1 text-base pointer-coarse:min-h-(--aui-control) pointer-coarse:text-md",
+  lg: "min-h-10 px-4 py-1.5 text-md pointer-coarse:min-h-(--aui-control-lg) pointer-coarse:text-lg",
 };
 
 export function Button(props: ButtonProps) {
@@ -31,7 +31,7 @@ export function Button(props: ButtonProps) {
       type={local.type ?? "button"}
       disabled={local.disabled || local.loading}
       aria-busy={(local.loading ? "true" : undefined)}
-      class={`ds-ring ds-press inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none disabled:cursor-not-allowed ${local.loading ? "" : "disabled:opacity-50"} ${variants[local.variant ?? "primary"]} ${sizes[local.size ?? "md"]} ${local.class ?? ""}`}
+      class={`ds-ring ds-press inline-flex min-w-0 max-w-full cursor-pointer items-center justify-center gap-2 rounded-md text-center font-medium select-none whitespace-nowrap max-sm:whitespace-normal disabled:cursor-not-allowed ${local.loading ? "" : "disabled:opacity-50"} ${variants[local.variant ?? "primary"]} ${sizes[local.size ?? "md"]} ${local.class ?? ""}`}
     >
       {local.loading && <span class="ds-spinner" aria-hidden="true" />}
       {local.children}

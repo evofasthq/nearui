@@ -31,7 +31,7 @@ export function Tag(props: TagProps) {
         <button
           type="button"
           aria-label={local.removeLabel ?? "Remove"}
-          class="ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] hover:bg-surface hover:opacity-100 active:scale-90 motion-reduce:active:scale-100 motion-reduce:transition-none"
+          class="ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] pointer-coarse:-mr-2 pointer-coarse:h-11 pointer-coarse:w-11 hover:bg-surface hover:opacity-100 active:scale-90 motion-reduce:active:scale-100 motion-reduce:transition-none"
           onClick={() => local.onRemove?.()}
         >
           <X size={12} aria-hidden="true" />

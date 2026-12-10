@@ -96,6 +96,7 @@ export function Carousel(props: CarouselProps) {
               label="Previous slide"
               size="sm"
               variant="outline"
+              class="pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               disabled={current() === 0}
               aria-controls={trackId}
               onClick={() => go(current() - 1)}
@@ -106,6 +107,7 @@ export function Carousel(props: CarouselProps) {
               label="Next slide"
               size="sm"
               variant="outline"
+              class="pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               disabled={current() >= count() - 1}
               aria-controls={trackId}
               onClick={() => go(current() + 1)}

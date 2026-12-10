@@ -266,6 +266,16 @@ button.ds-tool-call__header:focus-visible {
   }
 }
 
+@media (pointer: coarse) {
+  /* The whole header row is the target: hold it at thumb height so the card
+     is tappable without a pixel-accurate aim. */
+  .ds-tool-call__header {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-tool-call__detail,
   .ds-tool-call__chevron {

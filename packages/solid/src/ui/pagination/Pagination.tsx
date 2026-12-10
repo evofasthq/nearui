@@ -40,7 +40,7 @@ export function Pagination(props: PaginationProps) {
     <nav aria-label={props.label ?? "Pagination"} class={`flex flex-wrap items-center gap-1 ${props.class ?? ""}`}>
       <button
         type="button"
-        class={`ds-ring ds-press h-7 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${props.buttonClass ?? ""}`}
+        class={`ds-ring ds-press h-7 pointer-coarse:min-h-11 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${props.buttonClass ?? ""}`}
         disabled={current() === 1}
         onClick={() => go(current() - 1)}
       >
@@ -56,7 +56,7 @@ export function Pagination(props: PaginationProps) {
               type="button"
               aria-current={entry === current() ? "page" : undefined}
               aria-label={`Page ${entry}`}
-              class={`ds-ring ds-press h-7 min-w-7 cursor-pointer rounded-md px-2 text-sm tabular-nums select-none ${
+              class={`ds-ring ds-press h-7 min-w-7 pointer-coarse:min-h-11 pointer-coarse:min-w-11 cursor-pointer rounded-md px-2 text-sm tabular-nums select-none ${
                 entry === current()
                   ? "border border-control-border bg-subtle font-medium text-ink ds-pressed"
                   : "text-muted hover:bg-subtle hover:text-ink"
@@ -70,7 +70,7 @@ export function Pagination(props: PaginationProps) {
       </For>
       <button
         type="button"
-        class={`ds-ring ds-press h-7 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${props.buttonClass ?? ""}`}
+        class={`ds-ring ds-press h-7 pointer-coarse:min-h-11 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${props.buttonClass ?? ""}`}
         disabled={current() === pageCount()}
         onClick={() => go(current() + 1)}
       >

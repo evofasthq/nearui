@@ -155,7 +155,7 @@ export function Calendar(props: CalendarProps) {
         <button
           type="button"
           aria-label="Previous month"
-          class={`ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.navButtonClass ?? ""}`}
+          class={`ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-subtle hover:text-ink ${props.navButtonClass ?? ""}`}
           onClick={() => changeMonth(-1)}
         >
           <ChevronLeft size={14} aria-hidden="true" />
@@ -169,7 +169,7 @@ export function Calendar(props: CalendarProps) {
         <button
           type="button"
           aria-label="Next month"
-          class={`ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.navButtonClass ?? ""}`}
+          class={`ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-subtle hover:text-ink ${props.navButtonClass ?? ""}`}
           onClick={() => changeMonth(1)}
         >
           <ChevronRight size={14} aria-hidden="true" />
@@ -227,7 +227,7 @@ export function Calendar(props: CalendarProps) {
                         year: "numeric",
                       })}
                       tabindex={focusedKey() === key ? 0 : -1}
-                      class={`ds-ring ds-press mx-auto flex h-8 w-full cursor-pointer items-center justify-center rounded-sm text-sm select-none focus-visible:z-10 ${stateClass()} ${props.dayClass ?? ""}`}
+                      class={`ds-ring ds-press mx-auto flex h-8 w-full cursor-pointer items-center justify-center rounded-sm text-sm select-none pointer-coarse:h-10 focus-visible:z-10 ${stateClass()} ${props.dayClass ?? ""}`}
                       onClick={() => select(day)}
                       onKeyDown={(event) => handleDayKeyDown(event, day)}
                     >

@@ -166,8 +166,14 @@ export function HoverCard(props: HoverCardProps) {
       <div
         ref={setRoot}
         class={`relative inline-flex ${props.class ?? ""}`}
-        onPointerEnter={cancelTimers}
-        onPointerLeave={scheduleClose}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") cancelTimers();
+        }}
+        onPointerLeave={(event) => {
+          // A touch tap lifts the finger straight off; closing here would undo
+          // the open the same tap caused.
+          if (event.pointerType !== "touch") scheduleClose();
+        }}
         onFocusOut={(event) => {
           const next = event.relatedTarget as Node | null;
           if (!next || !event.currentTarget.contains(next)) setOpen(false);
@@ -186,8 +192,12 @@ export function HoverCardTrigger(props: HoverCardTriggerProps) {
     <span
       ref={card.setTrigger}
       class={`inline-flex ${props.class ?? ""}`}
-      onPointerEnter={card.scheduleOpen}
-      onPointerLeave={card.scheduleClose}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") card.scheduleOpen();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "touch") card.scheduleClose();
+      }}
       onFocusIn={() => card.setOpen(true)}
       onClick={() => {
         if (!card.isOpen()) card.setOpen(true);
@@ -253,8 +263,12 @@ export function HoverCardContent(props: HoverCardContentProps) {
             ? { left: `${leftOffset()}px` }
             : undefined
         }
-        onPointerEnter={card.cancelTimers}
-        onPointerLeave={card.scheduleClose}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") card.cancelTimers();
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== "touch") card.scheduleClose();
+        }}
       >
         {props.children}
       </div>

@@ -163,31 +163,31 @@ export default function App() {
       />
 
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="ds-glass sticky top-0 z-10 flex min-h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-6">
-          <div class="flex min-w-0 flex-1 items-center gap-3">
-            <Breadcrumb items={crumbs()} class="hidden min-w-0 sm:block" />
-            <span class="min-w-0 truncate text-sm text-ink sm:hidden">{current()?.label}</span>
+        <header class="ds-glass sticky top-0 z-10 flex min-h-12 shrink-0 items-center gap-1 border-b border-border bg-surface px-2 sm:gap-3 sm:px-4">
+          <div class="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
+            <Breadcrumb items={crumbs()} class="min-w-0" />
           </div>
           <a
             href={import.meta.env.DEV ? "http://localhost:5174/" : "https://nearui-playground.evofast.net/"}
             target="_blank"
             rel="noreferrer"
-            class="ds-ring shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-ink hover:bg-subtle"
+            class="ds-ring inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-md px-2 text-sm font-medium text-ink hover:bg-subtle"
           >
             Playground
           </a>
-          <div class="hidden shrink-0 md:block">{searchControl}</div>
-          <div class="flex shrink-0 items-center gap-1 md:hidden">
-            <IconButton label="Search docs" variant="outline" onClick={openPalette}>
+          <div class="hidden min-w-0 flex-1 xl:block">{searchControl}</div>
+          <div class="flex shrink-0 items-center gap-1 xl:hidden">
+            <IconButton label="Search docs" variant="outline" class="min-h-11 min-w-11" onClick={openPalette}>
               <Search size={16} aria-hidden="true" />
             </IconButton>
           </div>
-          <Separator vertical class="hidden md:inline-block" />
+          <Separator vertical class="hidden xl:inline-block" />
           <StyleSwitcher value={style()} onChange={(next) => setStyle(next)} />
           <Tooltip label={dark() ? "Switch to light" : "Switch to dark"} align="end">
             <IconButton
               label={dark() ? "Switch to light" : "Switch to dark"}
               variant="outline"
+              class="min-h-11 min-w-11"
               pressed={dark()}
               onClick={() => setDark((value) => !value)}
             >

@@ -38,7 +38,7 @@ const toneColors: Record<ChartTone, string> = {
 
 const toneRotation: ChartTone[] = ["info", "success", "warning", "purple", "teal", "danger"];
 
-const layout = { top: 12, right: 16, bottom: 34, left: 48 };
+const layout = { top: 12, right: 16, bottom: 34 };
 
 /**
  * An SVG line or bar chart with visible axes, a text legend and a
@@ -68,7 +68,7 @@ export function Chart(props: ChartProps) {
   });
 
   const height = () => Math.max(120, props.height ?? 200);
-  const innerWidth = () => Math.max(80, width() - layout.left - layout.right);
+  const innerWidth = () => Math.max(80, width() - left() - layout.right);
   const innerHeight = () => Math.max(60, height() - layout.top - layout.bottom);
   const count = () => props.labels.length;
   const colorFor = (series: ChartSeries, index: number) => toneColors[series.tone ?? toneRotation[index % toneRotation.length]];
@@ -77,6 +77,13 @@ export function Chart(props: ChartProps) {
     const custom = props.formatValue?.(value);
     if (custom !== undefined) return custom;
     return Math.abs(value) >= 1000 ? value.toLocaleString() : String(Math.round(value * 10) / 10);
+  };
+
+  // Reserve the gutter the widest tick label needs, capped so the plot keeps
+  // most of a phone's width. A y-axis caption needs a few px more at the edge.
+  const left = () => {
+    const longest = ticks().reduce((max, tick) => Math.max(max, format(tick).length), 3);
+    return Math.min(Math.max(longest * 6.6 + 12, props.yLabel ? 46 : 34), width() * 0.4);
   };
 
   const bounds = createMemo(() => {
@@ -98,7 +105,7 @@ export function Chart(props: ChartProps) {
     Array.from({ length: 5 }, (_, index) => bounds().min + ((bounds().max - bounds().min) * index) / 4),
   );
 
-  const xAt = (index: number) => layout.left + (innerWidth() / Math.max(1, count())) * (index + 0.5);
+  const xAt = (index: number) => left() + (innerWidth() / Math.max(1, count())) * (index + 0.5);
   const yAt = (value: number) =>
     layout.top + innerHeight() * (1 - (value - bounds().min) / (bounds().max - bounds().min));
 
@@ -106,7 +113,7 @@ export function Chart(props: ChartProps) {
   const groupWidth = () => band() * 0.72;
   const barWidth = () => groupWidth() / Math.max(1, props.series.length);
   const barX = (index: number, seriesIndex: number) =>
-    layout.left + index * band() + (band() - groupWidth()) / 2 + seriesIndex * barWidth();
+    left() + index * band() + (band() - groupWidth()) / 2 + seriesIndex * barWidth();
 
   // Show fewer category labels as the plot narrows so they never collide.
   const labelStep = () => Math.max(1, Math.ceil(count() / Math.max(2, Math.floor(innerWidth() / 64))));
@@ -154,14 +161,14 @@ export function Chart(props: ChartProps) {
                 {(tick) => (
                   <g>
                     <line
-                      x1={layout.left}
+                      x1={left()}
                       x2={width() - layout.right}
                       y1={yAt(tick)}
                       y2={yAt(tick)}
                       stroke="var(--aui-border)"
                       stroke-width={1}
                     />
-                    <text x={layout.left - 8} y={yAt(tick) + 3} text-anchor="end" class="fill-muted">
+                    <text x={left() - 8} y={yAt(tick) + 3} text-anchor="end" class="fill-muted">
                       {format(tick)}
                     </text>
                   </g>
@@ -251,7 +258,7 @@ export function Chart(props: ChartProps) {
               </Show>
               <Show when={props.xLabel}>
                 <text
-                  x={layout.left + innerWidth() / 2}
+                  x={left() + innerWidth() / 2}
                   y={height() - 4}
                   text-anchor="middle"
                   class="fill-muted"
@@ -262,7 +269,17 @@ export function Chart(props: ChartProps) {
             </g>
           </svg>
           <Show when={hovered()}>
-            <div class="pointer-events-none absolute z-10 w-max max-w-full rounded border border-border bg-surface px-2 py-1 text-sm text-ink shadow-popover" style={{ left: `${pointer().x}px`, top: `${pointer().y}px`, transform: `translate(${pointer().x > width() / 2 ? "calc(-100% - 12px)" : "12px"}, ${pointer().y < 40 ? "12px" : "calc(-100% - 12px)"})` }} aria-hidden="true">{hovered()}</div>
+            <div
+              class="pointer-events-none absolute z-10 w-max max-w-48 rounded border border-border bg-surface px-2 py-1 text-sm text-ink shadow-popover [overflow-wrap:anywhere]"
+              style={{
+                left: `${Math.min(Math.max(pointer().x, 96), Math.max(96, width() - 96))}px`,
+                top: `${pointer().y}px`,
+                transform: `translate(-50%, ${pointer().y < 56 ? "12px" : "calc(-100% - 12px)"})`,
+              }}
+              aria-hidden="true"
+            >
+              {hovered()}
+            </div>
           </Show>
         </div>
 

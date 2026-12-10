@@ -28,7 +28,7 @@ export function Table(props: TableProps) {
       role="region"
       aria-label={props.label ?? "Table"}
       tabindex={0}
-      class={`ds-ring-inside max-w-full overflow-x-auto rounded-lg border border-border bg-surface ${
+      class={`ds-ring-inside min-w-0 max-w-full overflow-x-auto rounded-lg border border-border bg-surface ${
         props.stickyHeader ? "overflow-y-auto [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10" : ""
       } ${props.class ?? ""}`}
     >

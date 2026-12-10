@@ -31,11 +31,16 @@ export type SheetProps = {
   closeButtonClass?: string;
 };
 
+// Safe-area padding rides on the panel, not the inner sections, so the
+// surface reaches the physical edge while the header, body and footer clear
+// the notch, the home indicator and the landscape side insets.
 const sides: Record<SheetSide, string> = {
-  right: "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l border-border",
-  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r border-border",
-  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b border-border",
-  bottom: "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t border-border",
+  right:
+    "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l border-border pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]",
+  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r border-border pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]",
+  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b border-border pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
+  bottom:
+    "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t border-border pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
 };
 
 export function Sheet(props: SheetProps) {

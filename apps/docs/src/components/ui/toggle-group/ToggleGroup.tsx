@@ -29,7 +29,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
               ref={(element) => (buttons[index()] = element)}
               type="button"
               aria-pressed={(on() ? "true" : "false")}
-              class={`ds-ring ds-press inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
+              class={`ds-ring ds-press inline-flex h-7 shrink-0 pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 on() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
               }`}
               onClick={() =>

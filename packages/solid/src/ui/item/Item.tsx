@@ -32,7 +32,7 @@ export function Item(props: ItemProps) {
         <p class={`text-base font-medium text-ink [overflow-wrap:anywhere] ${local.titleClass ?? ""}`}>{local.title}</p>
         {local.description && <p class={`mt-0.5 text-sm text-muted [overflow-wrap:anywhere] ${local.descriptionClass ?? ""}`}>{local.description}</p>}
       </div>
-      {local.actions && <div class={`flex shrink-0 flex-wrap items-center justify-end gap-1.5 ${local.actionsClass ?? ""}`}>{local.actions}</div>}
+      {local.actions && <div class={`flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 ${local.actionsClass ?? ""}`}>{local.actions}</div>}
     </li>
   );
 }

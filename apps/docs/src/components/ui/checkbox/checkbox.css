@@ -175,6 +175,11 @@
     font-size: var(--aui-text-md);
     line-height: 22px;
   }
+  /* The label row is the hit area: at least one large control tall, so a
+     thumb cannot miss the box and adjacent rows never overlap. */
+  .ds-chk__row {
+    min-height: var(--aui-control-lg);
+  }
   .ds-chk__control {
     width: 20px;
     height: 22px;
@@ -187,6 +192,12 @@
   .ds-chk__mark {
     width: 18px;
     height: 18px;
+  }
+  .ds-chk__error {
+    margin-left: 30px;
+  }
+  .ds-chk[data-variant="card"] .ds-chk__error {
+    margin-left: 2px;
   }
 }
 

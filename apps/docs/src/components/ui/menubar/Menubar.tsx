@@ -32,6 +32,7 @@ export function Menubar(props: MenubarProps) {
   const [submenu, setSubmenu] = createSignal<number | null>(null);
   const [submenuSide, setSubmenuSide] = createSignal<"right" | "left">("right");
   const [focusIndex, setFocusIndex] = createSignal(0);
+  const [menuOffset, setMenuOffset] = createSignal(0);
   let root: HTMLDivElement | undefined;
   const topButtons: (HTMLButtonElement | undefined)[] = [];
 
@@ -87,15 +88,36 @@ export function Menubar(props: MenubarProps) {
     });
   };
 
+  // A panel is anchored to its trigger; on a narrow viewport a middle or
+  // trailing menu would hang past the edge, so it is shifted back inside.
+  const placeMenu = (menuIndex: number) => {
+    const panel = document.getElementById(`${id}-menu-${menuIndex}`);
+    const trigger = topButtons[menuIndex];
+    if (!panel || !trigger) return;
+    const margin = 8;
+    const left = trigger.getBoundingClientRect().left;
+    const maxLeft = Math.max(margin, window.innerWidth - margin - panel.offsetWidth);
+    setMenuOffset(Math.max(margin, Math.min(left, maxLeft)) - left);
+  };
+
   createEffect(
     () => openMenu(),
     (menu) => {
-      if (menu === null) return;
+      if (menu === null) {
+        setMenuOffset(0);
+        return;
+      }
+      queueMicrotask(() => placeMenu(menu));
+      const onResize = () => placeMenu(menu);
       const onPointerDown = (event: PointerEvent) => {
         if (!root?.contains(event.target as Node)) closeAll(false);
       };
       document.addEventListener("pointerdown", onPointerDown);
-      return () => document.removeEventListener("pointerdown", onPointerDown);
+      window.addEventListener("resize", onResize);
+      return () => {
+        document.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("resize", onResize);
+      };
     },
   );
 
@@ -112,7 +134,7 @@ export function Menubar(props: MenubarProps) {
               aria-haspopup="menu"
               aria-expanded={(openMenu() === menuIndex() ? "true" : "false")}
               aria-controls={openMenu() === menuIndex() ? `${id}}-menu-${menuIndex()}` : undefined}
-              class={`ds-ring ds-press cursor-pointer rounded-sm px-2.5 py-1 text-base select-none ${
+              class={`ds-ring ds-press cursor-pointer rounded-sm px-2.5 py-1 text-base select-none pointer-coarse:min-h-11 ${
                 openMenu() === menuIndex() ? "bg-subtle text-ink ds-pressed" : "text-ink hover:bg-subtle"
               }`}
               onFocus={() => setFocusIndex(menuIndex())}
@@ -157,9 +179,8 @@ export function Menubar(props: MenubarProps) {
                 id={`${id}-menu-${menuIndex()}`}
                 role="menu"
                 aria-label={`${menu.label} menu`}
-                class={`ds-enter ds-enter-bottom absolute top-full z-30 mt-1 min-w-48 max-w-[calc(100vw_-_1rem)] rounded-md border border-border bg-surface p-1 shadow-popover ${
-                  menuIndex() === props.menus.length - 1 ? "right-0" : "left-0"
-                }`}
+                style={{ left: `${menuOffset()}px` }}
+                class={`ds-enter ds-enter-bottom absolute top-full left-0 z-30 mt-1 max-h-[calc(100dvh_-_2rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover`}
                 onKeyDown={(event) => {
                   const list = menuButtons(menuIndex());
                   const active = document.activeElement as HTMLElement | null;
@@ -221,7 +242,7 @@ export function Menubar(props: MenubarProps) {
                             ? `${id}}-submenu-${menuIndex()}-${itemIndex()}`
                             : undefined
                         }
-                        class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                        class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                           item.danger ? "text-danger" : "text-ink"
                         } hover:bg-subtle focus:bg-subtle ${submenu() === itemIndex() ? "bg-subtle" : ""}`}
                         onPointerEnter={() => {
@@ -317,7 +338,7 @@ export function Menubar(props: MenubarProps) {
                                 tabindex={-1}
                                 data-menubar-submenu={`${menuIndex()}-${itemIndex()}`}
                                 disabled={child.disabled}
-                                class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                                class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                                   child.danger ? "text-danger" : "text-ink"
                                 } hover:bg-subtle focus:bg-subtle`}
                                 onClick={() => {

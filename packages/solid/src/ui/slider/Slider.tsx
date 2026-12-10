@@ -36,7 +36,7 @@ export function Slider(props: SliderProps) {
     <div class={`grid gap-2 ${props.class ?? ""}`}>
       <div class="flex items-baseline justify-between gap-3">
         <label for={id} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${props.labelClass ?? ""}`}>{props.label}</label>
-        <output for={id} class={`shrink-0 font-mono text-sm text-muted ${props.valueClass ?? ""}`}>{text()}</output>
+        <output for={id} class={`max-w-[50%] shrink-0 truncate font-mono text-sm text-muted ${props.valueClass ?? ""}`}>{text()}</output>
       </div>
       <input
         id={id}
@@ -48,7 +48,7 @@ export function Slider(props: SliderProps) {
         aria-describedby={props.hint ? `${id}-hint` : undefined}
         aria-valuetext={text()}
         disabled={props.disabled}
-        class={`ds-slider ds-ring h-5 w-full cursor-pointer rounded-full disabled:cursor-not-allowed ${props.inputClass ?? ""}`}
+        class={`ds-slider ds-ring h-5 w-full cursor-pointer rounded-full pointer-coarse:h-(--aui-control) disabled:cursor-not-allowed ${props.inputClass ?? ""}`}
         style={{ "--ds-slider-fill": `${percent()}%` }}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}

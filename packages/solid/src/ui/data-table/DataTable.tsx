@@ -169,7 +169,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 <input
                   ref={selectAllRef}
                   type="checkbox"
-                  class="ds-checkbox ds-ring disabled:opacity-50"
+                  class="ds-ring h-4 w-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-6 pointer-coarse:w-6"
                   aria-label="Select all rows on this page"
                   checked={allSelected()}
                   disabled={pageRows().length === 0}
@@ -186,7 +186,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   >
                     <button
                       type="button"
-                      class="ds-ring ds-press -mx-1 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-left select-none hover:text-ink active:opacity-70"
+                      class="ds-ring ds-press -mx-1 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-left select-none hover:text-ink active:opacity-70 pointer-coarse:min-h-11"
                       onClick={() => toggleSort(column)}
                     >
                       <span class="min-w-0 [overflow-wrap:anywhere]">{column.header}</span>
@@ -230,7 +230,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     <TableCell class="w-10">
                       <input
                         type="checkbox"
-                        class="ds-checkbox ds-ring"
+                        class="ds-ring h-4 w-4 shrink-0 cursor-pointer accent-primary pointer-coarse:h-6 pointer-coarse:w-6"
                         checked={selected().has(props.rowKey(row))}
                         aria-label={props.selectionLabel?.(row) ?? `Select row ${props.rowKey(row)}`}
                         onChange={() => toggleRow(props.rowKey(row))}

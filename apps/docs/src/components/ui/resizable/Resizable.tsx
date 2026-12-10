@@ -82,7 +82,7 @@ export function Resizable(props: ResizableProps) {
           aria-valuetext={`${Math.round(size())}% for the start pane`}
           aria-controls={`${startId} ${endId}`}
           tabindex={0}
-          class={`ds-ring group relative flex w-2 shrink-0 cursor-col-resize touch-none items-center justify-center rounded-sm ${
+          class={`ds-ring group relative flex w-2 shrink-0 pointer-coarse:w-6 cursor-col-resize touch-none items-center justify-center rounded-sm ${
             dragging() ? "bg-subtle" : ""
           }`}
           onPointerDown={(event) => {

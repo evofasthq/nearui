@@ -49,15 +49,23 @@ export function DropdownMenu(props: DropdownMenuProps) {
 
   const [panelAlign, setPanelAlign] = createSignal<"start" | "end">("start");
   const [panelSide, setPanelSide] = createSignal<"below" | "above">("below");
+  const [panelOffset, setPanelOffset] = createSignal(0);
 
   const placePanel = () => {
     if (!trigger || !panel) return;
     const triggerRect = trigger.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
-    setPanelAlign(triggerRect.left + panelRect.width > window.innerWidth - 8 ? "end" : "start");
+    const align = triggerRect.left + panelRect.width > window.innerWidth - 8 ? "end" : "start";
+    setPanelAlign(align);
     const fitsBelow = triggerRect.bottom + 4 + panelRect.height <= window.innerHeight - 8;
     const fitsAbove = triggerRect.top - 4 - panelRect.height >= 8;
     setPanelSide(!fitsBelow && fitsAbove ? "above" : "below");
+    // A panel wider than the trigger is pinned to one edge; on a narrow
+    // viewport that still overflows, so measure and nudge it back inside.
+    const margin = 8;
+    const maxLeft = Math.max(margin, window.innerWidth - margin - panelRect.width);
+    const left = align === "end" ? triggerRect.right - panelRect.width : triggerRect.left;
+    setPanelOffset(Math.max(margin, Math.min(left, maxLeft)) - triggerRect.left);
   };
 
   createEffect(
@@ -66,6 +74,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
       if (!isOpen) {
         setPanelAlign("start");
         setPanelSide("below");
+        setPanelOffset(0);
         return;
       }
       queueMicrotask(placePanel);
@@ -114,7 +123,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
         aria-haspopup="menu"
         aria-expanded={(open() ? "true" : "false")}
         aria-controls={open() ? `${id}-menu` : undefined}
-        class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle ${props.triggerClass ?? ""}`}
+        class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none pointer-coarse:min-h-11 hover:bg-subtle ${props.triggerClass ?? ""}`}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" && !open()) {
@@ -133,7 +142,8 @@ export function DropdownMenu(props: DropdownMenuProps) {
           id={`${id}-menu`}
           role="menu"
           aria-label={props.label}
-          class={`ds-enter ds-enter-bottom absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "ds-enter-top bottom-full mb-1" : "top-full mt-1"} ${panelAlign() === "end" ? "right-0" : "left-0"} ${props.panelClass ?? ""}`}
+          style={{ left: `${panelOffset()}px` }}
+          class={`ds-enter ds-enter-bottom absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "ds-enter-top bottom-full mb-1" : "top-full mt-1"} ${props.panelClass ?? ""}`}
           onKeyDown={(event) => {
             const list = entries()
               .map((item, index) => ({ item, index }))
@@ -174,7 +184,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
                       data-menu-index={entries().indexOf(item)}
                       disabled={item.disabled}
                       aria-checked={(item.checked === undefined) ? undefined : (item.checked ? "true" : "false")}
-                      class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
+                      class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50 ${
                         item.danger ? "text-danger" : "text-ink"
                       } hover:bg-subtle focus:bg-subtle ${props.itemClass ?? ""}`}
                       onClick={() => {

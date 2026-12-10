@@ -157,7 +157,7 @@ export function InputOtp(props: InputOtpProps) {
             disabled={props.disabled}
             aria-invalid={(props.invalid) ? "true" : undefined}
             aria-label={`${props.label ?? "One-time code"}, character ${index + 1} of ${count()}`}
-            class={`ds-ring ds-inset h-9 w-9 shrink-0 rounded-md border bg-surface text-center text-md text-ink shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${props.invalid ? "border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} ${props.slotClass ?? ""}`}
+            class={`ds-ring ds-inset h-9 w-9 shrink-0 rounded-md border bg-surface text-center text-md text-ink pointer-coarse:size-(--aui-control-lg) pointer-coarse:text-lg shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${props.invalid ? "border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} ${props.slotClass ?? ""}`}
             onInput={(event) => handleInput(index, event.currentTarget.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             onPaste={(event) => {

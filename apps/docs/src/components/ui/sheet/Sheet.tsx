@@ -18,10 +18,12 @@ export type SheetProps = {
 };
 
 const sides: Record<SheetSide, string> = {
-  right: "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l",
-  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r",
-  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b",
-  bottom: "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t",
+  right:
+    "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]",
+  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]",
+  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
+  bottom:
+    "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
 };
 
 export function Sheet(props: SheetProps) {
@@ -51,7 +53,7 @@ export function Sheet(props: SheetProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}
-          aria-describedby={props.description ? `${id}}-description` : undefined}
+          aria-describedby={props.description ? `${id}-description` : undefined}
           tabindex={-1}
           data-side={props.side ?? "right"}
           class={`ds-enter absolute flex flex-col overflow-hidden bg-surface shadow-popover ${sides[props.side ?? "right"]} ${props.class ?? ""}`}

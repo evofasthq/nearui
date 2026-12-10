@@ -1,4 +1,4 @@
-import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import { createEffect, createSignal, createUniqueId, For, onCleanup, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
 import { createPortalTheme } from "../theme-scope";
@@ -59,6 +59,17 @@ export function ContextMenu(props: ContextMenuProps) {
     openAt(rect ? rect.left + 16 : 16, rect ? rect.top + 16 : 16);
   };
 
+  // iOS Safari never sends contextmenu for a long press on ordinary content,
+  // so a touch press-and-hold opens the menu itself.
+  let pressTimer: number | undefined;
+  let pressOrigin: { x: number; y: number } | undefined;
+  const cancelPress = () => {
+    window.clearTimeout(pressTimer);
+    pressTimer = undefined;
+    pressOrigin = undefined;
+  };
+  onCleanup(cancelPress);
+
   const focusItem = (index: number) => {
     const list = enabledIndices();
     if (list.length === 0) return;
@@ -106,8 +117,26 @@ export function ContextMenu(props: ContextMenuProps) {
       class={`ds-ring cursor-context-menu rounded-md outline-offset-2 ${props.class ?? ""}`}
       onContextMenu={(event) => {
         event.preventDefault();
+        cancelPress();
         openAt(event.clientX, event.clientY);
       }}
+      onPointerDown={(event) => {
+        if (event.pointerType !== "touch") return;
+        cancelPress();
+        pressOrigin = { x: event.clientX, y: event.clientY };
+        pressTimer = window.setTimeout(() => {
+          if (!pressOrigin) return;
+          const { x, y } = pressOrigin;
+          cancelPress();
+          openAt(x, y);
+        }, 500);
+      }}
+      onPointerMove={(event) => {
+        if (!pressOrigin) return;
+        if (Math.abs(event.clientX - pressOrigin.x) > 8 || Math.abs(event.clientY - pressOrigin.y) > 8) cancelPress();
+      }}
+      onPointerUp={cancelPress}
+      onPointerCancel={cancelPress}
       onKeyDown={(event) => {
         if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
           event.preventDefault();
@@ -178,7 +207,7 @@ export function ContextMenu(props: ContextMenuProps) {
                     role="menuitem"
                     tabindex={-1}
                     disabled={item.disabled}
-                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                       item.danger ? "text-danger" : "text-ink"
                     } hover:bg-subtle focus:bg-subtle ${props.itemClass ?? ""}`}
                     onClick={() => {

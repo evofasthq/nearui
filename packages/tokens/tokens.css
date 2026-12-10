@@ -227,9 +227,9 @@
     :root,
     .light,
     [data-theme="light"] {
-      --aui-control-sm: 32px;
-      --aui-control: 36px;
-      --aui-control-lg: 40px;
+      --aui-control-sm: 44px;
+      --aui-control: 44px;
+      --aui-control-lg: 44px;
     }
   }
 }

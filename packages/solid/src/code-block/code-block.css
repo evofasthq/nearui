@@ -89,13 +89,16 @@
 .ds-code-block__language-control {
   position: relative;
   display: inline-flex;
-  flex: none;
+  /* May shrink with the header row; a long language name ellipsizes instead
+     of pushing the copy button past the clipped card edge. */
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
   align-items: center;
 }
 
 .ds-code-block__language-select {
+  min-width: 0;
   max-width: 100%;
   height: var(--aui-control-sm);
   padding: 0 20px 0 var(--aui-space-6);
@@ -241,4 +244,15 @@
 .ds-code-block__code:focus-visible {
   outline: var(--aui-focus-width) solid var(--aui-focus);
   outline-offset: -3px;
+}
+
+@media (pointer: coarse) {
+  /* The language picker is the only control here that is not the shared
+     CopyButton; give it the same thumb-sized height. */
+  .ds-code-block__language-select {
+    height: 36px;
+  }
+  .ds-code-block__language-chevron {
+    right: 7px;
+  }
 }

@@ -135,6 +135,29 @@
   transition: width 80ms linear;
 }
 
+/* Touch screens have no hover to reveal a control, so both dismiss controls
+   stay visible and each owns a 44px target. The dismiss-all sits above the
+   stack, so the toaster reserves a matching top strip while it is shown. */
+@media (hover: none), (pointer: coarse) {
+  .ds-toaster:has(.ds-toast-dismiss-all) {
+    padding-top: 44px;
+  }
+
+  .ds-toast-close {
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px 0 0;
+    opacity: 1;
+  }
+
+  .ds-toast-dismiss-all {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-toast-card,
   .ds-toast-close,

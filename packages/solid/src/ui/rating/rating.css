@@ -76,6 +76,20 @@
   transform: none;
 }
 
+/* Touch screens: a thumb needs a 44px tile, so an interactive star grows to
+   one with its icon centred and the gap widens so neighbouring tiles stay
+   apart. Read-only and disabled ratings stay compact: nothing to hit. */
+@media (pointer: coarse) {
+  .ds-rating:not([aria-readonly="true"]):not([aria-disabled="true"]) {
+    gap: var(--aui-space-4);
+  }
+
+  .ds-rating:not([aria-readonly="true"]):not([aria-disabled="true"]) .ds-rating__star {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-rating__star,
   .ds-rating__icon {

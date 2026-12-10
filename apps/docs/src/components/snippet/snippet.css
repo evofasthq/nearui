@@ -26,13 +26,17 @@
 
 .ds-snippet__addon {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: center;
   gap: var(--aui-space-6);
   padding: 0 var(--aui-space-8);
 }
 
 .ds-snippet__addon[data-align="inline-end"] {
+  /* Holds the copy button, so it never yields width to the field: the field
+     ellipsizes instead of squeezing the target. */
+  flex: none;
   padding-right: var(--aui-space-4);
 }
 
@@ -50,10 +54,27 @@
 }
 
 .ds-snippet__addon-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--aui-font-mono);
   font-size: var(--aui-text-sm);
   font-weight: 400;
   color: var(--aui-muted);
+  text-overflow: ellipsis;
   white-space: nowrap;
   user-select: none;
+}
+
+@media (pointer: coarse) {
+  /* The fixed 32px control height cannot hold the thumb-sized copy button,
+     so the shell grows instead of clipping it. */
+  .ds-snippet {
+    height: auto;
+    min-height: 44px;
+  }
+  /* Focus zoom: iOS scales the page when a field below 16px takes focus. */
+  .ds-snippet__input {
+    font-size: 16px;
+  }
 }

@@ -15,8 +15,9 @@
 
 .ds-question-panel__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--aui-space-8);
+  gap: var(--aui-space-4) var(--aui-space-8);
 }
 
 .ds-question-panel__head-icon {
@@ -201,5 +202,22 @@
   .ds-question-panel__choice,
   .ds-question-panel__tick {
     transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .ds-question-panel__choice {
+    min-height: 44px;
+    padding: 10px;
+  }
+  .ds-question-panel__notes {
+    min-height: 44px;
+  }
+  /* Focus zoom: iOS scales the page when a field below 16px takes focus. */
+  .ds-question-panel__notes-input {
+    font-size: 16px;
+  }
+  .ds-question-panel__foot-button {
+    min-height: 36px;
   }
 }
