@@ -226,7 +226,7 @@ function sleep(ms) {
 }
 
 function assertPublished(pkg, version, distTag) {
-  for (let attempt = 1; attempt <= 12; attempt += 1) {
+  for (let attempt = 1; attempt <= 60; attempt += 1) {
     const result = npmView(`${pkg.name}@${version}`, ["version"]);
     if (result.found) {
       const tags = npmView(pkg.name, ["dist-tags"]).data ?? {};
