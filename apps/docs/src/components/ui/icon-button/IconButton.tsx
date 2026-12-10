@@ -61,14 +61,19 @@ const labelSizes = {
 
 export function IconButton(props: IconButtonProps) {
   const local = props;
-  const buttonProps = omit(props, "label", "variant", "size", "pressed", "class", "children");
   const buttonProps = omit(props, "label", "variant", "size", "pressed", "hoverEffect", "showLabelOnHover", "class", "children", "aria-pressed");
+  const pressed = () =>
+    local.pressed === undefined
+      ? local["aria-pressed"]
+      : local.pressed
+        ? "true"
+        : "false";
   return (
     <button
       {...buttonProps}
       type={buttonProps.type ?? "button"}
       aria-label={local.label}
-      aria-pressed={(local.pressed ? "true" : "false")}
+      aria-pressed={pressed()}
       class={`ds-ring ds-press ${hoverEffects[local.hoverEffect ?? hoverEffectDefaults[local.variant ?? "ghost"]]} ${local.showLabelOnHover ? "ds-icon-button--label-on-hover" : ""} inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md select-none disabled:cursor-not-allowed disabled:opacity-50 ${local.showLabelOnHover ? labelSizes[local.size ?? "md"] : sizes[local.size ?? "md"]} ${variants[local.variant ?? "ghost"]} ${local.pressed ? "bg-subtle text-ink ds-pressed" : ""} ${local.class ?? ""}`}
     >
       {local.children}
