@@ -10,6 +10,7 @@ export type SliderProps = {
   onChange: (value: number) => void;
   format?: (value: number) => string;
   hint?: string;
+  disabled?: boolean;
   class?: string;
   /** Extra classes for the visible label. */
   labelClass?: string;
@@ -46,7 +47,8 @@ export function Slider(props: SliderProps) {
         value={clamped()}
         aria-describedby={props.hint ? `${id}-hint` : undefined}
         aria-valuetext={text()}
-        class={`ds-slider ds-ring h-5 w-full cursor-pointer rounded-full ${props.inputClass ?? ""}`}
+        disabled={props.disabled}
+        class={`ds-slider ds-ring h-5 w-full cursor-pointer rounded-full disabled:cursor-not-allowed ${props.inputClass ?? ""}`}
         style={{ "--ds-slider-fill": `${percent()}%` }}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}

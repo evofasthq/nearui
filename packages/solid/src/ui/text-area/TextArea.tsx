@@ -27,7 +27,7 @@ export function TextArea(props: TextAreaProps) {
     <div class={`grid gap-1.5 ${local.rootClass ?? ""}`}>
       <label for={id()} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${local.labelClass ?? ""}`}>
         {local.label}
-        {local.required && <span class="text-danger"> *</span>}
+        {local.required && <span class="text-danger" aria-hidden="true"> *</span>}
       </label>
       <textarea
         {...areaProps}
@@ -36,7 +36,7 @@ export function TextArea(props: TextAreaProps) {
         maxlength={local.maxlength}
         aria-invalid={(local.error) ? "true" : undefined}
         aria-describedby={local.error || local.hint ? messageId() : undefined}
-        class={`ds-ring-inside ds-inset min-h-20 w-full min-w-0 resize-y rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+        class={`ds-ring-inside ds-inset min-h-20 w-full min-w-0 resize-y rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${local.error ? "border-danger focus:border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
       />
       <div class="flex items-start justify-between gap-3">
         <Show when={local.error || local.hint}>

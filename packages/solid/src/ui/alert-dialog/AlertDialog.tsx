@@ -56,7 +56,7 @@ export function AlertDialog(props: AlertDialogProps) {
   return (
     <Show when={props.open}>
       <div class="fixed inset-0 z-40 flex items-center justify-center p-4">
-        <div aria-hidden="true" class={`ds-fade-in absolute inset-0 bg-backdrop backdrop-blur-sm ${props.overlayClass ?? ""}`} />
+        <div aria-hidden="true" class={`ds-fade-in absolute inset-0 bg-backdrop backdrop-blur-[var(--aui-blur)] ${props.overlayClass ?? ""}`} />
         <div
           ref={panel}
           role="alertdialog"

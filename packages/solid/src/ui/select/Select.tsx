@@ -27,7 +27,7 @@ export function Select(props: SelectProps) {
     <div class={`grid gap-1.5 ${local.rootClass ?? ""}`}>
       <label for={id()} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${local.labelClass ?? ""}`}>
         {local.label}
-        {local.required && <span class="text-danger"> *</span>}
+        {local.required && <span class="text-danger" aria-hidden="true"> *</span>}
       </label>
       <div class="group relative">
         <select
@@ -36,13 +36,13 @@ export function Select(props: SelectProps) {
           required={local.required}
           aria-invalid={(local.error) ? "true" : undefined}
           aria-describedby={local.error || local.hint ? messageId() : undefined}
-          class={`ds-ring-inside ds-inset h-9 w-full cursor-pointer appearance-none rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+          class={`ds-ring-inside ds-inset h-9 w-full cursor-pointer appearance-none peer rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${local.error ? "border-danger focus:border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
         />
         <ChevronDown
           size={12}
           stroke-width={3}
           aria-hidden="true"
-          class={`pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-hover:text-ink group-focus-within:text-ink ${local.iconClass ?? ""}`}
+          class={`pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-hover:text-ink group-focus-within:text-ink peer-disabled:opacity-50 ${local.iconClass ?? ""}`}
         />
       </div>
       {(local.error || local.hint) && (

@@ -23,7 +23,7 @@ export function Snippet(props: SnippetProps) {
   const local = omit(props, "code", "children", "class");
   return (
     <SnippetContext value={{ code: () => props.code }}>
-      <div {...local} class={`ds-snippet ${props.class ?? ""}`}>
+      <div {...local} class={`ds-snippet ds-inset ${props.class ?? ""}`}>
         {props.children ?? (
           <>
             <SnippetInput />

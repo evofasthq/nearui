@@ -60,7 +60,7 @@ export function TagInput(props: TagInputProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <label for={id} class="text-base font-medium text-ink">{props.label}</label>
-      <div class="ds-ring-inside ds-inset flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
+      <div class="ds-inset flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
         <For each={props.values}>
           {(value) => <Tag tone="neutral" removeLabel={`Remove ${value}`} onRemove={() => props.onRemove(value)}>{value}</Tag>}
         </For>
@@ -71,7 +71,7 @@ export function TagInput(props: TagInputProps) {
           value=""
           aria-describedby={props.hint ? messageId : undefined}
           placeholder={props.values.length === 0 ? (props.placeholder ?? "Add a tag") : undefined}
-          class="h-6 min-w-24 flex-1 bg-transparent px-1 text-base text-ink placeholder:text-placeholder"
+          class="ds-ring-inside h-6 min-w-24 flex-1 bg-transparent px-1 text-base text-ink placeholder:text-placeholder"
           onKeyDown={(event) => {
             const field = event.currentTarget;
             if (event.key === "Enter" || event.key === ",") {

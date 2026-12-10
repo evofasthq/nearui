@@ -283,7 +283,7 @@ export function Chart(props: ChartProps) {
             </g>
           </svg>
           <Show when={hovered()}>
-            <div class="pointer-events-none absolute z-10 w-max max-w-full rounded border border-border bg-surface px-2 py-1 text-sm text-ink shadow-popover" style={{ left: `${pointer().x}px`, top: `${pointer().y}px`, transform: `translate(${pointer().x > width() / 2 ? "calc(-100% - 12px)" : "12px"}, ${pointer().y < 40 ? "12px" : "calc(-100% - 12px)"})` }} aria-hidden="true">{hovered()}</div>
+            <div class="pointer-events-none absolute z-10 w-max max-w-full rounded-sm border border-border bg-surface px-2 py-1 text-sm text-ink shadow-popover" style={{ left: `${pointer().x}px`, top: `${pointer().y}px`, transform: `translate(${pointer().x > width() / 2 ? "calc(-100% - 12px)" : "12px"}, ${pointer().y < 40 ? "12px" : "calc(-100% - 12px)"})` }} aria-hidden="true">{hovered()}</div>
           </Show>
         </div>
 

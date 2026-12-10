@@ -54,7 +54,7 @@
   border-radius: var(--aui-radius-sm);
   background: var(--aui-surface);
   box-shadow:
-    inset 0 0 0 1px var(--aui-border-strong),
+    inset 0 0 0 1px var(--ds-chk-ring, var(--aui-border-strong)),
     0 1px 1px rgba(0, 0, 0, 0.04);
   color: var(--aui-on-primary);
   pointer-events: none;
@@ -65,9 +65,7 @@
 }
 
 .ds-chk__row:hover .ds-chk__input:not(:checked):not(:indeterminate):not(:disabled) + .ds-chk__box {
-  box-shadow:
-    inset 0 0 0 1px var(--aui-control-border),
-    0 1px 1px rgba(0, 0, 0, 0.04);
+  --ds-chk-ring: var(--aui-control-border);
 }
 
 .ds-chk__input:active:not(:disabled) + .ds-chk__box {

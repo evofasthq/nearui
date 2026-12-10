@@ -32,10 +32,10 @@ export type SheetProps = {
 };
 
 const sides: Record<SheetSide, string> = {
-  right: "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l",
-  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r",
-  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b",
-  bottom: "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t",
+  right: "ds-enter-right inset-y-0 right-0 h-full w-full max-w-sm border-l border-border",
+  left: "ds-enter-left inset-y-0 left-0 h-full w-full max-w-sm border-r border-border",
+  top: "ds-enter-top inset-x-0 top-0 max-h-[85dvh] w-full border-b border-border",
+  bottom: "ds-enter-bottom inset-x-0 bottom-0 max-h-[85dvh] w-full border-t border-border",
 };
 
 export function Sheet(props: SheetProps) {

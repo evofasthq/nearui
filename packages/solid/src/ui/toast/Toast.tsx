@@ -169,7 +169,7 @@ export function Toaster(props: ToasterProps) {
                       <div class={`pt-1 ${props.actionClass ?? ""}`}>
                         <button
                           type="button"
-                          class={`ds-ring cursor-pointer rounded-sm border border-control-border bg-surface px-2 py-1 text-sm text-ink hover:bg-subtle ${props.actionButtonClass ?? ""}`}
+                          class={`ds-ring ds-press cursor-pointer rounded-sm border border-control-border bg-surface px-2 py-1 text-sm text-ink shadow-card select-none hover:bg-subtle ${props.actionButtonClass ?? ""}`}
                           onClick={() => {
                             toast.action?.onSelect();
                             dismissToast(toast.id);
