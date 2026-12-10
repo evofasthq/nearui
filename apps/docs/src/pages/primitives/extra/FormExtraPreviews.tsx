@@ -4,6 +4,7 @@ import { Page } from "../../../components/docs/Doc";
 import { Button } from "../../../components/ui/button/Button";
 import { ButtonGroup } from "../../../components/ui/button-group/ButtonGroup";
 import { Calendar } from "../../../components/ui/calendar/Calendar";
+import { RangeCalendar } from "../../../components/ui/range-calendar/RangeCalendar";
 import { Combobox } from "../../../components/ui/combobox/Combobox";
 import { DatePicker } from "../../../components/ui/date-picker/DatePicker";
 import { Field } from "../../../components/ui/field/Field";
@@ -200,6 +201,31 @@ export function CalendarPreview() {
         <Calendar value={date()} onChange={setDate} label="Delivery date" />
         <p class="mt-3 text-sm text-muted" aria-live="polite">
           {date() ? `Selected ${formatDate(date() as Date)}.` : "No date selected."}
+        </p>
+      </div>
+    </Page>
+  );
+}
+
+export function RangeCalendarPreview() {
+  const [range, setRange] = createSignal<{ from: Date | null; to: Date | null }>({
+    from: null,
+    to: null,
+  });
+
+  return (
+    <Page
+      title="Range calendar"
+      lede="Two months side by side with native month and year selects. Click a start day, then an end day; days in between are highlighted."
+    >
+      <div class="max-w-2xl">
+        <RangeCalendar value={range()} onChange={setRange} label="Trip dates" />
+        <p class="mt-3 text-sm text-muted" aria-live="polite">
+          {range().from && range().to
+            ? `${formatDate(range().from as Date)} to ${formatDate(range().to as Date)}.`
+            : range().from
+              ? `Starts ${formatDate(range().from as Date)}; pick an end day.`
+              : "No dates picked yet."}
         </p>
       </div>
     </Page>

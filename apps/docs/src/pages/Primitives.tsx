@@ -60,6 +60,7 @@ import {
 import {
   ButtonGroupPreview,
   CalendarPreview,
+  RangeCalendarPreview,
   ComboboxPreview,
   DatePickerPreview,
   FieldPreview,
@@ -113,6 +114,7 @@ export type PrimitiveId =
   | "toggle"
   | "button-group"
   | "calendar"
+  | "range-calendar"
   | "date-picker"
   | "field"
   | "badge"
@@ -517,6 +519,14 @@ const [columns, setColumns] = createSignal(["density"]);
         code: `import { Calendar } from "@nearui/solid/ui";
 
 <Calendar label="Start date" value={date()} onChange={setDate} />`,
+      },
+      {
+        id: "range-calendar",
+        label: "Range calendar",
+        view: RangeCalendarPreview,
+        code: `import { RangeCalendar } from "@nearui/solid/ui";
+
+<RangeCalendar label="Trip dates" value={range()} onChange={setRange} />`,
       },
       {
         id: "date-picker",

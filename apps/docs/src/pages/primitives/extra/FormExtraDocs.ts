@@ -302,6 +302,17 @@ export const formExtraDocs: Record<string, ComponentDoc> = {
         description: "First day of the week: Sunday or Monday.",
       },
       {
+        name: "yearRange",
+        type: "{ past: number; future: number }",
+        default: "{ past: 10, future: 10 }",
+        description: "Years offered by the header year select around the visible year.",
+      },
+      {
+        name: "selectClass",
+        type: "string",
+        description: "Extra classes for the month/year selects in the header.",
+      },
+      {
         name: "class",
         type: "string",
         description: "Additional classes for the calendar root.",
@@ -311,6 +322,27 @@ export const formExtraDocs: Record<string, ComponentDoc> = {
       "Renders a full six-week grid with role=grid, row, columnheader, and gridcell semantics.",
       "Arrow keys move by day or week, Home/End jump within the week, and PageUp/PageDown change month.",
       "The focused date is the single tab stop; adjacent-month days are selectable, and moving focus across a month boundary pages the grid.",
+      "The header month/year selects jump the visible month directly; the focused day follows at the same day-of-month clamped to the target month.",
+    ],
+  },
+  "range-calendar": {
+    dependencies: ["solid-js", "lucide-solid (ChevronLeft, ChevronRight, ChevronDown)", "../calendar/grid"],
+    props: [
+      { name: "value", type: "{ from: Date | null; to: Date | null }", description: "Controlled range; omit to let the component own it." },
+      { name: "defaultValue", type: "{ from: Date | null; to: Date | null }", description: "Initial range for uncontrolled usage." },
+      { name: "defaultMonth", type: "Date", description: "Leading month shown when no value is selected." },
+      { name: "onChange", type: "(range: { from: Date; to: Date | null }) => void", description: "Called on every completed click." },
+      { name: "onMonthChange", type: "(month: Date) => void", description: "Called with the first day of the leading month when paging or jumping." },
+      { name: "numberOfMonths", type: "1 | 2", default: "2", description: "Months rendered side by side." },
+      { name: "label", type: "string", default: '"Calendar range"', description: "Accessible name for each grid." },
+      { name: "weekStartsOn", type: "0 | 1", default: "0", description: "First day of the week." },
+      { name: "yearRange", type: "{ past: number; future: number }", default: "{ past: 10, future: 10 }", description: "Years offered by the header year select." },
+      { name: "class", type: "string", description: "Additional classes for the root." },
+    ],
+    notes: [
+      "First click sets from, second click at or after from sets to (earlier clicks swap the pair), third click starts over.",
+      "Days strictly between from and to render in-range; both endpoints render selected.",
+      "Keyboard navigation matches Calendar across both grids.",
     ],
   },
   "date-picker": {

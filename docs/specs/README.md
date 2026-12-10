@@ -16,6 +16,8 @@ Chat/AI components (the nearui differentiator) plus core primitives:
 | [app layout](app-layout.md) | `packages/solid/src/ui/app-header/`, `app-footer/`, `screen/` | — |
 | [text-field](text-field.md) | `packages/solid/src/ui/text-field/TextField.tsx` | — |
 | [slider](slider.md) | `packages/solid/src/ui/slider/Slider.tsx` | — |
+| [calendar](calendar.md) | `packages/solid/src/ui/calendar/Calendar.tsx` | — (shares grid with range-calendar) |
+| [range-calendar](range-calendar.md) | `packages/solid/src/ui/range-calendar/RangeCalendar.tsx` | — (shares grid with calendar) |
 | [select](select.md) | `packages/solid/src/ui/select/Select.tsx` | — |
 | [dialog](dialog.md) | `packages/solid/src/ui/dialog/Dialog.tsx` | — |
 | [tabs](tabs.md) | `packages/solid/src/ui/tabs/Tabs.tsx` | — |

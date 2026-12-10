@@ -1,5 +1,18 @@
 import { createEffect, createMemo, createSignal, For } from "solid-js";
-import { ChevronLeft, ChevronRight } from "@lucide/solid";
+import { ChevronDown, ChevronLeft, ChevronRight } from "@lucide/solid";
+import {
+  addDays,
+  dateKey,
+  dayLabel,
+  monthGrid,
+  monthName,
+  monthYearLabel,
+  shiftMonth,
+  startOfDay,
+  startOfMonth,
+  weekdayNames,
+  yearOptions,
+} from "./grid";
 
 export type CalendarProps = {
   /** Controlled selected date. Omit to let the calendar own it. */
@@ -12,20 +25,27 @@ export type CalendarProps = {
   label?: string;
   /** First day of the week: 0 for Sunday, 1 for Monday. */
   weekStartsOn?: 0 | 1;
+  /**
+   * Years offered by the header year select around the visible year:
+   * `past` years behind through `future` years ahead.
+   */
+  yearRange?: { past: number; future: number };
   class?: string;
+  /** Extra classes for the month header row. */
+  headerClass?: string;
+  /** Extra classes for the month/year label. */
+  monthLabelClass?: string;
+  /** Extra classes for the month/year selects in the header. */
+  selectClass?: string;
+  /** Extra classes added to the previous/next month buttons. */
+  navButtonClass?: string;
+  /** Extra classes for the weekday column headers. */
+  weekdayClass?: string;
+  /** Extra classes added to every day cell. */
+  dayClass?: string;
 };
 
-const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
-const addDays = (date: Date, amount: number) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
-const shiftMonth = (date: Date, amount: number) => {
-  const target = new Date(date.getFullYear(), date.getMonth() + amount, 1);
-  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-  return new Date(target.getFullYear(), target.getMonth(), Math.min(date.getDate(), lastDay));
-};
-const dateKey = (date: Date) =>
-  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+const MONTHS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 export function Calendar(props: CalendarProps) {
   // Seed from the uncontrolled defaults only; a controlled `value` reaches
@@ -61,42 +81,38 @@ export function Calendar(props: CalendarProps) {
     },
   );
 
-  const days = createMemo(() => {
-    const monthStart = startOfMonth(visibleMonth());
-    const weekStart = props.weekStartsOn ?? 0;
-    const offset = (monthStart.getDay() - weekStart + 7) % 7;
-    const gridStart = addDays(monthStart, -offset);
-    return Array.from({ length: 42 }, (_, index) => addDays(gridStart, index));
+  const weeks = createMemo(() => {
+    const days = monthGrid(visibleMonth(), props.weekStartsOn ?? 0);
+    return Array.from({ length: 6 }, (_, index) => days.slice(index * 7, index * 7 + 7));
   });
 
-  const weeks = createMemo(() =>
-    Array.from({ length: 6 }, (_, index) => days().slice(index * 7, index * 7 + 7)),
-  );
-
-  const weekdayLabels = createMemo(() => {
-    const weekStart = props.weekStartsOn ?? 0;
-    const sunday = new Date(2024, 0, 7);
-    return Array.from({ length: 7 }, (_, index) =>
-      addDays(sunday, (weekStart + index) % 7).toLocaleDateString(undefined, {
-        weekday: "short",
-      }),
-    );
+  const weekdayLabels = createMemo(() => weekdayNames(props.weekStartsOn ?? 0));
+  const monthLabel = () => monthYearLabel(visibleMonth());
+  const years = createMemo(() => {
+    const range = props.yearRange ?? { past: 10, future: 10 };
+    return yearOptions(visibleMonth(), range.past, range.future);
   });
-
-  const monthLabel = () =>
-    visibleMonth().toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   const cellRefs = new Map<string, HTMLButtonElement>();
 
-  const changeMonth = (amount: number) => {
-    const next = new Date(
-      visibleMonth().getFullYear(),
-      visibleMonth().getMonth() + amount,
-      1,
-    );
+  const goToMonth = (month: Date) => {
+    const next = startOfMonth(month);
     setVisibleMonth(next);
-    setFocused(next);
+    setFocused(startOfDay(next));
     props.onMonthChange?.(next);
+  };
+
+  const changeMonth = (amount: number) =>
+    goToMonth(new Date(visibleMonth().getFullYear(), visibleMonth().getMonth() + amount, 1));
+
+  const jumpTo = (year: number, monthIndex: number) => {
+    const current = visibleMonth();
+    const target = new Date(year, monthIndex, 1);
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    const day = Math.min(current.getDate(), lastDay);
+    setVisibleMonth(target);
+    setFocused(new Date(target.getFullYear(), target.getMonth(), day));
+    props.onMonthChange?.(target);
   };
 
   const focusDate = (date: Date) => {
@@ -139,27 +155,71 @@ export function Calendar(props: CalendarProps) {
     focusDate(next);
   };
 
+  const selectClass =
+    "ds-ring-inside relative h-7 cursor-pointer appearance-none rounded-md border border-control-border bg-surface pr-6 pl-2 text-sm text-ink shadow-card pointer-coarse:h-(--aui-control-sm)";
+
   return (
     <div class={`w-full ${props.class ?? ""}`}>
-      <div class="flex items-center justify-between gap-2 pb-2">
+      <div class={`flex items-center justify-between gap-2 pb-2 ${props.headerClass ?? ""}`}>
         <button
           type="button"
           aria-label="Previous month"
-          class="ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-subtle hover:text-ink"
+          class={`ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-subtle hover:text-ink ${props.navButtonClass ?? ""}`}
           onClick={() => changeMonth(-1)}
         >
           <ChevronLeft size={14} aria-hidden="true" />
         </button>
         <div
           aria-live="polite"
-          class="min-w-0 text-center text-base font-medium text-ink [overflow-wrap:anywhere]"
+          class={`flex min-w-0 items-center justify-center gap-1 ${props.monthLabelClass ?? ""}`}
         >
-          {monthLabel()}
+          <span class="relative inline-flex">
+            <select
+              aria-label="Month"
+              class={`${selectClass} ${props.selectClass ?? ""}`}
+              value={visibleMonth().getMonth()}
+              onChange={(event) =>
+                jumpTo(visibleMonth().getFullYear(), Number(event.currentTarget.value))
+              }
+            >
+              <For each={MONTHS}>
+                {(monthIndex) => (
+                  <option value={monthIndex}>{monthName(new Date(2024, monthIndex, 1))}</option>
+                )}
+              </For>
+            </select>
+            <ChevronDown
+              size={12}
+              stroke-width={3}
+              aria-hidden="true"
+              class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-muted"
+            />
+          </span>
+          <span class="relative inline-flex">
+            <select
+              aria-label="Year"
+              class={`${selectClass} ${props.selectClass ?? ""}`}
+              value={visibleMonth().getFullYear()}
+              onChange={(event) =>
+                jumpTo(Number(event.currentTarget.value), visibleMonth().getMonth())
+              }
+            >
+              <For each={years()}>
+                {(year) => <option value={year}>{year}</option>}
+              </For>
+            </select>
+            <ChevronDown
+              size={12}
+              stroke-width={3}
+              aria-hidden="true"
+              class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-muted"
+            />
+          </span>
         </div>
         <button
           type="button"
           aria-label="Next month"
-          class="ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-subtle hover:text-ink"
+          class={`ds-ring ds-press inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-subtle hover:text-ink ${props.navButtonClass ?? ""}`}
           onClick={() => changeMonth(1)}
         >
           <ChevronRight size={14} aria-hidden="true" />
@@ -175,7 +235,7 @@ export function Calendar(props: CalendarProps) {
             {(weekday) => (
               <div
                 role="columnheader"
-                class="text-center text-xs font-medium text-muted"
+                class={`text-center text-xs font-medium text-muted ${props.weekdayClass ?? ""}`}
               >
                 {weekday}
               </div>
@@ -210,14 +270,9 @@ export function Calendar(props: CalendarProps) {
                       role="gridcell"
                       aria-selected={(isSelected() ? "true" : "false")}
                       aria-current={isToday() ? "date" : undefined}
-                      aria-label={day.toLocaleDateString(undefined, {
-                        weekday: "long",
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      aria-label={dayLabel(day)}
                       tabindex={focusedKey() === key ? 0 : -1}
-                      class={`ds-ring ds-press mx-auto flex h-8 w-full cursor-pointer items-center justify-center rounded-sm text-sm select-none pointer-coarse:h-10 focus-visible:z-10 ${stateClass()}`}
+                      class={`ds-ring ds-press mx-auto flex h-8 w-full cursor-pointer items-center justify-center rounded-sm text-sm select-none pointer-coarse:h-10 focus-visible:z-10 ${stateClass()} ${props.dayClass ?? ""}`}
                       onClick={() => select(day)}
                       onKeyDown={(event) => handleDayKeyDown(event, day)}
                     >

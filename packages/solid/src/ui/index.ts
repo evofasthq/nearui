@@ -12,6 +12,7 @@ export * from "./bubble/Bubble";
 export * from "./button/Button";
 export * from "./button-group/ButtonGroup";
 export * from "./calendar/Calendar";
+export * from "./range-calendar/RangeCalendar";
 export * from "./card/Card";
 export * from "./carousel/Carousel";
 export * from "./chart/Chart";
