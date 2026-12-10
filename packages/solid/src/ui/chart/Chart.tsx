@@ -70,6 +70,12 @@ export function Chart(props: ChartProps) {
   const descId = createUniqueId();
   let container: HTMLDivElement | undefined;
   const [width, setWidth] = createSignal(480);
+  const [hovered, setHovered] = createSignal<string>();
+  const [pointer, setPointer] = createSignal({ x: 0, y: 0 });
+  const movePointer = (event: PointerEvent) => {
+    const rect = container!.getBoundingClientRect();
+    setPointer({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+  };
 
   onSettled(() => {
     if (!container) return;
@@ -149,7 +155,7 @@ export function Chart(props: ChartProps) {
           </p>
         }
       >
-        <div ref={container} class={`w-full min-w-0 ${props.plotClass ?? ""}`}>
+        <div ref={container} class={`relative w-full min-w-0 ${props.plotClass ?? ""}`}>
           <svg
             class={props.svgClass}
             width="100%"
@@ -190,13 +196,19 @@ export function Chart(props: ChartProps) {
                       {(_, index) => (
                         <Show when={Number.isFinite(series.values[index()])}>
                           <rect
+                            class="cursor-pointer"
                             x={barX(index(), seriesIndex())}
                             y={Math.min(yAt(series.values[index()]), yAt(0))}
                             width={Math.max(1, barWidth() - 1.5)}
                             height={Math.max(0, Math.abs(yAt(series.values[index()]) - yAt(0)))}
                             rx={2}
                             fill={colorFor(series, seriesIndex())}
-                          />
+                            onPointerMove={movePointer}
+                            onPointerEnter={(event) => { movePointer(event); setHovered(`${props.labels[index()]} · ${series.label}: ${format(series.values[index()])}`); }}
+                            onPointerLeave={() => setHovered(undefined)}
+                          >
+                            <title>{`${props.labels[index()]} · ${series.label}: ${format(series.values[index()])}`}</title>
+                          </rect>
                         </Show>
                       )}
                     </For>
@@ -209,6 +221,7 @@ export function Chart(props: ChartProps) {
                   {(series, seriesIndex) => (
                     <>
                       <polyline
+                        class="cursor-pointer"
                         points={linePoints(series)}
                         fill="none"
                         stroke={colorFor(series, seriesIndex())}
@@ -219,7 +232,10 @@ export function Chart(props: ChartProps) {
                       <For each={series.values}>
                         {(value, index) => (
                           <Show when={Number.isFinite(value) && index() < count()}>
-                            <circle cx={xAt(index())} cy={yAt(value)} r={2.5} fill={colorFor(series, seriesIndex())} />
+                            <g onPointerEnter={(event) => { movePointer(event); setHovered(`${props.labels[index()]} · ${series.label}: ${format(value)}`); }} onPointerMove={movePointer} onPointerLeave={() => setHovered(undefined)}>
+                              <circle cx={xAt(index())} cy={yAt(value)} r={2.5} fill={colorFor(series, seriesIndex())} />
+                              <circle class="cursor-pointer" cx={xAt(index())} cy={yAt(value)} r={10} fill="transparent" />
+                            </g>
                           </Show>
                         )}
                       </For>
@@ -266,6 +282,9 @@ export function Chart(props: ChartProps) {
               </Show>
             </g>
           </svg>
+          <Show when={hovered()}>
+            <div class="pointer-events-none absolute z-10 w-max max-w-full rounded border border-border bg-surface px-2 py-1 text-sm text-ink shadow-popover" style={{ left: `${pointer().x}px`, top: `${pointer().y}px`, transform: `translate(${pointer().x > width() / 2 ? "calc(-100% - 12px)" : "12px"}, ${pointer().y < 40 ? "12px" : "calc(-100% - 12px)"})` }} aria-hidden="true">{hovered()}</div>
+          </Show>
         </div>
 
         <ul class={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${props.legendClass ?? ""}`} aria-label="Legend">
