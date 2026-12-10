@@ -150,6 +150,11 @@ export default function Installation() {
         </p>
         <CodeBlock filename="src/styles.css" language="css" code={themedStyles} />
         <p class="text-muted">
+          To choose a different location, run <code>npx nearui init --output src/nearui-theme.css</code>.
+          The parent directory must already exist. Import the file using a path relative to your stylesheet;
+          an existing file is never overwritten.
+        </p>
+        <p class="text-muted">
           Edit the token values in <code>nearui-theme.css</code>. nearui does not ship fonts, so provide real values for{" "}
           <code>--aui-font</code> and <code>--aui-font-mono</code>; the template's Geist names only work if your app
           loads those fonts. Activate dark tokens with <code>dark</code> or <code>data-theme="dark"</code> on an ancestor

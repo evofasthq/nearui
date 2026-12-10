@@ -85,7 +85,7 @@ Di stylesheet aplikasi, impor Tailwind lalu entry CSS publik nearui:
 
 Entry nearui memuat token, mapping Tailwind, dan sumber class komponen. CSS per komponen dimuat oleh komponen. Aplikasi tetap menyediakan font untuk `--aui-font` dan `--aui-font-mono`.
 
-Untuk membuat salinan template tema di direktori proyek, jalankan `npx nearui init`, lalu impor `./nearui-theme.css` setelah stylesheet nearui. Perintah tidak menimpa file yang sudah ada.
+Untuk membuat salinan template tema di direktori proyek, jalankan `npx nearui init`, lalu impor `./nearui-theme.css` setelah stylesheet nearui. Gunakan `npx nearui init --output src/nearui-theme.css` untuk memilih lokasi lain; direktori tujuannya harus sudah ada. Perintah tidak menimpa file yang sudah ada.
 
 Contoh `theme.css` milik aplikasi, diimpor setelah nearui:
 
