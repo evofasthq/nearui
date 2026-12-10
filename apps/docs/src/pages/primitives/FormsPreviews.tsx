@@ -309,13 +309,17 @@ export function NumberInputPreview() {
 
 export function SliderPreview() {
   const { threshold, setThreshold } = usePrimitives();
+  const [successLevel, setSuccessLevel] = createSignal(70);
+  const [warningLevel, setWarningLevel] = createSignal(40);
+  const [dangerLevel, setDangerLevel] = createSignal(25);
+  const [infoLevel, setInfoLevel] = createSignal(55);
 
   return (
     <Page
       title="Slider"
-      lede="Value and fill stay in step, and the number is announced as text."
+      lede="Value and fill stay in step, and the number is announced as text. Variant sets the fill colour; thumb sets how the thumb is painted."
     >
-      <div class="max-w-md">
+      <div class="grid max-w-md gap-5">
         <Slider
           label="Retry threshold"
           value={threshold()}
@@ -325,6 +329,58 @@ export function SliderPreview() {
           format={(value) => `${value}%`}
           hint="A step above this share of failures is retried."
           onChange={setThreshold}
+        />
+        <Slider
+          label="Success level"
+          variant="success"
+          thumb="filled"
+          value={successLevel()}
+          min={0}
+          max={100}
+          format={(value) => `${value}%`}
+          hint="Filled thumb in the success fill."
+          onChange={setSuccessLevel}
+        />
+        <Slider
+          label="Warning level"
+          variant="warning"
+          thumb="ring"
+          value={warningLevel()}
+          min={0}
+          max={100}
+          format={(value) => `${value}%`}
+          hint="Ring thumb: hover or tab to the slider to see the outline."
+          onChange={setWarningLevel}
+        />
+        <Slider
+          label="Danger level"
+          variant="danger"
+          value={dangerLevel()}
+          min={0}
+          max={100}
+          format={(value) => `${value}%`}
+          hint="Danger fill with the default thumb."
+          onChange={setDangerLevel}
+        />
+        <Slider
+          label="Info level"
+          variant="info"
+          thumb="filled"
+          value={infoLevel()}
+          min={0}
+          max={100}
+          format={(value) => `${value}%`}
+          hint="Info fill with a filled thumb."
+          onChange={setInfoLevel}
+        />
+        <Slider
+          label="Disabled level"
+          variant="success"
+          thumb="filled"
+          value={50}
+          disabled
+          hint="Disabled sliders keep the fill but lose thumb emphasis."
+          onChange={() => undefined}
         />
       </div>
     </Page>

@@ -25,6 +25,35 @@
   background: var(--aui-primary);
 }
 
+/* Style types: variant fill + thumb treatment. The accent var falls back
+   to primary, so "default" paints exactly as before. */
+.ds-slider {
+  --ds-slider-accent: var(--aui-primary);
+}
+.ds-slider--success {
+  --ds-slider-accent: var(--aui-success);
+}
+.ds-slider--warning {
+  --ds-slider-accent: var(--aui-warning);
+}
+.ds-slider--danger {
+  --ds-slider-accent: var(--aui-danger);
+}
+.ds-slider--info {
+  --ds-slider-accent: var(--aui-info);
+}
+.ds-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--ds-slider-accent) var(--ds-slider-fill, 0%),
+    var(--aui-subtle) var(--ds-slider-fill, 0%)
+  );
+}
+.ds-slider::-moz-range-progress {
+  background: var(--ds-slider-accent);
+}
+
+
 .ds-slider::-webkit-slider-thumb {
   appearance: none;
   width: 14px;
@@ -100,4 +129,31 @@
     width: 18px;
     height: 18px;
   }
+}
+/* Filled thumb: painted with the accent, border follows the accent. */
+.ds-slider-thumb--filled::-webkit-slider-thumb {
+  background: var(--ds-slider-accent);
+  border-color: var(--ds-slider-accent);
+}
+.ds-slider-thumb--filled::-moz-range-thumb {
+  background: var(--ds-slider-accent);
+  border-color: var(--ds-slider-accent);
+}
+
+/* Ring thumb: surface thumb, accent outline on hover/focus. */
+.ds-slider-thumb--ring:not(:disabled):hover::-webkit-slider-thumb,
+.ds-slider-thumb--ring:not(:disabled):focus-visible::-webkit-slider-thumb {
+  border-color: var(--ds-slider-accent);
+  box-shadow:
+    0 0 0 var(--aui-space-2) var(--aui-surface),
+    0 0 0 calc(var(--aui-space-2) + var(--aui-focus-width)) var(--ds-slider-accent),
+    var(--aui-shadow-popover);
+}
+.ds-slider-thumb--ring:not(:disabled):hover::-moz-range-thumb,
+.ds-slider-thumb--ring:not(:disabled):focus-visible::-moz-range-thumb {
+  border-color: var(--ds-slider-accent);
+  box-shadow:
+    0 0 0 var(--aui-space-2) var(--aui-surface),
+    0 0 0 calc(var(--aui-space-2) + var(--aui-focus-width)) var(--ds-slider-accent),
+    var(--aui-shadow-popover);
 }

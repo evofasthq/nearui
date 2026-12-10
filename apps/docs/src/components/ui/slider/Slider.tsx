@@ -10,7 +10,27 @@ export type SliderProps = {
   onChange: (value: number) => void;
   format?: (value: number) => string;
   hint?: string;
+  disabled?: boolean;
+  /**
+   * Fill colour of the track, from the matching --aui-* token.
+   * "default" keeps the primary fill.
+   */
+  variant?: "default" | "success" | "warning" | "danger" | "info";
+  /**
+   * Thumb treatment. "filled" paints the thumb with the variant fill;
+   * "ring" keeps the surface thumb and draws a thick accent outline
+   * on hover and :focus-visible.
+   */
+  thumb?: "default" | "filled" | "ring";
   class?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the formatted value readout. */
+  valueClass?: string;
+  /** Extra classes for the native range input. */
+  inputClass?: string;
+  /** Extra classes for the hint. */
+  hintClass?: string;
 };
 
 export function Slider(props: SliderProps) {
@@ -26,8 +46,8 @@ export function Slider(props: SliderProps) {
   return (
     <div class={`grid gap-2 ${props.class ?? ""}`}>
       <div class="flex items-baseline justify-between gap-3">
-        <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">{props.label}</label>
-        <output for={id} class="max-w-[50%] shrink-0 truncate font-mono text-sm text-muted">{text()}</output>
+        <label for={id} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${props.labelClass ?? ""}`}>{props.label}</label>
+        <output for={id} class={`max-w-[50%] shrink-0 truncate font-mono text-sm text-muted ${props.valueClass ?? ""}`}>{text()}</output>
       </div>
       <input
         id={id}
@@ -38,14 +58,15 @@ export function Slider(props: SliderProps) {
         value={clamped()}
         aria-describedby={props.hint ? `${id}-hint` : undefined}
         aria-valuetext={text()}
-        class="ds-slider ds-ring h-5 w-full cursor-pointer rounded-full pointer-coarse:h-(--aui-control)"
+        disabled={props.disabled}
+        class={`ds-slider ds-slider--${props.variant ?? "default"} ds-slider-thumb--${props.thumb ?? "default"} ds-ring h-5 w-full cursor-pointer rounded-full pointer-coarse:h-(--aui-control) disabled:cursor-not-allowed ${props.inputClass ?? ""}`}
         style={{ "--ds-slider-fill": `${percent()}%` }}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}
         onInput={(event) => props.onChange(Number(event.currentTarget.value))}
       />
       <Show when={props.hint}>
-        <p id={`${id}-hint`} class="ds-fade-in text-sm text-muted [overflow-wrap:anywhere]">{props.hint}</p>
+        <p id={`${id}-hint`} class={`ds-fade-in text-sm text-muted [overflow-wrap:anywhere] ${props.hintClass ?? ""}`}>{props.hint}</p>
       </Show>
       <Show when={dragging()}>
         <span class="sr-only" aria-live="polite">{text()}</span>

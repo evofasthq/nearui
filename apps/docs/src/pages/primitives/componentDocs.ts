@@ -638,6 +638,24 @@ export const componentDocs: Partial<Record<ComponentDocId, ComponentDoc>> & Reco
         description: "Optional message under the slider, linked with aria-describedby.",
       },
       {
+        name: "disabled",
+        type: "boolean",
+        default: "false",
+        description: "Disables the input; track and thumb feedback are reduced.",
+      },
+      {
+        name: "variant",
+        type: '"default" | "success" | "warning" | "danger" | "info"',
+        default: '"default"',
+        description: "Fill colour of the track from the matching design token.",
+      },
+      {
+        name: "thumb",
+        type: '"default" | "filled" | "ring"',
+        default: '"default"',
+        description: "Thumb treatment: filled paints the thumb with the variant fill; ring adds an accent outline on hover and focus.",
+      },
+      {
         name: "class",
         type: "string",
         description: "Extra classes applied to the outer grid.",

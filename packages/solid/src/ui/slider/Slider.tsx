@@ -11,6 +11,17 @@ export type SliderProps = {
   format?: (value: number) => string;
   hint?: string;
   disabled?: boolean;
+  /**
+   * Fill colour of the track, from the matching --aui-* token.
+   * "default" keeps the primary fill.
+   */
+  variant?: "default" | "success" | "warning" | "danger" | "info";
+  /**
+   * Thumb treatment. "filled" paints the thumb with the variant fill;
+   * "ring" keeps the surface thumb and draws a thick accent outline
+   * on hover and :focus-visible.
+   */
+  thumb?: "default" | "filled" | "ring";
   class?: string;
   /** Extra classes for the visible label. */
   labelClass?: string;
@@ -48,7 +59,7 @@ export function Slider(props: SliderProps) {
         aria-describedby={props.hint ? `${id}-hint` : undefined}
         aria-valuetext={text()}
         disabled={props.disabled}
-        class={`ds-slider ds-ring h-5 w-full cursor-pointer rounded-full pointer-coarse:h-(--aui-control) disabled:cursor-not-allowed ${props.inputClass ?? ""}`}
+        class={`ds-slider ds-slider--${props.variant ?? "default"} ds-slider-thumb--${props.thumb ?? "default"} ds-ring h-5 w-full cursor-pointer rounded-full pointer-coarse:h-(--aui-control) disabled:cursor-not-allowed ${props.inputClass ?? ""}`}
         style={{ "--ds-slider-fill": `${percent()}%` }}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}
