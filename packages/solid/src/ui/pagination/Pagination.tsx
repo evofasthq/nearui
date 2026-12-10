@@ -6,6 +6,14 @@ export type PaginationProps = {
   onChange: (page: number) => void;
   label?: string;
   class?: string;
+  /** Extra classes for the previous and next buttons. */
+  buttonClass?: string;
+  /** Extra classes for every page button. */
+  pageClass?: string;
+  /** Extra classes for the current page button. */
+  activePageClass?: string;
+  /** Extra classes for the ellipsis between distant pages. */
+  ellipsisClass?: string;
 };
 
 function pageWindow(page: number, pageCount: number): (number | "gap")[] {
@@ -32,7 +40,7 @@ export function Pagination(props: PaginationProps) {
     <nav aria-label={props.label ?? "Pagination"} class={`flex flex-wrap items-center gap-1 ${props.class ?? ""}`}>
       <button
         type="button"
-        class="ds-ring ds-press h-7 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
+        class={`ds-ring ds-press h-7 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${props.buttonClass ?? ""}`}
         disabled={current() === 1}
         onClick={() => go(current() - 1)}
       >
@@ -42,7 +50,7 @@ export function Pagination(props: PaginationProps) {
         {(entry) => (
           <Show
             when={entry !== "gap"}
-            fallback={<span class="px-1 text-sm text-muted" aria-hidden="true">…</span>}
+            fallback={<span class={`px-1 text-sm text-muted ${props.ellipsisClass ?? ""}`} aria-hidden="true">…</span>}
           >
             <button
               type="button"
@@ -52,7 +60,7 @@ export function Pagination(props: PaginationProps) {
                 entry === current()
                   ? "border border-control-border bg-subtle font-medium text-ink ds-pressed"
                   : "text-muted hover:bg-subtle hover:text-ink"
-              }`}
+              } ${props.pageClass ?? ""} ${entry === current() ? (props.activePageClass ?? "") : ""}`}
               onClick={() => go(entry as number)}
             >
               {entry}
@@ -62,7 +70,7 @@ export function Pagination(props: PaginationProps) {
       </For>
       <button
         type="button"
-        class="ds-ring ds-press h-7 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
+        class={`ds-ring ds-press h-7 cursor-pointer rounded-md border border-control-border bg-surface px-2.5 text-sm text-ink shadow-card select-none hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50 ${props.buttonClass ?? ""}`}
         disabled={current() === pageCount()}
         onClick={() => go(current() + 1)}
       >

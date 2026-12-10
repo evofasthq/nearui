@@ -16,7 +16,34 @@ export type Toast = {
   startedAt: number;
 };
 
-export type ToasterProps = { class?: string };
+export type ToasterProps = {
+  /** Additional class for the fixed toast region. */
+  class?: string;
+  /** Additional class for the stack that holds the cards. */
+  stackClass?: string;
+  /** Additional class for each toast card. */
+  toastClass?: string;
+  /** Additional class for the tone icon wrapper. */
+  iconClass?: string;
+  /** Additional class for the text column of a toast. */
+  contentClass?: string;
+  /** Additional class for a toast title. */
+  titleClass?: string;
+  /** Additional class for a toast description. */
+  descriptionClass?: string;
+  /** Additional class for the toast action row. */
+  actionClass?: string;
+  /** Additional class for a toast action button. */
+  actionButtonClass?: string;
+  /** Additional class for a toast close button. */
+  closeClass?: string;
+  /** Additional class for the auto-dismiss timer track. */
+  timerClass?: string;
+  /** Additional class for the auto-dismiss timer fill. */
+  timerFillClass?: string;
+  /** Additional class for the dismiss-all button. */
+  dismissAllClass?: string;
+};
 
 const TICK = 80;
 
@@ -103,7 +130,7 @@ export function Toaster(props: ToasterProps) {
         <button
           type="button"
           aria-label="Dismiss all notifications"
-          class="ds-toast-dismiss-all ds-ring"
+          class={`ds-toast-dismiss-all ds-ring ${props.dismissAllClass ?? ""}`}
           onClick={dismissAllToasts}
         >
           <X size={16} aria-hidden="true" />
@@ -113,7 +140,7 @@ export function Toaster(props: ToasterProps) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        class="ds-toast-stack"
+        class={`ds-toast-stack ${props.stackClass ?? ""}`}
         data-expanded={interacting() ? "true" : "false"}
       >
         <For each={toasts()}>
@@ -124,25 +151,25 @@ export function Toaster(props: ToasterProps) {
             const depth = () => toasts().length - 1 - index();
             return (
               <div
-                class="ds-toast-card"
+                class={`ds-toast-card ${props.toastClass ?? ""}`}
                 data-front={depth() === 0 ? "true" : "false"}
                 style={{ "--i": String(depth()) }}
                 role={tone() === "danger" ? "alert" : undefined}
               >
                 <div class="flex items-start gap-2.5">
-                  <span class={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${toneStyle[tone()].wash} ${toneStyle[tone()].mark}`}>
+                  <span class={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${toneStyle[tone()].wash} ${toneStyle[tone()].mark} ${props.iconClass ?? ""}`}>
                     <ToneMark tone={tone()} />
                   </span>
-                  <div class="grid min-w-0 flex-1 gap-0.5">
-                    <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{toast.title}</p>
+                  <div class={`grid min-w-0 flex-1 gap-0.5 ${props.contentClass ?? ""}`}>
+                    <p class={`text-base font-medium text-ink [overflow-wrap:anywhere] ${props.titleClass ?? ""}`}>{toast.title}</p>
                     <Show when={toast.description}>
-                      <p class="text-sm text-muted [overflow-wrap:anywhere]">{toast.description}</p>
+                      <p class={`text-sm text-muted [overflow-wrap:anywhere] ${props.descriptionClass ?? ""}`}>{toast.description}</p>
                     </Show>
                     <Show when={toast.action}>
-                      <div class="pt-1">
+                      <div class={`pt-1 ${props.actionClass ?? ""}`}>
                         <button
                           type="button"
-                          class="ds-ring cursor-pointer rounded-sm border border-control-border bg-surface px-2 py-1 text-sm text-ink hover:bg-subtle"
+                          class={`ds-ring cursor-pointer rounded-sm border border-control-border bg-surface px-2 py-1 text-sm text-ink hover:bg-subtle ${props.actionButtonClass ?? ""}`}
                           onClick={() => {
                             toast.action?.onSelect();
                             dismissToast(toast.id);
@@ -156,15 +183,15 @@ export function Toaster(props: ToasterProps) {
                   <button
                     type="button"
                     aria-label={`Dismiss ${toast.title}`}
-                    class="ds-toast-close ds-ring"
+                    class={`ds-toast-close ds-ring ${props.closeClass ?? ""}`}
                     onClick={() => dismissToast(toast.id)}
                   >
                     <X size={16} aria-hidden="true" />
                   </button>
                 </div>
 
-                <span class="ds-toast-timer" aria-hidden="true">
-                  <span class="ds-toast-timer-fill" style={{ width: `${percent()}%` }} />
+                <span class={`ds-toast-timer ${props.timerClass ?? ""}`} aria-hidden="true">
+                  <span class={`ds-toast-timer-fill ${props.timerFillClass ?? ""}`} style={{ width: `${percent()}%` }} />
                 </span>
               </div>
             );

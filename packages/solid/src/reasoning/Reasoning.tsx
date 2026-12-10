@@ -28,6 +28,12 @@ export type ReasoningProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   class?: string;
+  /** Extra classes for the disclosure trigger. */
+  triggerClass?: string;
+  /** Extra classes for the reasoning panel. */
+  panelClass?: string;
+  /** Extra classes for the content wrapper inside the panel. */
+  contentClass?: string;
 };
 
 export function Reasoning(props: ReasoningProps) {
@@ -112,7 +118,7 @@ export function Reasoning(props: ReasoningProps) {
     >
       <button
         type="button"
-        class="ds-ring aui-reasoning__trigger"
+        class={`ds-ring aui-reasoning__trigger ${props.triggerClass ?? ""}`}
         aria-label={`${props.label ?? "Reasoning"}: ${summary()}`}
         aria-expanded={(isOpen() ? "true" : "false")}
         aria-controls={panelId}
@@ -130,12 +136,12 @@ export function Reasoning(props: ReasoningProps) {
       <Show when={isOpen()}>
         <div
           id={panelId}
-          class="aui-reasoning__panel"
+          class={`aui-reasoning__panel ${props.panelClass ?? ""}`}
           role="region"
           aria-label={`${props.label ?? "Reasoning"} content`}
           aria-busy={(streaming() ? "true" : "false")}
         >
-          <div class="aui-reasoning__content">
+          <div class={`aui-reasoning__content ${props.contentClass ?? ""}`}>
             {typeof props.children === "string" ? (
               <p class="aui-reasoning__text">{props.children}</p>
             ) : (

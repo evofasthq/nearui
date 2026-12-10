@@ -18,6 +18,12 @@ export type FieldProps = {
   required?: boolean;
   id?: string;
   class?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the description text. */
+  descriptionClass?: string;
+  /** Extra classes for the error message. */
+  errorClass?: string;
   /** A control, or a render prop that receives the field's ARIA contract. */
   children: JSX.Element | ((control: FieldControl) => JSX.Element);
 };
@@ -50,7 +56,7 @@ export function Field(props: FieldProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <Show when={props.label}>
-        <Label for={controlId()} required={props.required}>
+        <Label for={controlId()} required={props.required} class={props.labelClass}>
           {props.label}
         </Label>
       </Show>
@@ -58,13 +64,13 @@ export function Field(props: FieldProps) {
       <Show when={props.description}>
         <p
           id={`${controlId()}-description`}
-          class="ds-fade-in text-sm text-muted [overflow-wrap:anywhere]"
+          class={`ds-fade-in text-sm text-muted [overflow-wrap:anywhere] ${props.descriptionClass ?? ""}`}
         >
           {props.description}
         </p>
       </Show>
       <Show when={props.error}>
-        <p id={`${controlId()}-error`} class="ds-fade-in text-sm text-danger [overflow-wrap:anywhere]">
+        <p id={`${controlId()}-error`} class={`ds-fade-in text-sm text-danger [overflow-wrap:anywhere] ${props.errorClass ?? ""}`}>
           {props.error}
         </p>
       </Show>

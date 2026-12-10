@@ -22,6 +22,20 @@ export type ComboboxProps = {
   disabled?: boolean;
   id?: string;
   class?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the text input. */
+  inputClass?: string;
+  /** Extra classes for the dropdown chevron. */
+  iconClass?: string;
+  /** Extra classes for the popup panel. */
+  panelClass?: string;
+  /** Extra classes for the scrolling listbox inside the panel. */
+  listClass?: string;
+  /** Extra classes added to every option row. */
+  optionClass?: string;
+  /** Extra classes for the no-matches message. */
+  emptyClass?: string;
 };
 
 export function Combobox(props: ComboboxProps) {
@@ -144,7 +158,7 @@ export function Combobox(props: ComboboxProps) {
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <label
         for={inputId}
-        class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]"
+        class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${props.labelClass ?? ""}`}
       >
         {props.label}
       </label>
@@ -166,7 +180,7 @@ export function Combobox(props: ComboboxProps) {
           disabled={props.disabled}
           placeholder={props.placeholder}
           value={query()}
-          class="ds-ring-inside ds-inset h-9 w-full min-w-0 rounded-md border border-control-border bg-surface px-3 pr-8 text-base text-ink shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] placeholder:text-placeholder focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-border-strong"
+          class={`ds-ring-inside ds-inset h-9 w-full min-w-0 rounded-md border border-control-border bg-surface px-3 pr-8 text-base text-ink shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] placeholder:text-placeholder focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-border-strong ${props.inputClass ?? ""}`}
           onInput={(event) => {
             setQuery(event.currentTarget.value);
             setOpen(true);
@@ -179,17 +193,17 @@ export function Combobox(props: ComboboxProps) {
           size={12}
           stroke-width={3}
           aria-hidden="true"
-          class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-focus-within:text-ink group-hover:text-ink"
+          class={`pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-focus-within:text-ink group-hover:text-ink ${props.iconClass ?? ""}`}
         />
         <Show when={open()}>
           <div
             id={listboxId}
-            class="ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-full overflow-hidden rounded-lg border border-border bg-overlay text-ink shadow-popover"
+            class={`ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-full overflow-hidden rounded-lg border border-border bg-overlay text-ink shadow-popover ${props.panelClass ?? ""}`}
           >
             <Show
               when={filtered().length > 0}
               fallback={
-                <p role="status" class="ds-fade-in px-3 py-2 text-sm text-muted [overflow-wrap:anywhere]">
+                <p role="status" class={`ds-fade-in px-3 py-2 text-sm text-muted [overflow-wrap:anywhere] ${props.emptyClass ?? ""}`}>
                   {props.emptyMessage ?? "No matches"}
                 </p>
               }
@@ -197,7 +211,7 @@ export function Combobox(props: ComboboxProps) {
               <div
                 role="listbox"
                 aria-label={props.label}
-                class="max-h-56 overflow-auto py-1"
+                class={`max-h-56 overflow-auto py-1 ${props.listClass ?? ""}`}
               >
                 <For each={filtered()}>
                   {(option, index) => (
@@ -212,7 +226,7 @@ export function Combobox(props: ComboboxProps) {
                           : index() === active()
                             ? "cursor-pointer bg-subtle text-ink"
                             : "cursor-pointer text-muted"
-                      }`}
+                      } ${props.optionClass ?? ""}`}
                       onMouseDown={(event) => event.preventDefault()}
                       onMouseMove={() => setActive(index())}
                       onClick={() => choose(option)}

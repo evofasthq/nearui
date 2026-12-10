@@ -15,7 +15,28 @@
 | `footer?` | footer content |
 | `closeLabel?` | string, aria-label for the close button |
 | `initialFocusSelector?` | CSS selector scoped to the panel for initial focus |
+| `class?` | additional classes for the panel |
+| `overlayClass?` | additional classes for the backdrop layer |
+| `headerClass?` | header row |
+| `titleClass?` | heading |
+| `descriptionClass?` | description |
+| `contentClass?` | body |
+| `footerClass?` | footer |
+| `closeButtonClass?` | close button |
 
 ## Behavior
 
 Native `<dialog>` top layer semantics preferred: page behind is inert, `::backdrop` dims. Focus returns to the trigger on close. Port via per-framework headless dialog (Kobalte/Radix/Reka/Bits).
+
+## Customization
+
+Class props augment the default classes; they never replace them, so appearance,
+layout, and animation stay as shipped unless a declaration overrides it. CSS
+cascade decides precedence for conflicting declarations. Class props are read
+reactively and may change at runtime.
+
+- The body is always rendered; the footer only when `footer` is provided.
+- `title` and the panel's `aria-labelledby` stay bound; a class prop cannot
+  detach the accessible name or description.
+- `overlayClass` styles the backdrop button without changing its
+  `tabindex={-1}` or its close behavior.

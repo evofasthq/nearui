@@ -24,6 +24,11 @@ export type ContextMeterProps = {
   tones?: ContextTones;
   /** Accessible name for the trigger ring. */
   ariaLabel?: string;
+  class?: string;
+  /** Extra classes for the percentage trigger button. */
+  triggerClass?: string;
+  /** Extra classes for the detail panel. */
+  panelClass?: string;
 };
 
 // A 12-unit circle: 2πr with r = 5.5, so the dash array is exact.
@@ -91,11 +96,11 @@ export function ContextMeter(props: ContextMeterProps) {
   );
 
   return (
-    <HoverCard class="ds-context-meter">
+    <HoverCard class={`ds-context-meter ${props.class ?? ""}`}>
       <HoverCardTrigger>
         <button
           type="button"
-          class="ds-context-meter__trigger ds-ring"
+          class={`ds-context-meter__trigger ds-ring ${props.triggerClass ?? ""}`}
           aria-label={
             props.ariaLabel ??
             (known() ? `Context ${formatPercent(percent() / 100)} used` : "Context usage unknown")
@@ -122,7 +127,7 @@ export function ContextMeter(props: ContextMeterProps) {
         </button>
       </HoverCardTrigger>
 
-      <HoverCardContent label="Context window" side="top" class="ds-context-meter__panel">
+      <HoverCardContent label="Context window" side="top" class={`ds-context-meter__panel ${props.panelClass ?? ""}`}>
         <div class="ds-context-meter__head">
           <p class="ds-context-meter__title">Context window</p>
           <span class="ds-context-meter__threshold">auto-compact {threshold()}%</span>

@@ -8,6 +8,14 @@ export type AvatarProps = {
   size?: "sm" | "md" | "lg";
   status?: AvatarStatus;
   class?: string;
+  /** Additional class for the circular image or initials element. */
+  circleClass?: string;
+  /** Additional class for the image. */
+  imageClass?: string;
+  /** Additional class for the initials fallback. */
+  initialsClass?: string;
+  /** Additional class for the status dot. */
+  statusClass?: string;
 };
 
 const tints = ["blue", "green", "purple", "orange", "teal", "pink"] as const;
@@ -62,16 +70,16 @@ export function Avatar(props: AvatarProps) {
       <span
         role="img"
         aria-label={props.name}
-        class={`inline-flex items-center justify-center overflow-hidden rounded-full font-medium text-ink shadow-card ring-1 ring-border ring-inset ${sizes[size()]}`}
+        class={`inline-flex items-center justify-center overflow-hidden rounded-full font-medium text-ink shadow-card ring-1 ring-border ring-inset ${sizes[size()]} ${props.circleClass ?? ""}`}
         style={{ background: `color-mix(in srgb, var(--aui-${tint()}) 30%, transparent)` }}
       >
-        <Show when={props.src} fallback={<span aria-hidden="true">{initialsFor(props.name)}</span>}>
-          <img src={props.src} alt="" class="h-full w-full object-cover" />
+        <Show when={props.src} fallback={<span aria-hidden="true" class={props.initialsClass}>{initialsFor(props.name)}</span>}>
+          <img src={props.src} alt="" class={`h-full w-full object-cover ${props.imageClass ?? ""}`} />
         </Show>
       </span>
       <Show when={props.status}>
         {(status) => (
-          <span class={`absolute right-0 bottom-0 rounded-full ring-2 ring-surface ${dots[size()]} ${statusTones[status()]}`}>
+          <span class={`absolute right-0 bottom-0 rounded-full ring-2 ring-surface ${dots[size()]} ${statusTones[status()]} ${props.statusClass ?? ""}`}>
             <span class="sr-only">{statusLabels[status()]}</span>
           </span>
         )}

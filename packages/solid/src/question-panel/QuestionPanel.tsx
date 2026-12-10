@@ -32,6 +32,18 @@ export type QuestionPanelProps = {
   /** Plan mode only. */
   onSkip?: () => void;
   class?: string;
+  /** Extra classes for the question counter row. */
+  headClass?: string;
+  /** Extra classes for the current question area. */
+  bodyClass?: string;
+  /** Extra classes for the question prompt. */
+  promptClass?: string;
+  /** Extra classes for every choice button. */
+  choiceClass?: string;
+  /** Extra classes for the free-text answer field. */
+  notesClass?: string;
+  /** Extra classes for the action row. */
+  footClass?: string;
 };
 
 /**
@@ -80,7 +92,7 @@ export function QuestionPanel(props: QuestionPanelProps) {
 
   return (
     <div class={`ds-question-panel ${props.class ?? ""}`} role="group" aria-label="Agent question">
-      <div class="ds-question-panel__head">
+      <div class={`ds-question-panel__head ${props.headClass ?? ""}`}>
         <MessageCircleQuestionMark class="ds-question-panel__head-icon" size={14} stroke-width={1.9} aria-hidden="true" />
         <p class="ds-question-panel__head-label">
           <Show when={total() === 1} fallback={`Question ${index() + 1} of ${total()}`}>
@@ -123,8 +135,8 @@ export function QuestionPanel(props: QuestionPanelProps) {
 
       <Show when={current()}>
         {(question) => (
-          <div class="ds-question-panel__body">
-            <p class="ds-question-panel__prompt">{question().question}</p>
+          <div class={`ds-question-panel__body ${props.bodyClass ?? ""}`}>
+            <p class={`ds-question-panel__prompt ${props.promptClass ?? ""}`}>{question().question}</p>
 
             <div class="ds-question-panel__choices" role="group" aria-label={`Choices for: ${question().question}`}>
               <For each={question().choices}>
@@ -135,7 +147,7 @@ export function QuestionPanel(props: QuestionPanelProps) {
                   return (
                     <button
                       type="button"
-                      class={`ds-question-panel__choice ${picked() ? "ds-question-panel__choice--picked" : ""}`}
+                      class={`ds-question-panel__choice ${picked() ? "ds-question-panel__choice--picked" : ""} ${props.choiceClass ?? ""}`}
                       aria-pressed={picked() ? "true" : "false"}
                       onClick={() => setDraft((d) => toggleChoice(d, question(), choice.label))}
                     >
@@ -163,7 +175,7 @@ export function QuestionPanel(props: QuestionPanelProps) {
               value={draft()[question().question]?.notes ?? ""}
               placeholder="Other - type an answer"
               aria-label={`Other answer for: ${question().question}`}
-              class="ds-question-panel__notes"
+              class={`ds-question-panel__notes ${props.notesClass ?? ""}`}
               inputClass="ds-question-panel__notes-input"
               onInput={(event) =>
                 setDraft((d) => setNotes(d, question(), (event.currentTarget as HTMLInputElement).value))
@@ -173,7 +185,7 @@ export function QuestionPanel(props: QuestionPanelProps) {
         )}
       </Show>
 
-      <div class="ds-question-panel__foot">
+      <div class={`ds-question-panel__foot ${props.footClass ?? ""}`}>
         <Show when={!isFirst()}>
           <Button variant="secondary" size="sm" class="ds-question-panel__foot-button" onClick={back}>
             <ArrowLeft size={12} stroke-width={2} aria-hidden="true" />

@@ -8,6 +8,8 @@ export type TagProps = {
   removeLabel?: string;
   onRemove?: () => void;
   class?: string;
+  /** Additional class for the remove button. */
+  removeClass?: string;
 };
 
 const tones = {
@@ -20,7 +22,7 @@ const tones = {
 
 export function Tag(props: TagProps) {
   const local = props;
-  const tagProps = omit(props, "children", "tone", "removeLabel", "onRemove", "class");
+  const tagProps = omit(props, "children", "tone", "removeLabel", "onRemove", "removeClass", "class");
   return (
     <span
       {...tagProps}
@@ -31,7 +33,7 @@ export function Tag(props: TagProps) {
         <button
           type="button"
           aria-label={local.removeLabel ?? "Remove"}
-          class="ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] hover:bg-surface hover:opacity-100 active:scale-90 motion-reduce:active:scale-100 motion-reduce:transition-none"
+          class={`ds-ring -mr-1 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] hover:bg-surface hover:opacity-100 active:scale-90 motion-reduce:active:scale-100 motion-reduce:transition-none ${local.removeClass ?? ""}`}
           onClick={() => local.onRemove?.()}
         >
           <X size={12} aria-hidden="true" />
@@ -50,6 +52,14 @@ export type TagInputProps = {
   hint?: string;
   validate?: (value: string) => string | undefined;
   class?: string;
+  /** Additional class for the visible label. */
+  labelClass?: string;
+  /** Additional class for the bordered field that holds the tags and input. */
+  fieldClass?: string;
+  /** Additional class for the text input. */
+  inputClass?: string;
+  /** Additional class for the hint or help text. */
+  hintClass?: string;
 };
 
 export function TagInput(props: TagInputProps) {
@@ -59,8 +69,8 @@ export function TagInput(props: TagInputProps) {
 
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
-      <label for={id} class="text-base font-medium text-ink">{props.label}</label>
-      <div class="ds-ring-inside ds-inset flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
+      <label for={id} class={`text-base font-medium text-ink ${props.labelClass ?? ""}`}>{props.label}</label>
+      <div class={`ds-ring-inside ds-inset flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong ${props.fieldClass ?? ""}`}>
         <For each={props.values}>
           {(value) => <Tag tone="neutral" removeLabel={`Remove ${value}`} onRemove={() => props.onRemove(value)}>{value}</Tag>}
         </For>
@@ -71,7 +81,7 @@ export function TagInput(props: TagInputProps) {
           value=""
           aria-describedby={props.hint ? messageId : undefined}
           placeholder={props.values.length === 0 ? (props.placeholder ?? "Add a tag") : undefined}
-          class="h-6 min-w-24 flex-1 bg-transparent px-1 text-base text-ink placeholder:text-placeholder"
+          class={`h-6 min-w-24 flex-1 bg-transparent px-1 text-base text-ink placeholder:text-placeholder ${props.inputClass ?? ""}`}
           onKeyDown={(event) => {
             const field = event.currentTarget;
             if (event.key === "Enter" || event.key === ",") {
@@ -97,7 +107,7 @@ export function TagInput(props: TagInputProps) {
           onInput={(event) => event.currentTarget.setCustomValidity("")}
         />
       </div>
-      <p id={messageId} class="text-sm text-muted">{props.hint ?? "Press Enter or comma to add."}</p>
+      <p id={messageId} class={`text-sm text-muted ${props.hintClass ?? ""}`}>{props.hint ?? "Press Enter or comma to add."}</p>
     </div>
   );
 }

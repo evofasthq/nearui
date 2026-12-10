@@ -10,6 +10,16 @@ export type AccordionProps = {
   allowMultiple?: boolean;
   defaultOpen?: string[];
   class?: string;
+  /** Additional class for each item wrapper. */
+  itemClass?: string;
+  /** Additional class for each trigger button. */
+  triggerClass?: string;
+  /** Additional class for the trigger title text. */
+  titleClass?: string;
+  /** Additional class for the disclosure icon. */
+  iconClass?: string;
+  /** Additional class for each open panel. */
+  panelClass?: string;
 };
 
 export function Accordion(props: AccordionProps) {
@@ -29,26 +39,26 @@ export function Accordion(props: AccordionProps) {
           const open = () => openIds().includes(item.id);
           const panelId = `accordion-${item.id}-panel`;
           return (
-            <div>
+            <div class={props.itemClass}>
               <h3>
                 <button
                   type="button"
                   id={`accordion-${item.id}-trigger`}
                   aria-expanded={(open() ? "true" : "false")}
                   aria-controls={panelId}
-                  class="ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle active:bg-border"
+                  class={`ds-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left text-base font-medium text-ink transition-colors duration-[var(--aui-duration-instant)] hover:bg-subtle active:bg-border ${props.triggerClass ?? ""}`}
                   onClick={() => toggle(item.id)}
                 >
-                  <span class="min-w-0 [overflow-wrap:anywhere]">{item.title}</span>
+                  <span class={`min-w-0 [overflow-wrap:anywhere] ${props.titleClass ?? ""}`}>{item.title}</span>
                   <ChevronDown
                     size={14}
                     aria-hidden="true"
-                    class={`shrink-0 text-muted transition-transform duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] motion-reduce:transition-none ${open() ? "rotate-180" : ""}`}
+                    class={`shrink-0 text-muted transition-transform duration-[var(--aui-duration-quick)] ease-[var(--aui-ease)] motion-reduce:transition-none ${open() ? "rotate-180" : ""} ${props.iconClass ?? ""}`}
                   />
                 </button>
               </h3>
               <Show when={open()}>
-                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class="ds-fade-in min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere]">
+                <div id={panelId} role="region" aria-labelledby={`accordion-${item.id}-trigger`} class={`ds-fade-in min-w-0 px-4 pb-3 text-base text-muted [overflow-wrap:anywhere] ${props.panelClass ?? ""}`}>
                   {item.content}
                 </div>
               </Show>

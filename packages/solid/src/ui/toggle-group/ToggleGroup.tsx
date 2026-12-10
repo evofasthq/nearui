@@ -9,6 +9,8 @@ export type ToggleGroupProps = {
   onChange: (values: string[]) => void;
   label: string;
   class?: string;
+  /** Extra classes added to every option button. */
+  optionClass?: string;
 };
 
 export function ToggleGroup(props: ToggleGroupProps) {
@@ -31,7 +33,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
               aria-pressed={(on() ? "true" : "false")}
               class={`ds-ring ds-press inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 on() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
-              }`}
+              } ${props.optionClass ?? ""}`}
               onClick={() =>
                 props.onChange(on() ? props.values.filter((value) => value !== option.value) : [...props.values, option.value])
               }

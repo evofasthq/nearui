@@ -43,6 +43,16 @@ export type DataTableProps<Row> = {
   empty?: DataTableEmpty;
   stickyHeader?: boolean;
   class?: string;
+  /** Additional class for the bordered table region. */
+  tableClass?: string;
+  /** Additional class for the table caption. */
+  captionClass?: string;
+  /** Additional class for the empty state shown when there are no rows. */
+  emptyClass?: string;
+  /** Additional class for the range and pagination row. */
+  footerClass?: string;
+  /** Additional class for the row range and selection summary. */
+  rangeClass?: string;
 };
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -150,8 +160,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   return (
     <div class={`min-w-0 ${props.class ?? ""}`}>
-      <Table label={props.label} stickyHeader={props.stickyHeader}>
-        <TableCaption>{props.caption ?? props.label}</TableCaption>
+      <Table label={props.label} stickyHeader={props.stickyHeader} class={props.tableClass}>
+        <TableCaption class={props.captionClass}>{props.caption ?? props.label}</TableCaption>
         <TableHeader>
           <TableRow>
             <Show when={props.selectable}>
@@ -204,7 +214,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             fallback={
               <TableRow>
                 <TableCell colspan={columnCount()}>
-                  <EmptyState title={empty().title} description={empty().description} action={empty().action} icon={empty().icon} />
+                  <EmptyState title={empty().title} description={empty().description} action={empty().action} icon={empty().icon} class={props.emptyClass} />
                 </TableCell>
               </TableRow>
             }
@@ -240,8 +250,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           </Show>
         </TableBody>
       </Table>
-      <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p class="text-sm tabular-nums text-muted" aria-live="polite">
+      <div class={`mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 ${props.footerClass ?? ""}`}>
+        <p class={`text-sm tabular-nums text-muted ${props.rangeClass ?? ""}`} aria-live="polite">
           <span class="ds-fade-in inline-block">{rangeLabel()}</span>
           <Show when={props.selectable && selectedCount() > 0}> · {selectedCount()} selected</Show>
         </p>

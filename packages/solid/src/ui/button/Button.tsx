@@ -6,6 +6,8 @@ export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
+  /** Extra classes for the loading spinner. */
+  spinnerClass?: string;
 };
 
 const variants = {
@@ -23,7 +25,7 @@ const sizes = {
 
 export function Button(props: ButtonProps) {
   const local = props;
-  const buttonProps = omit(props, "variant", "size", "loading", "class", "children", "type", "disabled", "ref");
+  const buttonProps = omit(props, "variant", "size", "loading", "spinnerClass", "class", "children", "type", "disabled", "ref");
   return (
     <button
       {...buttonProps}
@@ -33,7 +35,7 @@ export function Button(props: ButtonProps) {
       aria-busy={(local.loading ? "true" : undefined)}
       class={`ds-ring ds-press inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none disabled:cursor-not-allowed ${local.loading ? "" : "disabled:opacity-50"} ${variants[local.variant ?? "primary"]} ${sizes[local.size ?? "md"]} ${local.class ?? ""}`}
     >
-      {local.loading && <span class="ds-spinner" aria-hidden="true" />}
+      {local.loading && <span class={`ds-spinner ${local.spinnerClass ?? ""}`} aria-hidden="true" />}
       {local.children}
     </button>
   );

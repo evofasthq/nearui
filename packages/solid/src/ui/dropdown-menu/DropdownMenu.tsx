@@ -19,6 +19,16 @@ export type DropdownMenuProps = {
   children: JSX.Element;
   groups: MenuGroup[];
   class?: string;
+  /** Extra classes for the trigger button. */
+  triggerClass?: string;
+  /** Extra classes for the menu panel. */
+  panelClass?: string;
+  /** Extra classes for each group block. */
+  groupClass?: string;
+  /** Extra classes for each group label. */
+  groupLabelClass?: string;
+  /** Extra classes for each menu item button. */
+  itemClass?: string;
 };
 
 export function DropdownMenu(props: DropdownMenuProps) {
@@ -103,8 +113,8 @@ export function DropdownMenu(props: DropdownMenuProps) {
         type="button"
         aria-haspopup="menu"
         aria-expanded={(open() ? "true" : "false")}
-        aria-controls={open() ? `${id}}-menu` : undefined}
-        class="ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle"
+        aria-controls={open() ? `${id}-menu` : undefined}
+        class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none hover:bg-subtle ${props.triggerClass ?? ""}`}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" && !open()) {
@@ -123,7 +133,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
           id={`${id}-menu`}
           role="menu"
           aria-label={props.label}
-          class={`ds-enter ds-enter-bottom absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "ds-enter-top bottom-full mb-1" : "top-full mt-1"} ${panelAlign() === "end" ? "right-0" : "left-0"}`}
+          class={`ds-enter ds-enter-bottom absolute z-20 max-h-[calc(100dvh_-_2rem)] min-w-56 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${panelSide() === "above" ? "ds-enter-top bottom-full mb-1" : "top-full mt-1"} ${panelAlign() === "end" ? "right-0" : "left-0"} ${props.panelClass ?? ""}`}
           onKeyDown={(event) => {
             const list = entries()
               .map((item, index) => ({ item, index }))
@@ -151,9 +161,9 @@ export function DropdownMenu(props: DropdownMenuProps) {
         >
           <For each={props.groups}>
             {(group, groupIndex) => (
-              <div class={groupIndex() === 0 ? "" : "mt-1 border-t border-border pt-1"}>
+              <div class={`${groupIndex() === 0 ? "" : "mt-1 border-t border-border pt-1"} ${props.groupClass ?? ""}`}>
                 <Show when={group.label}>
-                  <div class="px-2 pt-1 pb-1 text-xs text-muted">{group.label}</div>
+                  <div class={`px-2 pt-1 pb-1 text-xs text-muted ${props.groupLabelClass ?? ""}`}>{group.label}</div>
                 </Show>
                 <For each={group.items}>
                   {(item) => (
@@ -166,7 +176,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
                       aria-checked={(item.checked === undefined) ? undefined : (item.checked ? "true" : "false")}
                       class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base disabled:cursor-not-allowed disabled:opacity-50 ${
                         item.danger ? "text-danger" : "text-ink"
-                      } hover:bg-subtle focus:bg-subtle`}
+                      } hover:bg-subtle focus:bg-subtle ${props.itemClass ?? ""}`}
                       onClick={() => {
                         item.onSelect?.();
                         close();

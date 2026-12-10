@@ -16,3 +16,17 @@
 ## Behavior
 
 Draft rules (core): single-select holds at most one label and re-click clears it; multi-select toggles in click order; free text never clears labels; `answeredOnly` drops untouched entries and trims notes. Submit is disabled until `isComplete`.
+
+## Customization
+
+Every class prop adds to the default classes; CSS cascade decides conflicting declarations. They react to changes and never create a part that would not otherwise render.
+
+| Prop | Element |
+| --- | --- |
+| `class` | panel root |
+| `headClass` | counter row (icon, label, mode badge, ticks) |
+| `bodyClass` | current question area |
+| `promptClass` | question prompt |
+| `choiceClass` | every choice button |
+| `notesClass` | free-text answer field |
+| `footClass` | action row |

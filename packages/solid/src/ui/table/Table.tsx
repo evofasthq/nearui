@@ -15,7 +15,10 @@ export type TableProps = {
   label?: string;
   /** Pins header cells to the top while the wrapper scrolls vertically. */
   stickyHeader?: boolean;
+  /** Additional class for the scroll region wrapper. */
   class?: string;
+  /** Additional class for the table element itself. */
+  tableClass?: string;
 };
 
 /**
@@ -32,7 +35,7 @@ export function Table(props: TableProps) {
         props.stickyHeader ? "overflow-y-auto [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10" : ""
       } ${props.class ?? ""}`}
     >
-      <table class="w-full border-collapse text-left text-base text-ink">{props.children}</table>
+      <table class={`w-full border-collapse text-left text-base text-ink ${props.tableClass ?? ""}`}>{props.children}</table>
     </div>
   );
 }

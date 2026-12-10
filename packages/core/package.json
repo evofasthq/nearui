@@ -1,6 +1,6 @@
 {
   "name": "@nearui/core",
-  "version": "0.0.0-alpha.2",
+  "version": "0.0.0-alpha.3",
   "private": false,
   "type": "module",
   "description": "Framework-agnostic logic and shared types for nearui components (ANSI parsing, context accounting, clipboard, questionnaire drafts). No framework imports.",

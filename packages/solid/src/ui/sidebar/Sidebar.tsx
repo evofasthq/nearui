@@ -33,6 +33,18 @@ export type SidebarProps = {
   onCollapsedChange?: (collapsed: boolean) => void;
   footer?: JSX.Element;
   class?: string;
+  /** Extra classes for the rail header row. */
+  headerClass?: string;
+  /** Extra classes for the scrolling navigation list. */
+  navClass?: string;
+  /** Extra classes for each group label. */
+  groupLabelClass?: string;
+  /** Extra classes for every item control. */
+  itemClass?: string;
+  /** Extra classes for the item badge. */
+  badgeClass?: string;
+  /** Extra classes for the footer row. */
+  footerClass?: string;
 };
 
 const FOCUSABLE =
@@ -185,7 +197,7 @@ export function Sidebar(props: SidebarProps) {
         <div
           class={`flex h-14 shrink-0 items-center border-b border-border px-1.5 ${
             railCollapsed() ? "justify-center" : "gap-2"
-          }`}
+          } ${props.headerClass ?? ""}`}
         >
           <Show when={!railCollapsed()}>
             <Show
@@ -223,7 +235,7 @@ export function Sidebar(props: SidebarProps) {
           </button>
         </div>
 
-        <nav id={navId} aria-label={props.label ?? "Navigation"} class={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${railCollapsed() ? "p-1.5" : "p-2"}`}>
+        <nav id={navId} aria-label={props.label ?? "Navigation"} class={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${railCollapsed() ? "p-1.5" : "p-2"} ${props.navClass ?? ""}`}>
           <For each={props.groups}>
             {(group, groupIndex) => {
               const groupLabelId = () => `${base}-group-${groupIndex()}`;
@@ -235,7 +247,7 @@ export function Sidebar(props: SidebarProps) {
                       class={
                         railCollapsed()
                           ? "sr-only"
-                          : "px-2 pb-1 text-xs font-medium text-muted [overflow-wrap:anywhere]"
+                          : `px-2 pb-1 text-xs font-medium text-muted [overflow-wrap:anywhere] ${props.groupLabelClass ?? ""}`
                       }
                     >
                       {group.label}
@@ -246,12 +258,12 @@ export function Sidebar(props: SidebarProps) {
                       <For each={group.items}>
                         {(item) => {
                           const isCurrent = () => props.current === item.id;
-                          const itemClass = () =>
+                          const itemStyles = () =>
                             `ds-ring relative flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-base transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] ${
                               railCollapsed() ? "justify-center px-0" : ""
                             } ${
                               isCurrent() ? "ds-inset bg-subtle font-medium text-ink" : "text-muted hover:bg-subtle hover:text-ink"
-                            } ${item.disabled ? "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted" : ""}`;
+                            } ${item.disabled ? "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted" : ""} ${props.itemClass ?? ""}`;
                           const content = (
                             <>
                               <Show when={isCurrent()}>
@@ -278,7 +290,7 @@ export function Sidebar(props: SidebarProps) {
                               </Show>
                               <span class={railCollapsed() ? "sr-only" : "min-w-0 flex-1 truncate"}>{item.label}</span>
                               <Show when={!railCollapsed() && item.badge !== undefined}>
-                                <span class="shrink-0 rounded-sm bg-subtle px-1.5 py-0.5 text-xs text-muted">
+                                <span class={`shrink-0 rounded-sm bg-subtle px-1.5 py-0.5 text-xs text-muted ${props.badgeClass ?? ""}`}>
                                   {item.badge}
                                 </span>
                               </Show>
@@ -299,7 +311,7 @@ export function Sidebar(props: SidebarProps) {
                                   type="button"
                                   disabled={item.disabled}
                                   aria-current={isCurrent() ? "page" : undefined}
-                                  class={itemClass()}
+                                  class={itemStyles()}
                                   onClick={activate}
                                 >
                                   {content}
@@ -310,7 +322,7 @@ export function Sidebar(props: SidebarProps) {
                                 href={item.disabled ? undefined : item.href}
                                 aria-current={isCurrent() ? "page" : undefined}
                                 aria-disabled={(item.disabled) ? "true" : undefined}
-                                class={itemClass()}
+                                class={itemStyles()}
                                 onClick={(event) => {
                                   if (item.disabled) {
                                     event.preventDefault();
@@ -344,7 +356,7 @@ export function Sidebar(props: SidebarProps) {
         </nav>
 
         <Show when={props.footer}>
-          <div class={`mt-auto shrink-0 border-t border-border ${railCollapsed() ? "flex justify-center p-1.5" : "p-2"}`}>
+          <div class={`mt-auto shrink-0 border-t border-border ${railCollapsed() ? "flex justify-center p-1.5" : "p-2"} ${props.footerClass ?? ""}`}>
             {props.footer}
           </div>
         </Show>

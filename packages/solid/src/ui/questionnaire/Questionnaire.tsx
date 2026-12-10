@@ -29,6 +29,26 @@ export type QuestionnaireProps = {
   validationMessage?: string;
   onSubmit: (answers: Record<string, string[]>) => void;
   class?: string;
+  /** Additional class for the title and description block. */
+  headerClass?: string;
+  /** Additional class for the title. */
+  titleClass?: string;
+  /** Additional class for the description. */
+  descriptionClass?: string;
+  /** Additional class for each question fieldset. */
+  questionClass?: string;
+  /** Additional class for each question prompt. */
+  legendClass?: string;
+  /** Additional class for each question description. */
+  questionDescriptionClass?: string;
+  /** Additional class for the group of options under a question. */
+  optionsClass?: string;
+  /** Additional class for the validation message. */
+  validationClass?: string;
+  /** Additional class for the submit row. */
+  actionsClass?: string;
+  /** Additional class for the submit button. */
+  submitClass?: string;
 };
 
 export function Questionnaire(props: QuestionnaireProps) {
@@ -68,12 +88,12 @@ export function Questionnaire(props: QuestionnaireProps) {
       }}
     >
       <Show when={props.title || props.description}>
-        <header class="grid gap-0.5">
+        <header class={`grid gap-0.5 ${props.headerClass ?? ""}`}>
           <Show when={props.title}>
-            <h3 class="text-md font-medium text-ink [overflow-wrap:anywhere]">{props.title}</h3>
+            <h3 class={`text-md font-medium text-ink [overflow-wrap:anywhere] ${props.titleClass ?? ""}`}>{props.title}</h3>
           </Show>
           <Show when={props.description}>
-            <p class="text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>
+            <p class={`text-sm text-muted [overflow-wrap:anywhere] ${props.descriptionClass ?? ""}`}>{props.description}</p>
           </Show>
         </header>
       </Show>
@@ -84,10 +104,10 @@ export function Questionnaire(props: QuestionnaireProps) {
 
           return (
             <fieldset
-              class="grid min-w-0 gap-2 border-0 p-0"
+              class={`grid min-w-0 gap-2 border-0 p-0 ${props.questionClass ?? ""}`}
               aria-invalid={(invalid()) ? "true" : undefined}
             >
-              <legend class="min-w-0 p-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
+              <legend class={`min-w-0 p-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${props.legendClass ?? ""}`}>
                 {question.prompt}
                 <Show when={isRequired(question)}>
                   <span class="text-danger" aria-hidden="true"> *</span>
@@ -95,9 +115,9 @@ export function Questionnaire(props: QuestionnaireProps) {
                 </Show>
               </legend>
               <Show when={question.description}>
-                <p class="text-sm text-muted [overflow-wrap:anywhere]">{question.description}</p>
+                <p class={`text-sm text-muted [overflow-wrap:anywhere] ${props.questionDescriptionClass ?? ""}`}>{question.description}</p>
               </Show>
-              <div class="grid min-w-0 gap-2 pl-0.5">
+              <div class={`grid min-w-0 gap-2 pl-0.5 ${props.optionsClass ?? ""}`}>
                 <For each={question.options}>
                   {(option) => {
                     const checked = () => selected(question.id).includes(option.value);
@@ -129,13 +149,13 @@ export function Questionnaire(props: QuestionnaireProps) {
       </For>
 
       <Show when={touchedAny() && !complete()}>
-        <p id={validationId} role="status" class="ds-fade-in text-sm text-danger [overflow-wrap:anywhere]">
+        <p id={validationId} role="status" class={`ds-fade-in text-sm text-danger [overflow-wrap:anywhere] ${props.validationClass ?? ""}`}>
           {props.validationMessage ?? "Answer every required question before sending."}
         </p>
       </Show>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <Button type="submit" disabled={!complete()} aria-describedby={touchedAny() && !complete() ? validationId : undefined}>
+      <div class={`flex flex-wrap items-center justify-end gap-2 ${props.actionsClass ?? ""}`}>
+        <Button class={props.submitClass} type="submit" disabled={!complete()} aria-describedby={touchedAny() && !complete() ? validationId : undefined}>
           {props.submitLabel ?? "Send answers"}
         </Button>
       </div>

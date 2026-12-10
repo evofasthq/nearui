@@ -37,6 +37,16 @@ export type AttachmentProps = {
   label?: string;
   onRemove?: (file: AttachmentFile) => void;
   class?: string;
+  /** Additional class for each file row. */
+  itemClass?: string;
+  /** Additional class for the file type icon wrapper. */
+  iconClass?: string;
+  /** Additional class for the file name. */
+  nameClass?: string;
+  /** Additional class for the file size. */
+  sizeClass?: string;
+  /** Additional class for the remove button. */
+  removeClass?: string;
 };
 
 const extensions = {
@@ -102,16 +112,16 @@ export function Attachment(props: AttachmentProps) {
     <ul aria-label={props.label ?? "Attachments"} class={`flex min-w-0 flex-wrap items-center gap-2 ${props.class ?? ""}`}>
       <For each={props.files}>
         {(file) => (
-          <li class="ds-pop-in flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-md border border-border bg-surface py-1 pr-1 pl-2 shadow-card">
-            <span class="flex shrink-0 items-center justify-center" aria-hidden="true">
+          <li class={`ds-pop-in flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-md border border-border bg-surface py-1 pr-1 pl-2 shadow-card ${props.itemClass ?? ""}`}>
+            <span class={`flex shrink-0 items-center justify-center ${props.iconClass ?? ""}`} aria-hidden="true">
               <AttachmentIcon kind={kindOf(file)} />
             </span>
             <span class="flex min-w-0 items-baseline gap-1.5">
-              <span class="min-w-0 truncate text-base text-ink" title={file.name}>
+              <span class={`min-w-0 truncate text-base text-ink ${props.nameClass ?? ""}`} title={file.name}>
                 {file.name}
               </span>
               <Show when={file.size}>
-                <span class="shrink-0 text-xs text-muted">{file.size}</span>
+                <span class={`shrink-0 text-xs text-muted ${props.sizeClass ?? ""}`}>{file.size}</span>
               </Show>
             </span>
             <Show when={props.onRemove}>
@@ -119,7 +129,7 @@ export function Attachment(props: AttachmentProps) {
                 type="button"
                 aria-label={file.removeLabel ?? `Remove ${file.name}`}
                 title={file.removeLabel ?? `Remove ${file.name}`}
-                class="ds-ring ds-press flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
+                class={`ds-ring ds-press flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.removeClass ?? ""}`}
                 onClick={() => props.onRemove?.(file)}
               >
                 <X size={14} aria-hidden="true" />

@@ -10,6 +10,7 @@
 | `variant?` | `primary` \| `secondary` \| `ghost` \| `danger` (default `primary`) |
 | `size?` | `sm` \| `md` \| `lg` (default `md`) |
 | `loading?` | boolean. Disables the button and sets `aria-busy`; shows spinner. |
+| `spinnerClass?` | string. Extra classes on the loading spinner. Default classes stay. |
 
 ## Behavior
 

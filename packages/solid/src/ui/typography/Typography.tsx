@@ -65,11 +65,13 @@ export type BlockquoteProps = JSX.BlockquoteHTMLAttributes<HTMLQuoteElement> & {
   /** Who said it; rendered in a cite element. */
   attribution?: string;
   class?: string;
+  /** Additional class for the attribution footer. */
+  citationClass?: string;
 };
 
 export function Blockquote(props: BlockquoteProps) {
   const local = props;
-  const quoteProps = omit(props, "attribution", "class", "children");
+  const quoteProps = omit(props, "attribution", "class", "citationClass", "children");
   return (
     <blockquote
       {...quoteProps}
@@ -77,7 +79,7 @@ export function Blockquote(props: BlockquoteProps) {
     >
       {local.children}
       {local.attribution && (
-        <footer class="mt-1 text-sm text-muted">
+        <footer class={`mt-1 text-sm text-muted ${local.citationClass ?? ""}`}>
           <cite class="not-italic">— {local.attribution}</cite>
         </footer>
       )}
@@ -107,6 +109,8 @@ export type ListProps = {
   items: JSX.Element[];
   ordered?: boolean;
   class?: string;
+  /** Additional class for each list item. */
+  itemClass?: string;
 };
 
 export function List(props: ListProps) {
@@ -116,7 +120,7 @@ export function List(props: ListProps) {
       class={`${props.ordered ? "list-decimal" : "list-disc"} space-y-1 pl-4 text-base text-ink marker:text-muted ${props.class ?? ""}`}
     >
       <For each={props.items}>
-        {(item) => <li class="pl-0.5 [overflow-wrap:anywhere]">{item}</li>}
+        {(item) => <li class={`pl-0.5 [overflow-wrap:anywhere] ${props.itemClass ?? ""}`}>{item}</li>}
       </For>
     </Tag>
   );

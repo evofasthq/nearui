@@ -25,6 +25,26 @@ export type ChartProps = {
   /** Plot height in pixels. Defaults to 200. */
   height?: number;
   class?: string;
+  /** Additional class for the title and description block. */
+  captionClass?: string;
+  /** Additional class for the chart title. */
+  titleClass?: string;
+  /** Additional class for the chart description. */
+  descriptionClass?: string;
+  /** Additional class for the measured plot container. */
+  plotClass?: string;
+  /** Additional class for the svg element. */
+  svgClass?: string;
+  /** Additional class for the axis group holding gridlines, ticks and labels. */
+  axisClass?: string;
+  /** Additional class for the legend list. */
+  legendClass?: string;
+  /** Additional class for each legend entry. */
+  legendItemClass?: string;
+  /** Additional class for each legend color swatch. */
+  swatchClass?: string;
+  /** Additional class for the "no data" message. */
+  emptyClass?: string;
 };
 
 const toneColors: Record<ChartTone, string> = {
@@ -115,22 +135,23 @@ export function Chart(props: ChartProps) {
 
   return (
     <figure class={`min-w-0 ${props.class ?? ""}`}>
-      <figcaption class="mb-2 min-w-0">
-        <p class="text-base font-medium text-ink [overflow-wrap:anywhere]">{props.title}</p>
+      <figcaption class={`mb-2 min-w-0 ${props.captionClass ?? ""}`}>
+        <p class={`text-base font-medium text-ink [overflow-wrap:anywhere] ${props.titleClass ?? ""}`}>{props.title}</p>
         <Show when={props.description}>
-          <p class="text-sm text-muted [overflow-wrap:anywhere]">{props.description}</p>
+          <p class={`text-sm text-muted [overflow-wrap:anywhere] ${props.descriptionClass ?? ""}`}>{props.description}</p>
         </Show>
       </figcaption>
       <Show
         when={count() > 0}
         fallback={
-          <p class="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted">
+          <p class={`rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted ${props.emptyClass ?? ""}`}>
             No data to chart.
           </p>
         }
       >
-        <div ref={container} class="w-full min-w-0">
+        <div ref={container} class={`w-full min-w-0 ${props.plotClass ?? ""}`}>
           <svg
+            class={props.svgClass}
             width="100%"
             height={height()}
             viewBox={`0 0 ${width()} ${height()}`}
@@ -143,7 +164,7 @@ export function Chart(props: ChartProps) {
               {props.description ??
                 `${props.kind === "line" ? "Line" : "Bar"} chart with ${count()} categories and ${props.series.length} series.`}
             </desc>
-            <g class="text-xs">
+            <g class={`text-xs ${props.axisClass ?? ""}`}>
               <For each={ticks()}>
                 {(tick) => (
                   <g>
@@ -247,12 +268,12 @@ export function Chart(props: ChartProps) {
           </svg>
         </div>
 
-        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1" aria-label="Legend">
+        <ul class={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${props.legendClass ?? ""}`} aria-label="Legend">
           <For each={props.series}>
             {(series, index) => (
-              <li class="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted">
+              <li class={`inline-flex min-w-0 items-center gap-1.5 text-sm text-muted ${props.legendItemClass ?? ""}`}>
                 <span
-                  class="h-2 w-2 shrink-0 rounded-sm"
+                  class={`h-2 w-2 shrink-0 rounded-sm ${props.swatchClass ?? ""}`}
                   style={{ background: colorFor(series, index()) }}
                   aria-hidden="true"
                 />

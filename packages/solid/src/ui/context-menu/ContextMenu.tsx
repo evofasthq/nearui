@@ -17,6 +17,14 @@ export type ContextMenuProps = {
   label?: string;
   children: JSX.Element;
   class?: string;
+  /** Extra classes for the transparent click-catcher behind the panel. */
+  overlayClass?: string;
+  /** Extra classes for the menu panel. */
+  panelClass?: string;
+  /** Extra classes for each item button. */
+  itemClass?: string;
+  /** Extra classes for the separators between items. */
+  separatorClass?: string;
 };
 
 export function ContextMenu(props: ContextMenuProps) {
@@ -116,7 +124,7 @@ export function ContextMenu(props: ContextMenuProps) {
       <Show when={open()}>
         <Portal>
           <div
-            class="fixed inset-0 z-40"
+            class={`fixed inset-0 z-40 ${props.overlayClass ?? ""}`}
             aria-hidden="true"
             onPointerDown={(event) => {
               event.preventDefault();
@@ -130,7 +138,7 @@ export function ContextMenu(props: ContextMenuProps) {
             role="menu"
             aria-label={props.label ?? "Context menu"}
             style={{ left: `${position().x}px`, top: `${position().y}px` }}
-            class="ds-enter ds-enter-bottom fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover"
+            class={`ds-enter ds-enter-bottom fixed z-50 max-h-[calc(100dvh_-_1rem)] min-w-48 max-w-[calc(100vw_-_1rem)] overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-1 shadow-popover ${props.panelClass ?? ""}`}
             onContextMenu={(event) => event.preventDefault()}
             onKeyDown={(event) => {
               const list = enabledIndices();
@@ -159,7 +167,7 @@ export function ContextMenu(props: ContextMenuProps) {
               {(item, index) => (
                 <>
                   <Show when={item.separatorBefore && index() > 0}>
-                    <div role="separator" class="my-1 h-px bg-border" />
+                    <div role="separator" class={`my-1 h-px bg-border ${props.separatorClass ?? ""}`} />
                   </Show>
                   <button
                     ref={(element) => (buttons[index()] = element)}
@@ -169,7 +177,7 @@ export function ContextMenu(props: ContextMenuProps) {
                     disabled={item.disabled}
                     class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                       item.danger ? "text-danger" : "text-ink"
-                    } hover:bg-subtle focus:bg-subtle`}
+                    } hover:bg-subtle focus:bg-subtle ${props.itemClass ?? ""}`}
                     onClick={() => {
                       item.onSelect?.();
                       close();

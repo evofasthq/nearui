@@ -13,6 +13,14 @@ export type ResizableProps = {
   /** Largest width of the start pane as a percentage. Defaults to 80. */
   max?: number;
   class?: string;
+  /** Additional class for the start pane. */
+  startClass?: string;
+  /** Additional class for the end pane. */
+  endClass?: string;
+  /** Additional class for the resize separator, horizontal when the panes stack. */
+  separatorClass?: string;
+  /** Additional class for the grip inside the vertical separator. */
+  handleClass?: string;
 };
 
 /**
@@ -62,14 +70,14 @@ export function Resizable(props: ResizableProps) {
       when={wide()}
       fallback={
         <div class={`flex flex-col ${props.class ?? ""}`}>
-          <div class="min-w-0">{props.start}</div>
-          <div role="separator" aria-orientation="horizontal" class="h-px bg-border" />
-          <div class="min-w-0">{props.end}</div>
+          <div class={`min-w-0 ${props.startClass ?? ""}`}>{props.start}</div>
+          <div role="separator" aria-orientation="horizontal" class={`h-px bg-border ${props.separatorClass ?? ""}`} />
+          <div class={`min-w-0 ${props.endClass ?? ""}`}>{props.end}</div>
         </div>
       }
     >
       <div ref={container} class={`flex min-w-0 ${dragging() ? "select-none" : ""} ${props.class ?? ""}`}>
-        <div id={startId} class="min-w-0 shrink-0" style={{ width: `${size()}%` }}>
+        <div id={startId} class={`min-w-0 shrink-0 ${props.startClass ?? ""}`} style={{ width: `${size()}%` }}>
           {props.start}
         </div>
         <div
@@ -84,7 +92,7 @@ export function Resizable(props: ResizableProps) {
           tabindex={0}
           class={`ds-ring group relative flex w-2 shrink-0 cursor-col-resize touch-none items-center justify-center rounded-sm ${
             dragging() ? "bg-subtle" : ""
-          }`}
+          } ${props.separatorClass ?? ""}`}
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             event.preventDefault();
@@ -115,10 +123,10 @@ export function Resizable(props: ResizableProps) {
         >
           <span
             aria-hidden="true"
-            class={`h-8 w-px rounded-full transition-colors duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${dragging() ? "bg-primary" : "bg-border-strong group-hover:bg-muted"}`}
+            class={`h-8 w-px rounded-full transition-colors duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${dragging() ? "bg-primary" : "bg-border-strong group-hover:bg-muted"} ${props.handleClass ?? ""}`}
           />
         </div>
-        <div id={endId} class="min-w-0 flex-1">
+        <div id={endId} class={`min-w-0 flex-1 ${props.endClass ?? ""}`}>
           {props.end}
         </div>
       </div>

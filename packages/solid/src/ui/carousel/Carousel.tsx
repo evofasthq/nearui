@@ -13,6 +13,20 @@ export type CarouselProps = {
   /** Accessible name of the carousel region. */
   label: string;
   class?: string;
+  /** Additional class for the header that holds the counter and controls. */
+  headerClass?: string;
+  /** Additional class for the slide counter. */
+  counterClass?: string;
+  /** Additional class for the previous and next button group. */
+  controlsClass?: string;
+  /** Additional class for the scroll-snap track. */
+  trackClass?: string;
+  /** Additional class for each slide wrapper. */
+  slideClass?: string;
+  /** Additional class for the card inside each slide. */
+  slideContentClass?: string;
+  /** Additional class for the "no slides" message. */
+  emptyClass?: string;
 };
 
 /**
@@ -68,16 +82,16 @@ export function Carousel(props: CarouselProps) {
       <Show
         when={count() > 0}
         fallback={
-          <p class="ds-fade-in rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted shadow-card">
+          <p class={`ds-fade-in rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted shadow-card ${props.emptyClass ?? ""}`}>
             No slides to show.
           </p>
         }
       >
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p class="text-sm tabular-nums text-muted" aria-live="polite">
+        <div class={`mb-2 flex flex-wrap items-center justify-between gap-2 ${props.headerClass ?? ""}`}>
+          <p class={`text-sm tabular-nums text-muted ${props.counterClass ?? ""}`} aria-live="polite">
             Slide {current() + 1} of {count()}
           </p>
-          <div class="flex items-center gap-1">
+          <div class={`flex items-center gap-1 ${props.controlsClass ?? ""}`}>
             <IconButton
               label="Previous slide"
               size="sm"
@@ -104,7 +118,7 @@ export function Carousel(props: CarouselProps) {
         <div
           id={trackId}
           ref={track}
-          class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto"
+          class={`flex snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto ${props.trackClass ?? ""}`}
           onScroll={handleScroll}
         >
           <For each={props.slides}>
@@ -113,9 +127,9 @@ export function Carousel(props: CarouselProps) {
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${index() + 1} of ${count()}: ${slide.label}`}
-                class="w-full shrink-0 snap-center"
+                class={`w-full shrink-0 snap-center ${props.slideClass ?? ""}`}
               >
-                <div class="rounded-lg border border-border bg-surface p-4 shadow-card">{slide.content}</div>
+                <div class={`rounded-lg border border-border bg-surface p-4 shadow-card ${props.slideContentClass ?? ""}`}>{slide.content}</div>
               </div>
             )}
           </For>

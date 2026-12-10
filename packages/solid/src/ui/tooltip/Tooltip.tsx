@@ -19,6 +19,10 @@ export type TooltipProps = {
   align?: TooltipAlign;
   /** Hover delay in ms before the panel appears. Focus opens immediately. */
   delay?: number;
+  /** Extra classes for the element wrapping the trigger content. */
+  triggerClass?: string;
+  /** Extra classes for the floating panel. */
+  panelClass?: string;
 };
 
 const GAP = 6;
@@ -174,7 +178,7 @@ export function Tooltip(props: TooltipProps) {
         if (!next || !event.currentTarget.contains(next)) scheduleClose();
       }}
     >
-      <span ref={setTriggerEl} class="inline-flex">
+      <span ref={setTriggerEl} class={`inline-flex ${props.triggerClass ?? ""}`}>
         {props.children}
       </span>
       <Show when={open()}>
@@ -185,7 +189,7 @@ export function Tooltip(props: TooltipProps) {
             id={id}
             data-side={position().side}
             data-ready={ready() ? "true" : "false"}
-            class="ds-tooltip-panel"
+            class={`ds-tooltip-panel ${props.panelClass ?? ""}`}
             style={{ top: `${position().top}px`, left: `${position().left}px` }}
           >
             {props.label}

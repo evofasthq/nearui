@@ -6,17 +6,25 @@ export type SelectProps = JSX.SelectHTMLAttributes<HTMLSelectElement> & {
   label: string;
   hint?: string;
   error?: string;
+  /** Extra classes for the wrapper that stacks label, control and message. */
+  rootClass?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the hint/error message. */
+  messageClass?: string;
+  /** Extra classes for the dropdown chevron. */
+  iconClass?: string;
 };
 
 export function Select(props: SelectProps) {
   const local = props;
-  const selectProps = omit(props, "label", "hint", "error", "class", "id", "required");
+  const selectProps = omit(props, "label", "hint", "error", "rootClass", "labelClass", "messageClass", "iconClass", "class", "id", "required");
   const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const messageId = `${id}-message`;
 
   return (
-    <div class="grid gap-1.5">
-      <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
+    <div class={`grid gap-1.5 ${local.rootClass ?? ""}`}>
+      <label for={id} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${local.labelClass ?? ""}`}>
         {local.label}
         {local.required && <span class="text-danger"> *</span>}
       </label>
@@ -33,11 +41,11 @@ export function Select(props: SelectProps) {
           size={12}
           stroke-width={3}
           aria-hidden="true"
-          class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-hover:text-ink group-focus-within:text-ink"
+          class={`pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition-colors duration-[var(--aui-duration-instant)] group-hover:text-ink group-focus-within:text-ink ${local.iconClass ?? ""}`}
         />
       </div>
       {(local.error || local.hint) && (
-        <p id={messageId} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
+        <p id={messageId} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"} ${local.messageClass ?? ""}`}>
           {local.error ?? local.hint}
         </p>
       )}

@@ -8,6 +8,8 @@ export type MarkerProps = {
   index?: string | number;
   children?: JSX.Element;
   class?: string;
+  /** Additional class for the mark itself, plain or linked. */
+  badgeClass?: string;
 };
 
 export function Marker(props: MarkerProps) {
@@ -20,7 +22,7 @@ export function Marker(props: MarkerProps) {
       <Show
         when={props.href}
         fallback={
-          <span class={base}>
+          <span class={`${base} ${props.badgeClass ?? ""}`}>
             <span aria-hidden="true">{content()}</span>
             <span class="sr-only"> {props.label}</span>
           </span>
@@ -30,7 +32,7 @@ export function Marker(props: MarkerProps) {
           href={props.href}
           aria-label={props.label}
           title={props.label}
-          class={`${base} cursor-pointer select-none hover:border-border-strong hover:text-ink active:opacity-70`}
+          class={`${base} cursor-pointer select-none hover:border-border-strong hover:text-ink active:opacity-70 ${props.badgeClass ?? ""}`}
         >
           {content()}
         </a>

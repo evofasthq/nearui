@@ -13,6 +13,12 @@ export type MessageScrollerProps = {
   /** Change this value to jump to the newest content, e.g. after sending a message. */
   followKey?: unknown;
   class?: string;
+  /** Additional class for the scrollable viewport. */
+  viewportClass?: string;
+  /** Additional class for the content stack inside the viewport. */
+  contentClass?: string;
+  /** Additional class for the scroll-to-latest button. */
+  buttonClass?: string;
 };
 
 export function MessageScroller(props: MessageScrollerProps) {
@@ -147,7 +153,7 @@ export function MessageScroller(props: MessageScrollerProps) {
         role="region"
         aria-label={props.label ?? "Messages"}
         tabindex={0}
-        class="ds-ring-inside min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        class={`ds-ring-inside min-h-0 flex-1 overflow-y-auto overscroll-contain ${props.viewportClass ?? ""}`}
         onScroll={handleScroll}
         onWheel={() => {
           scrollingToBottom = false;
@@ -156,7 +162,7 @@ export function MessageScroller(props: MessageScrollerProps) {
           scrollingToBottom = false;
         }}
       >
-        <div ref={contentEl} class="flex min-w-0 flex-col gap-4 p-4">
+        <div ref={contentEl} class={`flex min-w-0 flex-col gap-4 p-4 ${props.contentClass ?? ""}`}>
           {props.children}
         </div>
       </div>
@@ -165,7 +171,7 @@ export function MessageScroller(props: MessageScrollerProps) {
         <button
           type="button"
           aria-label={buttonLabel()}
-          class="ds-ring ds-fade-in absolute bottom-3 left-1/2 z-10 flex h-11 w-11 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-ink shadow-popover transition-[background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] select-none hover:bg-subtle active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
+          class={`ds-ring ds-fade-in absolute bottom-3 left-1/2 z-10 flex h-11 w-11 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-ink shadow-popover transition-[background-color,scale] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] select-none hover:bg-subtle active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none ${props.buttonClass ?? ""}`}
           onClick={() => scrollToBottom("smooth")}
         >
           <ArrowDown size={16} aria-hidden="true" />

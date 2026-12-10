@@ -45,6 +45,14 @@ export type ToolCallProps = {
   /** Extra content at the end of the expanded panel. */
   children?: JSX.Element;
   class?: string;
+  /** Extra classes for the header row, button or static. */
+  headerClass?: string;
+  /** Extra classes for the expanded detail panel. */
+  detailClass?: string;
+  /** Extra classes for every payload section (error, input, output). */
+  sectionClass?: string;
+  /** Extra classes for every payload block. */
+  payloadClass?: string;
 };
 
 const STATUS_LABELS: Record<ToolCallStatus, string> = {
@@ -174,14 +182,14 @@ export function ToolCall(props: ToolCallProps) {
       <Show
         when={hasDetails()}
         fallback={
-          <div class="ds-tool-call__header" id={headerId}>
+          <div class={`ds-tool-call__header ${props.headerClass ?? ""}`} id={headerId}>
             {headerContent()}
           </div>
         }
       >
         <button
           type="button"
-          class="ds-tool-call__header"
+          class={`ds-tool-call__header ${props.headerClass ?? ""}`}
           id={headerId}
           aria-expanded={(expanded() ? "true" : "false")}
           aria-controls={panelId}
@@ -199,13 +207,13 @@ export function ToolCall(props: ToolCallProps) {
 
       <Show when={hasDetails() && expanded()}>
         <div
-          class="ds-tool-call__detail"
+          class={`ds-tool-call__detail ${props.detailClass ?? ""}`}
           id={panelId}
           role="region"
           aria-labelledby={headerId}
         >
           <Show when={props.error !== undefined}>
-            <section class="ds-tool-call__section" aria-label={props.errorLabel ?? "Error"}>
+            <section class={`ds-tool-call__section ${props.sectionClass ?? ""}`} aria-label={props.errorLabel ?? "Error"}>
               <div class="ds-tool-call__section-head">
                 <span class="ds-tool-call__section-label">{props.errorLabel ?? "Error"}</span>
                 <span class="ds-tool-call__section-kind">
@@ -220,14 +228,14 @@ export function ToolCall(props: ToolCallProps) {
                   />
                 </Show>
               </div>
-              <pre class="ds-tool-call__payload ds-tool-call__payload--error" tabindex={0}>
+              <pre class={`ds-tool-call__payload ds-tool-call__payload--error ${props.payloadClass ?? ""}`} tabindex={0}>
                 <code>{errorText()}</code>
               </pre>
             </section>
           </Show>
 
           <Show when={props.input !== undefined}>
-            <section class="ds-tool-call__section" aria-label={props.inputLabel ?? "Input"}>
+            <section class={`ds-tool-call__section ${props.sectionClass ?? ""}`} aria-label={props.inputLabel ?? "Input"}>
               <div class="ds-tool-call__section-head">
                 <span class="ds-tool-call__section-label">{props.inputLabel ?? "Input"}</span>
                 <span class="ds-tool-call__section-kind">
@@ -242,14 +250,14 @@ export function ToolCall(props: ToolCallProps) {
                   />
                 </Show>
               </div>
-              <pre class="ds-tool-call__payload" tabindex={0}>
+              <pre class={`ds-tool-call__payload ${props.payloadClass ?? ""}`} tabindex={0}>
                 <code>{stringifyPayload(props.input)}</code>
               </pre>
             </section>
           </Show>
 
           <Show when={props.output !== undefined}>
-            <section class="ds-tool-call__section" aria-label={props.outputLabel ?? "Output"}>
+            <section class={`ds-tool-call__section ${props.sectionClass ?? ""}`} aria-label={props.outputLabel ?? "Output"}>
               <div class="ds-tool-call__section-head">
                 <span class="ds-tool-call__section-label">{props.outputLabel ?? "Output"}</span>
                 <span class="ds-tool-call__section-kind">
@@ -264,7 +272,7 @@ export function ToolCall(props: ToolCallProps) {
                   />
                 </Show>
               </div>
-              <pre class="ds-tool-call__payload" tabindex={0}>
+              <pre class={`ds-tool-call__payload ${props.payloadClass ?? ""}`} tabindex={0}>
                 <code>{stringifyPayload(props.output)}</code>
               </pre>
             </section>

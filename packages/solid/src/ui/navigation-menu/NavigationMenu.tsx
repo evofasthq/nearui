@@ -18,6 +18,16 @@ export type NavigationMenuProps = {
   label: string;
   items: NavigationMenuItem[];
   class?: string;
+  /** Extra classes for the top-level list. */
+  listClass?: string;
+  /** Extra classes for each top-level link. */
+  linkClass?: string;
+  /** Extra classes for each submenu disclosure button. */
+  disclosureClass?: string;
+  /** Extra classes for each open submenu panel. */
+  panelClass?: string;
+  /** Extra classes for the links inside a submenu panel. */
+  panelLinkClass?: string;
 };
 
 export function NavigationMenu(props: NavigationMenuProps) {
@@ -67,7 +77,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
 
   return (
     <nav ref={nav} aria-label={props.label} class={`min-w-0 ${props.class ?? ""}`}>
-      <ul class="flex flex-col items-stretch gap-1 sm:flex-row sm:flex-wrap sm:items-center">
+      <ul class={`flex flex-col items-stretch gap-1 sm:flex-row sm:flex-wrap sm:items-center ${props.listClass ?? ""}`}>
         <For each={props.items}>
           {(item, index) => (
             <li
@@ -81,7 +91,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                 <a
                   href={item.href}
                   aria-current={item.current ? "page" : undefined}
-                  class={`ds-ring inline-flex max-w-full cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${item.current ? "font-medium" : ""}`}
+                  class={`ds-ring inline-flex max-w-full cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${item.current ? "font-medium" : ""} ${props.linkClass ?? ""}`}
                 >
                   {item.label}
                 </a>
@@ -91,8 +101,8 @@ export function NavigationMenu(props: NavigationMenuProps) {
                     type="button"
                     aria-label={`Show ${item.label} links`}
                     aria-expanded={(openIndex() === index() ? "true" : "false")}
-                    aria-controls={openIndex() === index() ? `${id}}-panel-${index()}` : undefined}
-                    class="ds-ring ds-press inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
+                    aria-controls={openIndex() === index() ? `${id}-panel-${index()}` : undefined}
+                    class={`ds-ring ds-press inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.disclosureClass ?? ""}`}
                     onClick={() => {
                       if (openIndex() === index()) close();
                       else openAt(index(), false);
@@ -117,7 +127,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                   id={`${id}-panel-${index()}`}
                   class={`ds-enter ds-enter-bottom z-20 mt-1 w-full max-w-[calc(100vw_-_2rem)] rounded-md border border-border bg-surface p-1 shadow-popover sm:absolute sm:top-full sm:w-64 ${
                     index() === props.items.length - 1 ? "sm:right-0" : "sm:left-0"
-                  }`}
+                  } ${props.panelClass ?? ""}`}
                 >
                   <ul class="grid gap-0.5">
                     <For each={item.items}>
@@ -125,7 +135,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                         <li>
                           <a
                             href={link.href}
-                            class="ds-ring block rounded-sm px-2 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere]"
+                            class={`ds-ring block rounded-sm px-2 py-1.5 text-base text-ink transition-[background-color,opacity] duration-[var(--aui-duration-instant)] hover:bg-subtle active:opacity-70 [overflow-wrap:anywhere] ${props.panelLinkClass ?? ""}`}
                           >
                             <span class="block font-medium">{link.label}</span>
                             <Show when={link.description}>

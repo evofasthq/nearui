@@ -9,6 +9,8 @@ export type SegmentedControlProps = {
   onChange: (value: string) => void;
   label: string;
   class?: string;
+  /** Extra classes added to every option button. */
+  optionClass?: string;
 };
 
 export function SegmentedControl(props: SegmentedControlProps) {
@@ -34,7 +36,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
               tabindex={selected() ? 0 : -1}
               class={`ds-ring ds-press inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-base select-none ${
                 selected() ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
-              }`}
+              } ${props.optionClass ?? ""}`}
               onClick={() => props.onChange(option.value)}
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight" || event.key === "ArrowDown") {

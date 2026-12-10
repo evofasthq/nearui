@@ -19,3 +19,15 @@
 ## Behavior
 
 Disclosure toggles with Enter/Space when the header is focused; state persists across status changes.
+
+## Customization
+
+Every class prop adds to the default classes; CSS cascade decides conflicting declarations. They react to changes and never create a part that would not otherwise render.
+
+| Prop | Element |
+| --- | --- |
+| `class` | tool-call root |
+| `headerClass` | header row, whether static or the disclosure button |
+| `detailClass` | expanded detail panel |
+| `sectionClass` | every payload section (error, input, output) |
+| `payloadClass` | every payload block |

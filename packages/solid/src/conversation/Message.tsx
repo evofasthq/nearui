@@ -20,6 +20,8 @@ export type MessageProps = {
   from: MessageRole;
   children: JSX.Element;
   class?: string;
+  /** Extra classes for the inner stack that holds the message parts. */
+  stackClass?: string;
 };
 
 export function Message(props: MessageProps) {
@@ -27,7 +29,7 @@ export function Message(props: MessageProps) {
     props.from === "assistant" ? "Assistant message" : props.from === "user" ? "User message" : "System message";
   return (
     <article class={`msg ${props.class ?? ""}`} data-from={props.from} aria-label={label()}>
-      <div class="msg__stack">{props.children}</div>
+      <div class={`msg__stack ${props.stackClass ?? ""}`}>{props.children}</div>
     </article>
   );
 }

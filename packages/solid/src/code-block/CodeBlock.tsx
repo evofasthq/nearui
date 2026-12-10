@@ -31,6 +31,16 @@ export type CodeBlockProps = {
   /** Accessible name for the figure. */
   ariaLabel?: string;
   class?: string;
+  /** Extra classes for the header row. */
+  headerClass?: string;
+  /** Extra classes for the filename and language cluster. */
+  metaClass?: string;
+  /** Extra classes for the trailing actions cluster. */
+  actionsClass?: string;
+  /** Extra classes for the scrollable code area. */
+  bodyClass?: string;
+  /** Extra classes for the `<pre>` that holds the code. */
+  preClass?: string;
 };
 
 type CodeToken = { content: string; style?: Record<string, string> };
@@ -230,8 +240,8 @@ export function CodeBlock(props: CodeBlockProps) {
       aria-label={props.ariaLabel ?? `${props.filename ?? languageLabel(language())} code`}
       style={maxHeightStyle()}
     >
-      <div class="ds-code-block__header">
-        <div class="ds-code-block__meta">
+      <div class={`ds-code-block__header ${props.headerClass ?? ""}`}>
+        <div class={`ds-code-block__meta ${props.metaClass ?? ""}`}>
           <Terminal class="ds-code-block__icon" size={14} stroke-width={1.8} aria-hidden="true" />
           <Show when={props.filename}>
             <span class="ds-code-block__filename">{props.filename}</span>
@@ -242,7 +252,7 @@ export function CodeBlock(props: CodeBlockProps) {
             </span>
           </Show>
         </div>
-        <div class="ds-code-block__actions">
+        <div class={`ds-code-block__actions ${props.actionsClass ?? ""}`}>
           {props.actions}
           <Show when={hasSelector()}>
             <span class="ds-code-block__language-control">
@@ -275,8 +285,8 @@ export function CodeBlock(props: CodeBlockProps) {
         </div>
       </div>
 
-      <div class="ds-code-block__body" data-wrap={props.wrap ? "true" : undefined}>
-        <pre class="ds-code-block__code" tabindex={0}>
+      <div class={`ds-code-block__body ${props.bodyClass ?? ""}`} data-wrap={props.wrap ? "true" : undefined}>
+        <pre class={`ds-code-block__code ${props.preClass ?? ""}`} tabindex={0}>
           <code>
             <For each={lines()}>
               {(line, index) => (

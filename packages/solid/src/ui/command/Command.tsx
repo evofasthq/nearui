@@ -16,6 +16,20 @@ export type CommandProps = {
   placeholder?: string;
   emptyMessage?: string;
   class?: string;
+  /** Extra classes for the search row. */
+  searchClass?: string;
+  /** Extra classes for the search input. */
+  inputClass?: string;
+  /** Extra classes for the scrollable option list. */
+  listClass?: string;
+  /** Extra classes for each group heading. */
+  groupHeadingClass?: string;
+  /** Extra classes for each option row. */
+  itemClass?: string;
+  /** Extra classes for the empty-state message. */
+  emptyClass?: string;
+  /** Extra classes for the footer hint row. */
+  footerClass?: string;
 };
 
 type CommandEntry = { item: CommandItem; index: number };
@@ -91,7 +105,7 @@ export function Command(props: CommandProps) {
 
   return (
     <div class={`overflow-hidden rounded-lg border border-border bg-surface shadow-card ${props.class ?? ""}`}>
-      <div class="relative border-b border-border">
+      <div class={`relative border-b border-border ${props.searchClass ?? ""}`}>
         <Search size={14} aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
         <input
           type="text"
@@ -105,7 +119,7 @@ export function Command(props: CommandProps) {
           spellcheck={false}
           placeholder={props.placeholder ?? "Search commands…"}
           value={query()}
-          class="ds-ring-inside h-10 w-full rounded-t-lg bg-surface pr-3 pl-9 text-base text-ink placeholder:text-placeholder"
+          class={`ds-ring-inside h-10 w-full rounded-t-lg bg-surface pr-3 pl-9 text-base text-ink placeholder:text-placeholder ${props.inputClass ?? ""}`}
           onInput={(event) => setQuery(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown") {
@@ -131,13 +145,13 @@ export function Command(props: CommandProps) {
         id={`${base}-listbox`}
         role="listbox"
         aria-label={props.label ?? "Commands"}
-        class="max-h-72 overflow-y-auto overscroll-contain p-1"
+        class={`max-h-72 overflow-y-auto overscroll-contain p-1 ${props.listClass ?? ""}`}
         onMouseDown={(event) => event.preventDefault()}
       >
         <Show
           when={filtered().length > 0}
           fallback={
-            <div role="status" aria-live="polite" class="ds-fade-in px-3 py-6 text-center text-sm text-muted [overflow-wrap:anywhere]">
+            <div role="status" aria-live="polite" class={`ds-fade-in px-3 py-6 text-center text-sm text-muted [overflow-wrap:anywhere] ${props.emptyClass ?? ""}`}>
               {props.emptyMessage ?? (query() ? `No commands match “${query()}”.` : "No commands available.")}
             </div>
           }
@@ -146,7 +160,7 @@ export function Command(props: CommandProps) {
             {(group) => (
               <div role={group.label ? "group" : undefined} aria-label={group.label}>
                 <Show when={group.label}>
-                  <div aria-hidden="true" class="px-2 pt-1.5 pb-1 text-xs text-muted">
+                  <div aria-hidden="true" class={`px-2 pt-1.5 pb-1 text-xs text-muted ${props.groupHeadingClass ?? ""}`}>
                     {group.label}
                   </div>
                 </Show>
@@ -160,7 +174,7 @@ export function Command(props: CommandProps) {
                       data-command-index={entry.index}
                       class={`flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${
                         entry.item.disabled ? "cursor-not-allowed opacity-50" : "text-ink"
-                      } ${activeIndex() === entry.index ? "bg-subtle" : ""}`}
+                      } ${activeIndex() === entry.index ? "bg-subtle" : ""} ${props.itemClass ?? ""}`}
                       onPointerEnter={() => {
                         if (!entry.item.disabled) setActiveIndex(entry.index);
                       }}
@@ -179,7 +193,7 @@ export function Command(props: CommandProps) {
         </Show>
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted">
+      <div class={`flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted ${props.footerClass ?? ""}`}>
         <span class="inline-flex items-center gap-1">
           <kbd class="font-mono">↑↓</kbd> navigate
         </span>

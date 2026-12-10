@@ -17,6 +17,10 @@ export type FormFieldProps = {
   required?: boolean;
   id?: string;
   class?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the hint/error message. */
+  messageClass?: string;
   children: (control: FormFieldControl) => JSX.Element;
 };
 
@@ -44,7 +48,7 @@ export function FormField(props: FormFieldProps) {
 
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
-      <label for={props.id ?? generated} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
+      <label for={props.id ?? generated} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${props.labelClass ?? ""}`}>
         {props.label}
         <Show when={props.required}>
           <span class="text-danger" aria-hidden="true"> *</span>
@@ -52,7 +56,7 @@ export function FormField(props: FormFieldProps) {
       </label>
       {props.children(control)}
       <Show when={props.error || props.hint}>
-        <p id={`${props.id ?? generated}-message`} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${props.error ? "text-danger" : "text-muted"}`}>
+        <p id={`${props.id ?? generated}-message`} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${props.error ? "text-danger" : "text-muted"} ${props.messageClass ?? ""}`}>
           {props.error ?? props.hint}
         </p>
       </Show>

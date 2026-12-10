@@ -18,3 +18,19 @@
 ## Behavior
 
 Streaming state shows the live label with the twinkle pattern; completed shows duration. Auto-opens while streaming by default.
+
+## Customization
+
+Every class prop adds to the default classes; CSS cascade decides conflicting declarations. They react to changes and never create a part that would not otherwise render.
+
+| Prop | Element |
+| --- | --- |
+| `Reasoning`: `class` | reasoning root |
+| `Reasoning`: `triggerClass` | disclosure trigger |
+| `Reasoning`: `panelClass` | reasoning panel |
+| `Reasoning`: `contentClass` | content wrapper inside the panel |
+| `ChainOfThought`: `class` | chain-of-thought section |
+| `ChainOfThought`: `headerClass` | heading trigger |
+| `ChainOfThought`: `panelClass` | step list panel |
+| `ChainOfThought`: `stepClass` | every step list item |
+| `ChainOfThought`: `stepBodyClass` | every step body |

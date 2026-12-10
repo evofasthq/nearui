@@ -18,6 +18,16 @@ export type DatePickerProps = {
   disabled?: boolean;
   id?: string;
   class?: string;
+  /** Extra classes for the trigger button. */
+  triggerClass?: string;
+  /** Extra classes for the calendar icon inside the trigger. */
+  iconClass?: string;
+  /** Extra classes for the clear button. */
+  clearClass?: string;
+  /** Extra classes for the popup panel. */
+  panelClass?: string;
+  /** Extra classes forwarded to the embedded calendar. */
+  calendarClass?: string;
 };
 
 export function DatePicker(props: DatePickerProps) {
@@ -122,7 +132,7 @@ export function DatePicker(props: DatePickerProps) {
           aria-controls={open() ? panelId : undefined}
           class={`ds-ring ds-press ds-inset flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink shadow-card select-none hover:border-border-strong hover:bg-subtle focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
             selected() ? "pr-9" : ""
-          }`}
+          } ${props.triggerClass ?? ""}`}
           onClick={() => setOpen(!open())}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -134,7 +144,7 @@ export function DatePicker(props: DatePickerProps) {
             }
           }}
         >
-          <CalendarDays size={14} aria-hidden="true" class="shrink-0 text-muted" />
+          <CalendarDays size={14} aria-hidden="true" class={`shrink-0 text-muted ${props.iconClass ?? ""}`} />
           <span
             class={`min-w-0 flex-1 truncate ${selected() ? "" : "text-placeholder"}`}
           >
@@ -145,7 +155,7 @@ export function DatePicker(props: DatePickerProps) {
           <button
             type="button"
             aria-label={props.clearLabel ?? "Clear date"}
-            class="ds-ring ds-press absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink"
+            class={`ds-ring ds-press absolute top-1/2 right-1 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted select-none hover:bg-subtle hover:text-ink ${props.clearClass ?? ""}`}
             onClick={() => {
               emit(null);
               close(true);
@@ -162,12 +172,13 @@ export function DatePicker(props: DatePickerProps) {
             role="dialog"
             aria-label={`${props.label} calendar`}
             tabindex={-1}
-            class="ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover"
+            class={`ds-enter ds-enter-bottom absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-overlay p-3 text-ink shadow-popover ${props.panelClass ?? ""}`}
           >
             <Calendar
               value={selected()}
               onChange={selectDate}
               label={`${props.label} calendar`}
+              class={props.calendarClass}
             />
           </div>
         </Show>

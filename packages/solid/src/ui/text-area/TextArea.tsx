@@ -5,18 +5,26 @@ export type TextAreaProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
   hint?: string;
   error?: string;
+  /** Extra classes for the wrapper that stacks label, textarea and messages. */
+  rootClass?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the hint/error message. */
+  messageClass?: string;
+  /** Extra classes for the character counter. */
+  counterClass?: string;
 };
 
 export function TextArea(props: TextAreaProps) {
   const local = props;
-  const areaProps = omit(props, "label", "hint", "error", "class", "id", "required", "maxlength");
+  const areaProps = omit(props, "label", "hint", "error", "rootClass", "labelClass", "messageClass", "counterClass", "class", "id", "required", "maxlength");
   const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const messageId = `${id}-message`;
   const used = () => (typeof areaProps.value === "string" ? areaProps.value.length : undefined);
 
   return (
-    <div class="grid gap-1.5">
-      <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
+    <div class={`grid gap-1.5 ${local.rootClass ?? ""}`}>
+      <label for={id} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${local.labelClass ?? ""}`}>
         {local.label}
         {local.required && <span class="text-danger"> *</span>}
       </label>
@@ -31,12 +39,12 @@ export function TextArea(props: TextAreaProps) {
       />
       <div class="flex items-start justify-between gap-3">
         <Show when={local.error || local.hint}>
-          <p id={messageId} class={`ds-fade-in min-w-0 text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
+          <p id={messageId} class={`ds-fade-in min-w-0 text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"} ${local.messageClass ?? ""}`}>
             {local.error ?? local.hint}
           </p>
         </Show>
         <Show when={local.maxlength && used() !== undefined}>
-          <span class="ml-auto shrink-0 text-sm text-muted" aria-hidden="true">
+          <span class={`ml-auto shrink-0 text-sm text-muted ${local.counterClass ?? ""}`} aria-hidden="true">
             {used()}/{local.maxlength}
           </span>
         </Show>

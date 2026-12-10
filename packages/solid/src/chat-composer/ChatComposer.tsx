@@ -86,6 +86,27 @@ export type ChatComposerProps = {
 
   tray?: boolean;
   approvalDocsHref?: string;
+
+  /** Extra classes for the composer body, the element that receives drops. */
+  bodyClass?: string;
+  /** Extra classes for the plan-mode banner. */
+  planClass?: string;
+  /** Extra classes for the attachment strip. */
+  attachmentsClass?: string;
+  /** Extra classes for the draft field wrapper. */
+  fieldClass?: string;
+  /** Extra classes for the editor textarea. */
+  inputClass?: string;
+  /** Extra classes for the toolbar row. */
+  toolsClass?: string;
+  /** Extra classes for the goals tray. */
+  goalsClass?: string;
+  /** Extra classes for the footer row (folder and apps). */
+  footClass?: string;
+  /** Extra classes for the drag-and-drop overlay. */
+  dropClass?: string;
+  /** Extra classes for the popover menus the composer opens. */
+  menuClass?: string;
 };
 
 const TRACE_BARS = 16;
@@ -540,7 +561,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       data-tray={props.tray === false ? "off" : undefined}
     >
       <section
-        class="ccc__body"
+        class={`ccc__body ${props.bodyClass ?? ""}`}
         data-recording={props.recording ? "true" : "false"}
         style={{ "--ccc-lines": lines() }}
         aria-label="Message composer"
@@ -550,7 +571,7 @@ export default function ChatComposer(props: ChatComposerProps) {
         onDrop={onDrop}
       >
         <Show when={planOn()}>
-          <div class="ccc__plan" role="status" aria-live="polite">
+          <div class={`ccc__plan ${props.planClass ?? ""}`} role="status" aria-live="polite">
             <span class="ccc__plan-icon" aria-hidden="true">
               <Plan />
             </span>
@@ -564,7 +585,7 @@ export default function ChatComposer(props: ChatComposerProps) {
 
         <div class="ccc__write" onPointerDown={() => visibleInput?.focus()}>
           <Show when={attachments().length > 0}>
-            <div class="ccc__attachments" aria-label="Attached files">
+            <div class={`ccc__attachments ${props.attachmentsClass ?? ""}`} aria-label="Attached files">
               <For each={attachments()}>
                 {(file) => (
                   <div class="ccc__attach">
@@ -606,10 +627,10 @@ export default function ChatComposer(props: ChatComposerProps) {
             </div>
           </Show>
 
-          <div class="ccc__field">
+          <div class={`ccc__field ${props.fieldClass ?? ""}`}>
             <textarea
               ref={(el) => (mirrorEl = el)}
-              class="ccc__message"
+              class={`ccc__message ${props.inputClass ?? ""}`}
               value={value()}
               readonly
               tabindex={-1}
@@ -628,7 +649,7 @@ export default function ChatComposer(props: ChatComposerProps) {
             />
             <textarea
               ref={(el) => (visibleInput = el)}
-              class="ccc__message"
+              class={`ccc__message ${props.inputClass ?? ""}`}
               value={value()}
               placeholder={props.placeholder ?? "Start by typing..."}
               aria-label="Message"
@@ -647,7 +668,7 @@ export default function ChatComposer(props: ChatComposerProps) {
             </div>
           </div>
 
-          <div class="ccc__tools">
+          <div class={`ccc__tools ${props.toolsClass ?? ""}`}>
             <div class="ccc__group">
               <button
                 ref={(el) => (triggerEls.add = el)}
@@ -762,7 +783,7 @@ export default function ChatComposer(props: ChatComposerProps) {
         </div>
 
         <Show when={goalForm() || goals().length > 0}>
-          <div class="ccc__goals" aria-label="Goals">
+          <div class={`ccc__goals ${props.goalsClass ?? ""}`} aria-label="Goals">
             <div class="ccc__goals-head">
               <span class="ccc__goals-label">
                 <Goal />
@@ -844,7 +865,7 @@ export default function ChatComposer(props: ChatComposerProps) {
           </div>
         </Show>
 
-        <div class="ccc__foot">
+        <div class={`ccc__foot ${props.footClass ?? ""}`}>
           <button
             ref={(el) => (triggerEls.folder = el)}
             type="button"
@@ -887,7 +908,7 @@ export default function ChatComposer(props: ChatComposerProps) {
         </div>
 
         <Show when={dragging()}>
-          <div class="ccc__drop" aria-hidden="true">
+          <div class={`ccc__drop ${props.dropClass ?? ""}`} aria-hidden="true">
             <span class="ccc__drop-icon">
               <Paperclip />
             </span>
@@ -910,6 +931,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       <Menu
         open={openMenu() === "add"}
         onClose={() => setOpenMenu(null)}
+        class={props.menuClass}
         trigger={() => triggerEls.add}
         root={() => rootEl}
         wide
@@ -923,6 +945,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       <Menu
         open={openMenu() === "approval"}
         onClose={() => setOpenMenu(null)}
+        class={props.menuClass}
         trigger={() => triggerEls.approval}
         root={() => rootEl}
         width={468}
@@ -957,6 +980,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       <Menu
         open={openMenu() === "model"}
         onClose={() => setOpenMenu(null)}
+        class={props.menuClass}
         trigger={() => modelBtn}
         root={() => rootEl}
         width={260}
@@ -982,6 +1006,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       <Menu
         open={openMenu() === "folder"}
         onClose={() => setOpenMenu(null)}
+        class={props.menuClass}
         trigger={() => triggerEls.folder}
         root={() => rootEl}
         width={260}
@@ -1005,6 +1030,7 @@ export default function ChatComposer(props: ChatComposerProps) {
       <Menu
         open={openMenu() === "apps"}
         onClose={() => setOpenMenu(null)}
+        class={props.menuClass}
         trigger={() => triggerEls.apps}
         root={() => rootEl}
         width={260}

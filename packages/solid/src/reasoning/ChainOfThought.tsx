@@ -44,6 +44,14 @@ export type ChainOfThoughtProps = {
   onOpenChange?: (open: boolean) => void;
   class?: string;
   onStepOpenChange?: (id: string, open: boolean) => void;
+  /** Extra classes for the heading trigger. */
+  headerClass?: string;
+  /** Extra classes for the step list panel. */
+  panelClass?: string;
+  /** Extra classes for every step list item. */
+  stepClass?: string;
+  /** Extra classes for every step body. */
+  stepBodyClass?: string;
 };
 
 const STATUS_LABEL: Record<ChainOfThoughtStepStatus, string> = {
@@ -101,7 +109,7 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
     >
       <button
         type="button"
-        class="ds-ring aui-cot__header"
+        class={`ds-ring aui-cot__header ${props.headerClass ?? ""}`}
         aria-expanded={(isOpen() ? "true" : "false")}
         aria-controls={panelId}
         onClick={toggle}
@@ -120,7 +128,7 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
       </button>
 
       <Show when={isOpen()}>
-        <div id={panelId} class="aui-cot__panel" role="region" aria-label={`${heading()} steps`}>
+        <div id={panelId} class={`aui-cot__panel ${props.panelClass ?? ""}`} role="region" aria-label={`${heading()} steps`}>
           <ol class="aui-cot__list">
             <For each={props.steps}>
               {(step, index) => {
@@ -128,14 +136,14 @@ export function ChainOfThought(props: ChainOfThoughtProps) {
                 const detailsId = `${base}-details-${index()}`;
                 const open = () => isStepOpen(step);
                 return (
-                  <li class="aui-cot__step" data-status={status()}>
+                  <li class={`aui-cot__step ${props.stepClass ?? ""}`} data-status={status()}>
                     <span class="aui-cot__rail">
                       <span class="aui-cot__marker" aria-hidden="true">
                         <StepIcon status={status()} />
                       </span>
                     </span>
 
-                    <div class="aui-cot__body">
+                    <div class={`aui-cot__body ${props.stepBodyClass ?? ""}`}>
                       <Show
                         when={step.details !== undefined}
                         fallback={

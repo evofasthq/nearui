@@ -33,7 +33,12 @@ export type ColorPickerPanelProps = Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
   "defaultValue" | "onChange" | "children"
 > &
-  ValueProps;
+  ValueProps & {
+    /** Extra classes for the inner panel (area, sliders, hex field, presets). */
+    panelClass?: string;
+    /** Extra classes added to every preset swatch. */
+    presetClass?: string;
+  };
 
 export type ColorPickerProps = Omit<
   Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">,
@@ -58,6 +63,14 @@ export type ColorPickerProps = Omit<
     align?: "start" | "end";
     /** Sends the hex with a form (a hidden input). */
     name?: string;
+    /** Extra classes for the trigger button. */
+    triggerClass?: string;
+    /** Extra classes for the inner panel inside the popup. */
+    panelClass?: string;
+    /** Extra classes for the popup card. */
+    popoverClass?: string;
+    /** Extra classes added to every preset swatch. */
+    presetClass?: string;
   };
 
 const FALLBACK = "#0190fe";
@@ -208,6 +221,8 @@ type PanelProps = {
   onChange: (value: string) => void;
   alpha?: boolean;
   presets?: ColorPreset[];
+  class?: string;
+  presetClass?: string;
 };
 
 function Panel(props: PanelProps) {
@@ -306,7 +321,7 @@ function Panel(props: PanelProps) {
 
   return (
     <div
-      class="ds-clp__panel"
+      class={`ds-clp__panel ${props.class ?? ""}`}
       style={{
         "--ui-clp-c": paint(rgb()),
         "--ui-clp-solid": paint({ ...rgb(), a: 1 }),
@@ -457,7 +472,7 @@ function Panel(props: PanelProps) {
                 ref={(el) => (presetEls[i()] = el)}
                 type="button"
                 role="radio"
-                class="ds-clp__preset"
+                class={`ds-clp__preset ${props.presetClass ?? ""}`}
                 aria-checked={i() === picked() ? "true" : "false"}
                 aria-label={p.label}
                 title={p.label}
@@ -504,7 +519,7 @@ function Panel(props: PanelProps) {
 export function ColorPickerPanel(props: ColorPickerPanelProps) {
   const { value, setValue } = useValue(props);
   const local = props;
-  const divProps = omit(props, "value", "defaultValue", "onValueChange", "alpha", "presets", "class", "ref");
+  const divProps = omit(props, "value", "defaultValue", "onValueChange", "alpha", "presets", "panelClass", "presetClass", "class", "ref");
   return (
     <div
       {...divProps}
@@ -514,7 +529,14 @@ export function ColorPickerPanel(props: ColorPickerPanelProps) {
       }}
       class={`ds-clp ds-clp--inline ${local.class ?? ""}`}
     >
-      <Panel value={value} onChange={setValue} alpha={props.alpha} presets={props.presets} />
+      <Panel
+        value={value}
+        onChange={setValue}
+        alpha={props.alpha}
+        presets={props.presets}
+        class={props.panelClass}
+        presetClass={props.presetClass}
+      />
     </div>
   );
 }
@@ -662,6 +684,10 @@ export function ColorPicker(props: ColorPickerProps) {
     "side",
     "align",
     "name",
+    "triggerClass",
+    "panelClass",
+    "popoverClass",
+    "presetClass",
     "class",
     "disabled",
     "onClick",
@@ -682,7 +708,7 @@ export function ColorPicker(props: ColorPickerProps) {
           if (typeof forwarded === "function") forwarded(el);
         }}
         type="button"
-        class="ds-clp__trigger"
+        class={`ds-clp__trigger ${local.triggerClass ?? ""}`}
         data-bare={props.showValue === false || undefined}
         disabled={local.disabled}
         aria-haspopup="dialog"
@@ -723,7 +749,7 @@ export function ColorPicker(props: ColorPickerProps) {
           <div
             ref={(el) => (cardEl = el)}
             id={`${uid}-card`}
-            class="ds-clp__pop"
+            class={`ds-clp__pop ${local.popoverClass ?? ""}`}
             role="dialog"
             aria-label={label()}
             data-side={cardPos().actualSide}
@@ -731,7 +757,14 @@ export function ColorPicker(props: ColorPickerProps) {
             data-ready={cardVisible() ? "true" : "false"}
             style={{ top: `${cardPos().top}px`, left: `${cardPos().left}px` }}
           >
-            <Panel value={value} onChange={setValue} alpha={props.alpha} presets={props.presets} />
+            <Panel
+              value={value}
+              onChange={setValue}
+              alpha={props.alpha}
+              presets={props.presets}
+              class={local.panelClass}
+              presetClass={local.presetClass}
+            />
           </div>
         </Portal>
       </Show>

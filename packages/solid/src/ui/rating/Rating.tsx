@@ -18,6 +18,10 @@ export type RatingProps = {
   readOnly?: boolean;
   disabled?: boolean;
   class?: string;
+  /** Extra classes added to every star button. */
+  starClass?: string;
+  /** Extra classes for the star icon. */
+  iconClass?: string;
 };
 
 export function Rating(props: RatingProps) {
@@ -118,11 +122,11 @@ export function Rating(props: RatingProps) {
             tabindex={tabIndex(index())}
             disabled={props.disabled}
             data-filled={star <= value() ? "true" : "false"}
-            class="ds-ring ds-rating__star"
+            class={`ds-ring ds-rating__star ${props.starClass ?? ""}`}
             onClick={() => emit(value() === star ? 0 : star)}
             onKeyDown={(event) => onKeyDown(event, index())}
           >
-            <Star class="ds-rating__icon" aria-hidden="true" />
+            <Star class={`ds-rating__icon ${props.iconClass ?? ""}`} aria-hidden="true" />
           </button>
         )}
       </For>

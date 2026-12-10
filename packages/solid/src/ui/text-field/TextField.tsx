@@ -5,17 +5,23 @@ export type TextFieldProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
   error?: string;
+  /** Extra classes for the wrapper that stacks label, input and message. */
+  rootClass?: string;
+  /** Extra classes for the visible label. */
+  labelClass?: string;
+  /** Extra classes for the hint/error message. */
+  messageClass?: string;
 };
 
 export function TextField(props: TextFieldProps) {
   const local = props;
-  const inputProps = omit(props, "label", "hint", "error", "class", "id", "required");
+  const inputProps = omit(props, "label", "hint", "error", "rootClass", "labelClass", "messageClass", "class", "id", "required");
   const id = local.id ?? `field-${local.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const messageId = `${id}-message`;
 
   return (
-    <div class="grid gap-1.5">
-      <label for={id} class="min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere]">
+    <div class={`grid gap-1.5 ${local.rootClass ?? ""}`}>
+      <label for={id} class={`min-w-0 text-base font-medium text-ink [overflow-wrap:anywhere] ${local.labelClass ?? ""}`}>
         {local.label}
         {local.required && <span class="text-danger"> *</span>}
       </label>
@@ -28,7 +34,7 @@ export function TextField(props: TextFieldProps) {
         class={`ds-ring-inside ds-inset h-9 w-full min-w-0 rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface px-3 text-base text-ink placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
       />
       {(local.error || local.hint) && (
-        <p id={messageId} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"}`}>
+        <p id={messageId} class={`ds-fade-in text-sm [overflow-wrap:anywhere] ${local.error ? "text-danger" : "text-muted"} ${local.messageClass ?? ""}`}>
           {local.error ?? local.hint}
         </p>
       )}

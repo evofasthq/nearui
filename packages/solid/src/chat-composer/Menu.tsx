@@ -20,6 +20,8 @@ export type MenuProps = {
   head?: JSX.Element;
   sections: ComposerMenuSection[];
   onSelect: (id: string) => void;
+  /** Extra classes for the menu surface. */
+  class?: string;
 };
 
 type Placement = {
@@ -263,7 +265,7 @@ export default function Menu(props: MenuProps) {
     >
       <div
         ref={(el) => (panelEl = el)}
-        class="ccc__menu-panel"
+        class={`ccc__menu-panel ${props.class ?? ""}`}
         role={props.role ?? "menu"}
         tabindex={-1}
         aria-label={props.label}

@@ -36,6 +36,8 @@ export type ConversationProps = {
   threshold?: number;
   /** Change this value to jump to the newest turn, e.g. after the reader sends a message. */
   followKey?: unknown;
+  /** Extra classes for the scrollable viewport (`role="log"`). */
+  viewportClass?: string;
 };
 
 export function Conversation(props: ConversationProps) {
@@ -165,7 +167,7 @@ export function Conversation(props: ConversationProps) {
       <div class={`cnv ${props.class ?? ""}`}>
         <div
           ref={(el) => (viewportEl = el)}
-          class="cnv__viewport"
+          class={`cnv__viewport ${props.viewportClass ?? ""}`}
           role="log"
           aria-label="Conversation"
           tabindex={0}

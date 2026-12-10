@@ -13,6 +13,14 @@ export type CheckboxProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "typ
   error?: JSX.Element;
   /** plain: the box and its text. card: a bordered row that is clickable as a whole; checked, it washes. */
   variant?: "plain" | "card";
+  /** Extra classes for the visual box. */
+  indicatorClass?: string;
+  /** Extra classes for the label text. */
+  labelClass?: string;
+  /** Extra classes for the description text. */
+  descriptionClass?: string;
+  /** Extra classes for the error message. */
+  errorClass?: string;
 };
 
 export function Checkbox(props: CheckboxProps) {
@@ -45,6 +53,10 @@ export function Checkbox(props: CheckboxProps) {
     "indeterminate",
     "error",
     "variant",
+    "indicatorClass",
+    "labelClass",
+    "descriptionClass",
+    "errorClass",
     "class",
     "disabled",
     "id",
@@ -82,7 +94,7 @@ export function Checkbox(props: CheckboxProps) {
             aria-describedby={describedBy()}
             data-indeterminate={local.indeterminate || undefined}
           />
-          <span class="ds-chk__box" aria-hidden="true">
+          <span class={`ds-chk__box ${local.indicatorClass ?? ""}`} aria-hidden="true">
             <svg class="ds-chk__mark" viewBox="0 0 16 16" width="16" height="16">
               <path class="ds-chk__tick" d="M4 8.5 6.75 11.25 12 5" pathLength={1} />
               <path class="ds-chk__dash" d="M4.5 8h7" pathLength={1} />
@@ -92,10 +104,10 @@ export function Checkbox(props: CheckboxProps) {
         <Show when={local.label != null || shownDescription()}>
           <span class="ds-chk__text">
             <Show when={local.label != null}>
-              <span class="ds-chk__label">{local.label}</span>
+              <span class={`ds-chk__label ${local.labelClass ?? ""}`}>{local.label}</span>
             </Show>
             <Show when={shownDescription()}>
-              <span class="ds-chk__desc" id={descId}>
+              <span class={`ds-chk__desc ${local.descriptionClass ?? ""}`} id={descId}>
                 {local.description}
               </span>
             </Show>
@@ -103,7 +115,7 @@ export function Checkbox(props: CheckboxProps) {
         </Show>
       </label>
       <Show when={showsError()}>
-        <p class="ds-chk__error" id={errorId} aria-live="polite">
+        <p class={`ds-chk__error ${local.errorClass ?? ""}`} id={errorId} aria-live="polite">
           {local.error}
         </p>
       </Show>
