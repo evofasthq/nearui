@@ -202,9 +202,7 @@ function npmView(spec, fields) {
     if (/\bE404\b|404 Not Found|No match found for version/.test(output)) return { found: false };
     throw new Error(`npm view ${spec} failed:\n${output.trim()}`);
   }
-  const start = stdout.search(/[[{]/);
-  if (start === -1) return { found: false };
-  const data = JSON.parse(stdout.slice(start));
+  const data = JSON.parse(stdout.trim());
   return { found: true, data: Array.isArray(data) ? data[0] : data };
 }
 
@@ -228,13 +226,13 @@ function sleep(ms) {
 }
 
 function assertPublished(pkg, version, distTag) {
-  for (let attempt = 1; attempt <= 5; attempt += 1) {
+  for (let attempt = 1; attempt <= 12; attempt += 1) {
     const result = npmView(`${pkg.name}@${version}`, ["version"]);
     if (result.found) {
       const tags = npmView(pkg.name, ["dist-tags"]).data ?? {};
       if (tags[distTag] === version) return;
     }
-    sleep(2000 * attempt);
+    sleep(10000);
   }
   fail(`${pkg.name}@${version} is not visible on npm with dist-tag "${distTag}" after publishing`);
 }
