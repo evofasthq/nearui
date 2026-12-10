@@ -1,0 +1,4 @@
+@import "@nearui/tokens/tokens.css";
+@import "@nearui/tokens/tailwind-theme.css";
+
+@source "./dist";

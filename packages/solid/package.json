@@ -1,12 +1,16 @@
 {
   "name": "@nearui/solid",
-  "version": "0.0.0-alpha.0",
+  "version": "0.0.0-alpha.1",
   "private": false,
   "type": "module",
   "description": "Solid 2.0 components for nearui: UI primitives and chat/AI components built on @nearui/tokens and @nearui/core.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "nearui": "./bin/nearui.js"
+  },
   "exports": {
+    "./styles.css": "./styles.css",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
@@ -57,7 +61,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "styles.css",
+    "bin"
   ],
   "sideEffects": [
     "**/*.css"
@@ -68,8 +74,8 @@
   },
   "dependencies": {
     "@lucide/solid": "1.89.0",
-    "@nearui/core": "*",
-    "@nearui/tokens": "*",
+    "@nearui/core": "0.0.0-alpha.1",
+    "@nearui/tokens": "0.0.0-alpha.1",
     "shiki": "^4.6.1"
   },
   "scripts": {

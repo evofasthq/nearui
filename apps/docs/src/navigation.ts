@@ -1,5 +1,6 @@
 import type { Component } from "solid-js";
 import Overview from "./pages/Overview";
+import Installation from "./pages/Installation";
 import Colors from "./pages/Colors";
 import Typography from "./pages/Typography";
 import Radius from "./pages/Radius";
@@ -20,7 +21,7 @@ import { TerminalDemo } from "./components/terminal/TerminalDemo";
 import { ContextMeterDemo } from "./components/context-meter/ContextMeterDemo";
 import { QuestionPanelDemo } from "./components/question-panel/QuestionPanelDemo";
 
-type DesignPageId = "overview" | "colors" | "typography" | "radius" | "shadows" | "spacing" | "motion" | "focus" | "layers";
+type DesignPageId = "overview" | "installation" | "colors" | "typography" | "radius" | "shadows" | "spacing" | "motion" | "focus" | "layers";
 type PageId = DesignPageId | PrimitiveId | "composer" | "conversation" | "message" | "code-block" | "tool-call" | "reasoning" | "snippet" | "terminal" | "context-meter" | "question-panel";
 type NavItem = { id: PageId; label: string; path: string; view: Component; code?: string };
 type NavGroup = { group: string; preview?: boolean; items: NavItem[] };
@@ -30,6 +31,7 @@ export const nav: NavGroup[] = [
     group: "Design system",
     items: [
       { id: "overview", label: "Overview", path: "/", view: Overview },
+      { id: "installation", label: "Installation", path: "/installation", view: Installation },
       { id: "colors", label: "Colors", path: "/design/colors", view: Colors },
       { id: "typography", label: "Typography", path: "/design/typography", view: Typography },
       { id: "radius", label: "Radius", path: "/design/radius", view: Radius },

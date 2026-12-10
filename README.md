@@ -24,7 +24,7 @@
 
 Semua nilai visual — warna, tipografi, radius, bayangan, spacing, motion — adalah **kontrak token** di [`src/design/tokens.css`](src/design/tokens.css). Komponen membaca token `--aui-*`, tidak pernah literal. Token yang sama dipetakan ke namespace Tailwind v4 di [`src/styles/app.css`](src/styles/app.css), sehingga utility seperti `bg-surface`, `text-muted`, `border-border`, dan `shadow-popover` memakai nilai token yang sama.
 
-> **Status:** repo masih berupa satu paket private (`package.json`): `vite build` menghasilkan situs dokumentasi/showcase, bukan bundle library, dan komponen dipakai dengan mengimpor dari source (`src/components/...`). Refactor monorepo untuk publikasi npm per framework direncanakan di [`docs/rfc/RFC-0001-monorepo-fase-0.md`](docs/rfc/RFC-0001-monorepo-fase-0.md) (Fase 0: ekstrak `@nearui/tokens` + `@nearui/core` + spec; paket sudah teruji via tarball lokal; publish npm menunggu kredensial/scope `@nearui` milik pemilik repo).
+> **Status:** `@nearui/tokens`, `@nearui/core`, dan `@nearui/solid` tersedia sebagai workspace lokal. Publikasi npm masih menunggu kredensial pemilik scope `@nearui`.
 
 ## Fitur utama
 
@@ -73,28 +73,42 @@ Tekan `Ctrl/⌘ + K` di mana saja untuk command palette pindah halaman.
 
 ## Penggunaan
 
-nearui saat ini dipakai dari source. Urutan setup minimal mengikuti demo di [`src/index.tsx`](src/index.tsx):
+Gunakan Solid 2 dan Tailwind CSS v4. Setelah paket dipublikasikan, instal `@nearui/solid`, `@solidjs/web`, `solid-js`, `tailwindcss`, dan integrasi Tailwind untuk bundler aplikasi. `@nearui/core` dan `@nearui/tokens` dapat diinstal langsung bila API-nya dipakai aplikasi.
 
-```tsx
-import { render } from "@solidjs/web";
-import "@fontsource-variable/geist";       // --aui-font
-import "@fontsource-variable/geist-mono";  // --aui-font-mono
-import "./styles/app.css";                 // Tailwind + mapping token (--aui-* → utility)
-import App from "./App";
+Di stylesheet aplikasi, impor Tailwind lalu entry CSS publik nearui:
 
-render(() => <App />, document.getElementById("root")!);
+```css
+@import "tailwindcss";
+@import "@nearui/solid/styles.css";
+@import "./theme.css"; /* opsional: override milik aplikasi */
 ```
 
-Catatan penting dari kontrak token ([`src/design/tokens.css`](src/design/tokens.css)):
+Entry nearui memuat token, mapping Tailwind, dan sumber class komponen. CSS per komponen dimuat oleh komponen. Aplikasi tetap menyediakan font untuk `--aui-font` dan `--aui-font-mono`.
 
-- Token font **sengaja tanpa fallback** — host app wajib menyediakan `--aui-font` dan `--aui-font-mono` (demo memenuhinya lewat Fontsource di atas).
-- Tema dipilih dengan `.dark` / `data-theme="dark"`; `color-scheme` dideklarasikan per subtree agar native control (range, select, checkbox) mengikuti tema lokal, bukan root halaman.
+Untuk membuat salinan template tema di direktori proyek, jalankan `npx nearui init`, lalu impor `./nearui-theme.css` setelah stylesheet nearui. Perintah tidak menimpa file yang sudah ada.
+
+Contoh `theme.css` milik aplikasi, diimpor setelah nearui:
+
+```css
+:root {
+  --aui-font: system-ui, sans-serif;
+  --aui-font-mono: ui-monospace, monospace;
+  --aui-primary: #155e75;
+  --aui-on-primary: #ffffff;
+}
+
+.dark, [data-theme="dark"] {
+  --aui-primary: #a5f3fc;
+  --aui-on-primary: #083344;
+}
+```
+
+Aktifkan tema gelap dengan `.dark` atau `data-theme="dark"`. Untuk titik awal lengkap, salin `@nearui/tokens/template.css` ke proyek dan impor setelah entry nearui; nilai yang tidak di-override mengikuti default package. Perubahan CSS internal komponen masih dapat mengubah tampilan meskipun semua token disalin.
 
 ### Contoh komponen
 
 ```tsx
-import { Button } from "./components/ui/button/Button";
-import { TextField } from "./components/ui/text-field/TextField";
+import { Button, TextField } from "@nearui/solid";
 
 <Button variant="primary" size="md" loading={saving()}>
   Simpan
@@ -111,7 +125,7 @@ import { TextField } from "./components/ui/text-field/TextField";
 - `Button`: `variant` (`primary | secondary | ghost | danger`), `size` (`sm | md | lg`), `loading` — saat loading, tombol nonaktif dan `aria-busy`.
 - `TextField`: `label` wajib; `hint`/`error` opsional (error mengeset `aria-invalid` + `aria-describedby`).
 
-Semua komponen menerima atribut HTML native lewat `JSX.*HTMLAttributes` masing-masing, dan dapat diimpor satu per satu atau sekaligus dari barrel `src/components/ui/index.ts`.
+Kemampuan meneruskan atribut native dan mengubah bagian internal berbeda menurut komponen; periksa props komponen yang digunakan.
 
 ## Komponen
 
@@ -214,23 +228,9 @@ npm run build   # build produksi
 
 Token baru cukup ditambahkan di `src/design/tokens.css` lalu dipetakan di blok `@theme` `src/styles/app.css` bila perlu utility baru. Komponen baru di `src/components/ui/<nama>/` didaftarkan di barrel `src/components/ui/index.ts`, ditambahkan ke `PrimitiveId` + `primitiveNav` di [`src/pages/Primitives.tsx`](src/pages/Primitives.tsx), dan dibuatkan preview + contoh kodenya di `src/pages/primitives/`.
 
-### Instalasi (setelah publish)
+### Versi dan kompatibilitas
 
-```bash
-npm install @nearui/tokens @nearui/core @nearui/solid
-```
-
-```css
-/* app.css kamu */
-@import "@nearui/tokens/tokens.css";
-@import "@nearui/tokens/tailwind-theme.css";
-```
-
-```tsx
-import { Button } from "@nearui/solid";
-```
-
-Publish pertama (`npm publish --access public --tag alpha` per paket di `packages/tokens`, `packages/core`, `packages/solid`) membutuhkan login npm dan kepemilikan scope `@nearui`; tarball lokalnya sudah terverifikasi bisa dipasang dan me-render komponen di proyek konsumen.
+Lockfile atau versi tepat mengendalikan kapan update dipasang. Perubahan nama atau nilai token merupakan breaking change untuk pengguna template; setelah versi stabil, perubahan tersebut memerlukan major version baru. Selama versi `0.x`/alpha, periksa changelog sebelum memperbarui karena kompatibilitas belum dijamin. Perubahan styling komponen juga harus dicatat karena dapat memengaruhi hasil render meskipun API TypeScript tetap sama.
 
 ## Lisensi
 

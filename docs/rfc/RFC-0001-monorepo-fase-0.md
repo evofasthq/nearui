@@ -136,6 +136,8 @@ Nama paket: `@nearui/tokens`, `@nearui/core`, `@nearui/solid`, lalu `@nearui/rea
 
 Build library dipisahkan dari build situs: situs docs tetap `vite build` biasa; package framework dibuild per package (ESM + types, CSS per komponen ikut terdistribusi) dan menggantungkan `@nearui/tokens` + `@nearui/core` sebagai dependency, bukan menyalin nilainya.
 
+Rilis dilakukan dari tag `v<versi>` lewat `.github/workflows/release.yml`; prosedur operasional, aturan tag/dist-tag, dan rollback ada di [`docs/release.md`](../release.md).
+
 | Fase | Isi | Gate selesai |
 | --- | --- | --- |
 | **0a** | Ekstrak `@nearui/tokens` (termasuk `tailwind-theme.css`, `theme.schema.json`, `template.css`) dan `@nearui/core`; docs mengimpor dari sana; spec untuk subset komponen chat/AI + primitif inti | `npm run check` hijau; docs tampil identik; tidak ada impor `solid-js` di core |

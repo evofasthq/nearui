@@ -1,6 +1,6 @@
 {
   "name": "@nearui/tokens",
-  "version": "0.0.0-alpha.0",
+  "version": "0.0.0-alpha.1",
   "private": false,
   "type": "module",
   "description": "Design tokens for nearui: --aui-* CSS custom properties (light/dark/visual styles), Tailwind v4 theme mapping, user template, and generated theme schema.",

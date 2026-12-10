@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@nearui/solid/styles.css";
+
+@layer base {
+  body {
+    background-color: var(--aui-page);
+    color: var(--aui-ink);
+    font-family: var(--aui-font);
+    font-size: var(--aui-text-base);
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
