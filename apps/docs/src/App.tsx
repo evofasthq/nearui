@@ -169,7 +169,7 @@ export default function App() {
             <span class="min-w-0 truncate text-sm text-ink sm:hidden">{current()?.label}</span>
           </div>
           <a
-            href="http://localhost:5174/"
+            href={import.meta.env.DEV ? "http://localhost:5174/" : "https://nearui-playground.evofast.net/"}
             target="_blank"
             rel="noreferrer"
             class="ds-ring shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-ink hover:bg-subtle"
