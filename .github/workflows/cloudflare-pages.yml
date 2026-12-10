@@ -1,0 +1,72 @@
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOCS_PROJECT: ${{ vars.CLOUDFLARE_PAGES_DOCS_PROJECT }}
+      PLAYGROUND_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PLAYGROUND_PROJECT }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Validate Pages project names
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in "$DOCS_PROJECT" "$PLAYGROUND_PROJECT"; do
+            if [[ ! "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+              echo '::error::Set both Cloudflare Pages project variables to valid project names.'
+              exit 1
+            fi
+          done
+          if [[ "$DOCS_PROJECT" == "$PLAYGROUND_PROJECT" ]]; then
+            echo '::error::Docs and playground must use different Pages projects.'
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build packages
+        run: npm run build -w @nearui/solid
+
+      - name: Build docs and playground
+        run: npm run build
+
+      - name: Deploy docs
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy apps/docs/dist --project-name=${{ vars.CLOUDFLARE_PAGES_DOCS_PROJECT }} --branch=main
+
+      - name: Deploy playground
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy apps/playground/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PLAYGROUND_PROJECT }} --branch=main

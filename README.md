@@ -224,6 +224,17 @@ npm run build   # build produksi
 
 Token baru ditambahkan di `packages/tokens/tokens.css`, dipetakan bila perlu di `packages/tokens/tailwind-theme.css`, lalu schema digenerasi dengan `npm run gen:schema`. Implementasi Solid berada di `packages/solid/src/`; dokumentasi dan preview berada di `apps/docs/src/`.
 
+### Deploy Cloudflare Pages
+
+Workflow `.github/workflows/cloudflare-pages.yml` membangun kedua situs dan menerbitkannya ke dua project Cloudflare Pages melalui Direct Upload pada push ke `main` atau `workflow_dispatch`. Buat dua project Pages dengan metode Direct Upload dan production branch `main`; project Git-integrated tidak dapat diubah ke Direct Upload.
+
+Di GitHub **Settings → Secrets and variables → Actions**, tambahkan:
+
+- Secrets `CLOUDFLARE_API_TOKEN` (izin account **Cloudflare Pages: Edit**) dan `CLOUDFLARE_ACCOUNT_ID`.
+- Variables `CLOUDFLARE_PAGES_DOCS_PROJECT` dan `CLOUDFLARE_PAGES_PLAYGROUND_PROJECT`, masing-masing nama project Pages yang berbeda.
+
+Workflow mengunggah `apps/docs/dist` dan `apps/playground/dist`. Jika deployment kedua gagal, deployment pertama tidak di-rollback; jalankan ulang workflow setelah memperbaiki penyebabnya. Pull request tidak menggunakan secret deployment dan tetap diperiksa oleh workflow CI.
+
 ### Versi dan kompatibilitas
 
 Lockfile atau versi tepat mengendalikan kapan update dipasang. Perubahan nama atau nilai token merupakan breaking change untuk pengguna template; setelah versi stabil, perubahan tersebut memerlukan major version baru. Selama versi `0.x`/alpha, periksa changelog sebelum memperbarui karena kompatibilitas belum dijamin. Perubahan styling komponen juga harus dicatat karena dapat memengaruhi hasil render meskipun API TypeScript tetap sama.
