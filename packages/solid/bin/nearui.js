@@ -4,10 +4,24 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+const args = process.argv.slice(2);
+if (args.length === 1 && (args[0] === "--help" || args[0] === "-h") ||
+    args.length === 2 && args[0] === "init" && (args[1] === "--help" || args[1] === "-h")) {
+  console.log(`Usage: nearui init [--output <file>] [--minimal]
+
+Create a theme file without overwriting an existing file.
+
+Options:
+  --output <file>  Choose the output path (default: nearui-theme.css).
+  --minimal        Create an empty override file, preserving built-in presets.
+  -h, --help       Show this help.`);
+  process.exit(0);
+}
+
 let options;
 try {
   const parsed = parseArgs({
-    args: process.argv.slice(2),
+    args,
     allowPositionals: true,
     options: { output: { type: "string" }, minimal: { type: "boolean" } },
   });
