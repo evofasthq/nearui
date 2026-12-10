@@ -196,7 +196,7 @@ function gitHead() {
 function npmView(spec, fields) {
   let stdout;
   try {
-    stdout = npmCapture(["view", spec, ...fields, "--json"]);
+    stdout = npmCapture(["view", spec, ...fields, "--json", "--prefer-online"]);
   } catch (error) {
     const output = `${error.stdout ?? ""}${error.stderr ?? ""}`;
     if (/\bE404\b|404 Not Found|No match found for version/.test(output)) return { found: false };
