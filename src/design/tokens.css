@@ -2,8 +2,10 @@
  * Design system tokens.
  *
  * Every value here is the contract for components: a component reads --aui-*,
- * never a literal. The theme is switched by `.dark` on <html> (or
- * data-theme="dark" on any wrapper).
+ * never a literal. Mode is switched by `.dark` on <html>; the visual style
+ * (classic | glass | neu | clay) by `[data-style]` on <html>. The two are
+ * orthogonal: every style ships a light and a dark token set below.
+ * data-theme as before (see below).
  *
  * Font tokens deliberately have no fallback: the host app must provide
  * --aui-font and --aui-font-mono (see src/index.tsx for the demo).
@@ -35,6 +37,11 @@
     --aui-subtle: rgba(0, 0, 0, 0.03);
     --aui-overlay: #ffffff;
     --aui-backdrop: rgba(0, 0, 0, 0.4);
+
+    /* page behind the cards; styles that tint surfaces (neu, clay, glass)
+       move the page instead, so raised surfaces stay readable */
+    --aui-page: var(--aui-surface);
+    --aui-blur: 0px;
 
     /* borders */
     --aui-border: rgba(0, 0, 0, 0.08);
@@ -156,6 +163,171 @@
     --aui-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12),
       0 12px 28px -10px rgba(0, 0, 0, 0.6);
     --aui-shadow-pressed: inset 0 1px 2px rgba(255, 255, 255, 0.14);
+  }
+
+  /*
+   * Visual styles, switched by [data-style] on <html>. Classic is the base
+   * token set above; the blocks below only override what the style changes.
+   * Light first, then its `.dark` variant. Style is page-wide by design:
+   * a subtree pinning data-style inside another style is not supported.
+   */
+  /* Frosted glass: one disciplined blue-slate family, not a rainbow. Light
+     sits over a cool pale page with desaturated blue/slate washes; dark
+     deepens the same family. Surface alpha is tuned so text stays on a
+     near-opaque tint while edges still frost. */
+  :root[data-style="glass"] {
+    --aui-ink: #232a35;
+    --aui-muted: #46536a;
+    --aui-placeholder: rgba(70, 83, 106, 0.78);
+    --aui-page: #d7e0ec;
+    --aui-surface: rgba(238, 242, 248, 0.66);
+    --aui-overlay: rgba(240, 244, 250, 0.82);
+    --aui-subtle: rgba(255, 255, 255, 0.42);
+    --aui-backdrop: rgba(72, 90, 120, 0.4);
+    --aui-border: rgba(255, 255, 255, 0.7);
+    --aui-border-strong: rgba(122, 142, 172, 0.5);
+    --aui-control-border: rgba(92, 110, 140, 0.62);
+    --aui-primary: #485263;
+    --aui-on-primary: #f0f2f6;
+    --aui-blur: 20px;
+    --aui-radius-sm: 8px;
+    --aui-radius: 12px;
+    --aui-radius-lg: 16px;
+    --aui-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 0 0 0.5px rgba(255, 255, 255, 0.5), 0 10px 26px -10px rgba(72, 90, 120, 0.38);
+    --aui-shadow-popover: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 0 0 0.5px rgba(255, 255, 255, 0.55), 0 22px 48px -14px rgba(62, 80, 110, 0.46);
+    --aui-shadow-pressed: inset 0 1px 3px rgba(92, 110, 140, 0.28);
+  }
+
+  :root[data-style="glass"].dark {
+    --aui-ink: #eef1f7;
+    --aui-muted: #b6c2d6;
+    --aui-placeholder: rgba(182, 194, 214, 0.68);
+    --aui-page: #10151f;
+    --aui-surface: rgba(56, 67, 85, 0.52);
+    --aui-overlay: rgba(52, 62, 80, 0.78);
+    --aui-subtle: rgba(255, 255, 255, 0.1);
+    --aui-backdrop: rgba(6, 9, 15, 0.6);
+    --aui-border: rgba(255, 255, 255, 0.22);
+    --aui-border-strong: rgba(255, 255, 255, 0.36);
+    --aui-control-border: rgba(255, 255, 255, 0.52);
+    --aui-primary: #c7d2e4;
+    --aui-on-primary: #242b39;
+    --aui-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 10px 26px -10px rgba(0, 0, 0, 0.58);
+    --aui-shadow-popover: inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 22px 48px -14px rgba(0, 0, 0, 0.68);
+    --aui-shadow-pressed: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Neumorphism: everything shares one tone; separation is the paired
+     light/dark shadow. A faint hairline ring keeps neighbouring raised
+     pieces from melting into each other, and inputs (elements with
+     .ds-inset below) go concave so fields read as pressed into the page. */
+  :root[data-style="neu"] {
+    --aui-ink: #363c47;
+    --aui-muted: #525a6b;
+    --aui-placeholder: rgba(82, 90, 107, 0.8);
+    --aui-page: #e3e8f0;
+    --aui-surface: #e3e8f0;
+    --aui-overlay: #e3e8f0;
+    --aui-subtle: #d8dfea;
+    --aui-backdrop: rgba(70, 80, 98, 0.45);
+    --aui-border: #dde3ec;
+    --aui-border-strong: #c9d2df;
+    --aui-control-border: #b6c1d2;
+    --aui-primary: #454c5c;
+    --aui-on-primary: #eef0f4;
+    --aui-radius-sm: 8px;
+    --aui-radius: 12px;
+    --aui-radius-lg: 20px;
+    --aui-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.55),
+      -7px -7px 14px rgba(255, 255, 255, 0.95),
+      7px 7px 14px rgba(150, 164, 186, 0.6);
+    --aui-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.6),
+      -12px -12px 26px rgba(255, 255, 255, 1),
+      12px 12px 26px rgba(150, 164, 186, 0.65);
+    --aui-shadow-pressed: inset 5px 5px 10px rgba(150, 164, 186, 0.6),
+      inset -5px -5px 10px rgba(255, 255, 255, 0.95);
+  }
+
+  :root[data-style="neu"].dark {
+    --aui-ink: #e8ecf3;
+    --aui-muted: #a5b0c2;
+    --aui-placeholder: rgba(165, 176, 194, 0.72);
+    --aui-page: #242a32;
+    --aui-surface: #262c35;
+    --aui-overlay: #2a303a;
+    --aui-subtle: rgba(255, 255, 255, 0.06);
+    --aui-backdrop: rgba(5, 8, 12, 0.62);
+    --aui-border: #2e3540;
+    --aui-border-strong: #39424f;
+    --aui-control-border: #525d6e;
+    --aui-primary: #98a3b8;
+    --aui-on-primary: #1d232c;
+    --aui-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.5),
+      -7px -7px 14px rgba(255, 255, 255, 0.11),
+      8px 8px 16px rgba(0, 0, 0, 0.68);
+    --aui-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.55),
+      -11px -11px 24px rgba(255, 255, 255, 0.12),
+      13px 13px 28px rgba(0, 0, 0, 0.72);
+    --aui-shadow-pressed: inset 5px 5px 11px rgba(0, 0, 0, 0.62),
+      inset -5px -5px 11px rgba(255, 255, 255, 0.11);
+  }
+
+  /* Claymorphism: puffy near-white slabs on a pastel page, big radii, soft
+     inner light on the top and inner shade at the bottom. The violet
+     primary is the one deliberate accent; buttons stay solid, cards plain. */
+  :root[data-style="clay"] {
+    --aui-ink: #2f274d;
+    --aui-muted: #5f5878;
+    --aui-placeholder: rgba(95, 88, 120, 0.8);
+    --aui-page: #d9cdf5;
+    --aui-surface: #f2ecff;
+    --aui-overlay: #f2ecff;
+    --aui-subtle: rgba(88, 72, 150, 0.08);
+    --aui-backdrop: rgba(76, 64, 120, 0.45);
+    --aui-border: rgba(150, 132, 210, 0.28);
+    --aui-border-strong: rgba(140, 120, 205, 0.42);
+    --aui-control-border: rgba(110, 92, 180, 0.55);
+    --aui-primary: #6d5bd0;
+    --aui-on-primary: #ffffff;
+    --aui-radius-sm: 12px;
+    --aui-radius: 18px;
+    --aui-radius-lg: 28px;
+    --aui-shadow-card: inset 0 3px 4px rgba(255, 255, 255, 0.95),
+      inset 0 -5px 8px rgba(150, 132, 210, 0.22),
+      0 14px 28px -10px rgba(108, 92, 175, 0.45), 0 3px 8px rgba(108, 92, 175, 0.18);
+    --aui-shadow-popover: inset 0 3px 4px rgba(255, 255, 255, 0.95),
+      inset 0 -5px 8px rgba(150, 132, 210, 0.22),
+      0 26px 52px -14px rgba(108, 92, 175, 0.5), 0 5px 12px rgba(108, 92, 175, 0.2);
+    --aui-shadow-pressed: inset 0 4px 9px rgba(130, 112, 195, 0.4),
+      inset 0 -2px 5px rgba(255, 255, 255, 0.55);
+  }
+
+  :root[data-style="clay"].dark {
+    --aui-ink: #eceaf6;
+    --aui-muted: #a39ec2;
+    --aui-placeholder: rgba(163, 158, 194, 0.7);
+    --aui-page: #221d33;
+    --aui-surface: #2c2740;
+    --aui-overlay: #332d4a;
+    --aui-subtle: rgba(255, 255, 255, 0.08);
+    --aui-backdrop: rgba(0, 0, 0, 0.62);
+    --aui-border: rgba(180, 165, 230, 0.2);
+    --aui-border-strong: rgba(180, 165, 230, 0.32);
+    --aui-control-border: rgba(195, 180, 240, 0.5);
+    --aui-primary: #8a7bd8;
+    --aui-on-primary: #ffffff;
+    --aui-shadow-card: inset 0 3px 4px rgba(255, 255, 255, 0.16),
+      inset 0 -5px 8px rgba(0, 0, 0, 0.35),
+      0 14px 28px -10px rgba(0, 0, 0, 0.65), 0 3px 8px rgba(0, 0, 0, 0.35);
+    --aui-shadow-popover: inset 0 3px 4px rgba(255, 255, 255, 0.16),
+      inset 0 -5px 8px rgba(0, 0, 0, 0.35),
+      0 26px 52px -14px rgba(0, 0, 0, 0.75), 0 5px 12px rgba(0, 0, 0, 0.4);
+    --aui-shadow-pressed: inset 0 4px 9px rgba(0, 0, 0, 0.5),
+      inset 0 -2px 5px rgba(255, 255, 255, 0.1);
   }
 
   @media (pointer: coarse) {
@@ -361,6 +533,21 @@
       translate: 0 0;
     }
   }
+}
+
+/* Glass surfaces (header, sidebar, overlay panels) pick up the blur only in
+   the glass style, so classic/neu/clay pay no backdrop-filter cost. */
+[data-style="glass"] .ds-glass {
+  -webkit-backdrop-filter: blur(var(--aui-blur)) saturate(1.7) brightness(1.06);
+  backdrop-filter: blur(var(--aui-blur)) saturate(1.7) brightness(1.06);
+}
+
+/* Concave fields for neu/clay: inputs sit pressed into the surface instead
+   of raised like buttons. Unlayered like .ds-pressed so it wins over the
+   shadow-card utility fields also carry. */
+[data-style="neu"] .ds-inset,
+[data-style="clay"] .ds-inset {
+  box-shadow: var(--aui-shadow-pressed);
 }
 
 /* Pressed/active inset: ink-based so it stays visible in both modes.

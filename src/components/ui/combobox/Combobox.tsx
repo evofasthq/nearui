@@ -166,7 +166,7 @@ export function Combobox(props: ComboboxProps) {
           disabled={props.disabled}
           placeholder={props.placeholder}
           value={query()}
-          class="ds-ring-inside h-9 w-full min-w-0 rounded-md border border-control-border bg-surface px-3 pr-8 text-base text-ink shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] placeholder:text-placeholder focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-border-strong"
+          class="ds-ring-inside ds-inset h-9 w-full min-w-0 rounded-md border border-control-border bg-surface px-3 pr-8 text-base text-ink shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] placeholder:text-placeholder focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-border-strong"
           onInput={(event) => {
             setQuery(event.currentTarget.value);
             setOpen(true);

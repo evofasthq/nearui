@@ -17,7 +17,7 @@ export function InputGroup(props: InputGroupProps) {
 
   return (
     <div
-      class={`flex h-9 min-w-0 items-stretch overflow-hidden rounded-md border border-control-border bg-surface shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus-within:border-focus hover:border-border-strong has-[:disabled]:opacity-50 ${local.class ?? ""}`}
+      class={`ds-inset flex h-9 min-w-0 items-stretch overflow-hidden rounded-md border border-control-border bg-surface shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus-within:border-focus hover:border-border-strong has-[:disabled]:opacity-50 ${local.class ?? ""}`}
     >
       <Show when={local.start}>
         <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap border-r border-border bg-subtle px-2.5 text-sm text-muted">

@@ -3,6 +3,7 @@ import { dynamicComponent } from "@solidjs/web";
 import { Moon, Search, Sun } from "@lucide/solid";
 import { PreviewCodeProvider } from "./components/docs/Doc";
 import { BrandMark } from "./components/app-shell/BrandMark";
+import { StyleSwitcher, useUiStyle } from "./components/app-shell/StyleSwitcher";
 import { Breadcrumb, type Crumb } from "./components/ui/breadcrumb/Breadcrumb";
 import { Command, type CommandItem } from "./components/ui/command/Command";
 import { Dialog } from "./components/ui/dialog/Dialog";
@@ -23,16 +24,9 @@ function readRoute() {
 
 export default function App() {
   const [route, setRoute] = createSignal(readRoute());
-  const [dark, setDark] = createSignal(true);
+  const { style, setStyle, dark, setDark } = useUiStyle();
   const [paletteOpen, setPaletteOpen] = createSignal(false);
   const [searchTrigger, setSearchTrigger] = createSignal<HTMLButtonElement | undefined>(undefined);
-
-  createEffect(
-    () => dark(),
-    (value) => {
-      document.documentElement.classList.toggle("dark", value);
-    },
-  );
 
   createEffect(
     () => undefined,
@@ -158,7 +152,7 @@ export default function App() {
   );
 
   return (
-    <div class="flex min-h-dvh flex-col bg-surface text-ink md:flex-row">
+    <div class="flex min-h-dvh flex-col bg-page text-ink md:flex-row">
       <Sidebar
         class="shrink-0 md:sticky md:top-0 md:h-dvh"
         label="Sections"
@@ -169,7 +163,7 @@ export default function App() {
       />
 
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-10 flex min-h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-6">
+        <header class="ds-glass sticky top-0 z-10 flex min-h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-6">
           <div class="flex min-w-0 flex-1 items-center gap-3">
             <Breadcrumb items={crumbs()} class="hidden min-w-0 sm:block" />
             <span class="min-w-0 truncate text-sm text-ink sm:hidden">{current()?.label}</span>
@@ -181,6 +175,7 @@ export default function App() {
             </IconButton>
           </div>
           <Separator vertical class="hidden md:inline-block" />
+          <StyleSwitcher value={style()} onChange={(next) => setStyle(next)} />
           <Tooltip label={dark() ? "Switch to light" : "Switch to dark"} align="end">
             <IconButton
               label={dark() ? "Switch to light" : "Switch to dark"}

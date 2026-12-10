@@ -178,9 +178,9 @@ export function Sidebar(props: SidebarProps) {
         onPointerMove={onAsidePointerMove}
         onPointerUp={onAsidePointerUp}
         onPointerCancel={onAsidePointerUp}
-        class={`flex h-full w-64 shrink-0 flex-col border-r border-border bg-surface transition-[width,transform] duration-[var(--aui-duration-standard)] ease-[var(--aui-ease)] motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[min(17rem,85vw)] max-md:touch-pan-y max-md:shadow-popover ${
+        class={`ds-glass flex h-full w-64 shrink-0 flex-col border-r border-border bg-surface transition-[width,transform] duration-[var(--aui-duration-standard)] ease-[var(--aui-ease)] motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[min(17rem,85vw)] max-md:touch-pan-y max-md:shadow-popover ${
           mobileOpen() ? "max-md:[transform:translateX(0)]" : "max-md:[transform:translateX(-100%)]"
-        } ${railCollapsed() ? "md:w-16" : "md:w-60"}`}
+        } ${railCollapsed() ? "md:w-16" : "md:w-60"}`} 
       >
         <div
           class={`flex h-14 shrink-0 items-center border-b border-border px-1.5 ${
@@ -250,7 +250,7 @@ export function Sidebar(props: SidebarProps) {
                             `ds-ring relative flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-base transition-colors duration-[var(--aui-duration-instant)] [overflow-wrap:anywhere] ${
                               railCollapsed() ? "justify-center px-0" : ""
                             } ${
-                              isCurrent() ? "bg-subtle font-medium text-ink" : "text-muted hover:bg-subtle hover:text-ink"
+                              isCurrent() ? "ds-inset bg-subtle font-medium text-ink" : "text-muted hover:bg-subtle hover:text-ink"
                             } ${item.disabled ? "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted" : ""}`;
                           const content = (
                             <>

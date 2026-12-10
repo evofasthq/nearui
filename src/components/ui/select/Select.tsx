@@ -27,7 +27,7 @@ export function Select(props: SelectProps) {
           required={local.required}
           aria-invalid={(local.error) ? "true" : undefined}
           aria-describedby={local.error || local.hint ? messageId : undefined}
-          class={`ds-ring-inside h-9 w-full cursor-pointer appearance-none rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
+          class={`ds-ring-inside ds-inset h-9 w-full cursor-pointer appearance-none rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] focus:border-focus ${local.error ? "border-danger" : "border-control-border hover:border-border-strong"} bg-surface pl-3 pr-8 text-base text-ink disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
         />
         <ChevronDown
           size={12}

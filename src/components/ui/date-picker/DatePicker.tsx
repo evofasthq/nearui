@@ -120,7 +120,7 @@ export function DatePicker(props: DatePickerProps) {
           aria-haspopup="dialog"
           aria-expanded={(open() ? "true" : "false")}
           aria-controls={open() ? panelId : undefined}
-          class={`ds-ring ds-press flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink shadow-card select-none hover:border-border-strong hover:bg-subtle focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
+          class={`ds-ring ds-press ds-inset flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 text-left text-base text-ink shadow-card select-none hover:border-border-strong hover:bg-subtle focus:border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
             selected() ? "pr-9" : ""
           }`}
           onClick={() => setOpen(!open())}

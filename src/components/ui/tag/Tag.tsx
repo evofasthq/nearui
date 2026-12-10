@@ -60,7 +60,7 @@ export function TagInput(props: TagInputProps) {
   return (
     <div class={`grid gap-1.5 ${props.class ?? ""}`}>
       <label for={id} class="text-base font-medium text-ink">{props.label}</label>
-      <div class="ds-ring-inside flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
+      <div class="ds-ring-inside ds-inset flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-control-border bg-surface px-2 py-1 shadow-card transition-[border-color,box-shadow] duration-[var(--aui-duration-instant)] focus-within:border-focus hover:border-border-strong">
         <For each={props.values}>
           {(value) => <Tag tone="neutral" removeLabel={`Remove ${value}`} onRemove={() => props.onRemove(value)}>{value}</Tag>}
         </For>

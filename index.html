@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>nearui</title>
+    <script>
+      try {
+        var style = localStorage.getItem("nearui-style") || "classic";
+        if (["classic", "glass", "neu", "clay"].indexOf(style) === -1) style = "classic";
+        document.documentElement.dataset.style = style;
+        var dark = localStorage.getItem("nearui-dark");
+        if (dark === "1" || (dark === null && style !== "neu" && style !== "clay")) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

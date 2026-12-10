@@ -68,6 +68,12 @@
   transition: box-shadow var(--aui-duration-quick) var(--aui-ease);
 }
 
+/* Concave trigger in neu/clay, matching .ds-inset on the other fields. */
+[data-style="neu"] .ds-clp__trigger,
+[data-style="clay"] .ds-clp__trigger {
+  box-shadow: var(--aui-shadow-pressed);
+}
+
 .ds-clp[data-size="sm"] .ds-clp__trigger {
   padding: 0 10px 0 6px;
 }
