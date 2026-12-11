@@ -307,7 +307,7 @@ export default function App() {
 
           <Card title="Export preview" description="template.css generated from the current overrides.">
             <pre class="max-h-80 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-subtle p-3 font-mono text-xs leading-5 text-ink">{exportTemplate()}</pre>
-            <a class="mt-3 inline-block text-sm text-info underline" href="http://localhost:5173/" target="_blank" rel="noreferrer">Open the docs site</a>
+            <a class="mt-3 inline-block text-sm text-info underline" href={import.meta.env.DEV ? "http://localhost:5173/" : "https://nearui.evofast.net/"} target="_blank" rel="noreferrer">Open the docs site</a>
           </Card>
         </div>
       </main>
