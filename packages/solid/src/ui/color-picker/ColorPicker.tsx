@@ -454,7 +454,7 @@ function Panel(props: PanelProps) {
               if (COMPLETE.test(t.trim())) commit(t);
             }}
             onBlur={() => {
-              if (draft() != null) commit(draft()!);
+              if (draft() != null && !commit(draft()!)) return setBad(true);
               setDraft(null);
               setBad(false);
             }}
