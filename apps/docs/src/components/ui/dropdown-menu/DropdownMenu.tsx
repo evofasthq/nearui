@@ -1,6 +1,8 @@
 import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Check, ChevronDown } from "@lucide/solid";
+import { createOverlayLayer } from "../overlay-layer";
+import { focusTabStop } from "../menu-focus";
 
 export type MenuItem = {
   label: string;
@@ -26,7 +28,14 @@ export function DropdownMenu(props: DropdownMenuProps) {
   const [open, setOpen] = createSignal(false);
   const [activeIndex, setActiveIndex] = createSignal(-1);
   let trigger: HTMLButtonElement | undefined;
-  let panel: HTMLDivElement | undefined;
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+
+  const layer = createOverlayLayer({
+    active: open,
+    panel: panelEl,
+    origin: () => trigger,
+    escape: () => open() && panelEl()?.contains(document.activeElement) === true,
+  });
 
   const entries = () =>
     props.groups.flatMap((group) => group.items.map((item) => item));
@@ -42,9 +51,9 @@ export function DropdownMenu(props: DropdownMenuProps) {
   const [panelOffset, setPanelOffset] = createSignal(0);
 
   const placePanel = () => {
-    if (!trigger || !panel) return;
+    if (!trigger || !panelEl()) return;
     const triggerRect = trigger.getBoundingClientRect();
-    const panelRect = panel.getBoundingClientRect();
+    const panelRect = panelEl()!.getBoundingClientRect();
     const align = triggerRect.left + panelRect.width > window.innerWidth - 8 ? "end" : "start";
     setPanelAlign(align);
     const fitsBelow = triggerRect.bottom + 4 + panelRect.height <= window.innerHeight - 8;
@@ -78,9 +87,10 @@ export function DropdownMenu(props: DropdownMenuProps) {
     (isOpen) => {
       if (!isOpen) return;
       const onPointerDown = (event: PointerEvent) => {
-        if (panel && !panel.contains(event.target as Node) && event.target !== trigger && !trigger?.contains(event.target as Node)) {
-          close(false);
-        }
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (trigger?.contains(target) || layer.contains(target)) return;
+        close(false);
       };
       document.addEventListener("pointerdown", onPointerDown);
       return () => document.removeEventListener("pointerdown", onPointerDown);
@@ -95,7 +105,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
     const next = ((position % list.length) + list.length) % list.length;
     const entry = list[next];
     setActiveIndex(entry.index);
-    panel?.querySelector<HTMLButtonElement>(`[data-menu-index="${entry.index}"]`)?.focus();
+    panelEl()?.querySelector<HTMLButtonElement>(`[data-menu-index="${entry.index}"]`)?.focus();
   };
 
   createEffect(
@@ -128,7 +138,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
 
       <Show when={open()}>
         <div
-          ref={panel}
+          ref={setPanelEl}
           id={`${id}-menu`}
           role="menu"
           aria-label={props.label}
@@ -140,6 +150,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
               .filter((entry) => !entry.item.disabled);
             const current = list.findIndex((entry) => entry.index === activeIndex());
             if (event.key === "Escape") {
+              if (!layer.ownsEscape()) return;
               event.preventDefault();
               close();
             } else if (event.key === "ArrowDown") {
@@ -155,7 +166,10 @@ export function DropdownMenu(props: DropdownMenuProps) {
               event.preventDefault();
               focusItem(list.length - 1);
             } else if (event.key === "Tab") {
+              event.preventDefault();
+              const moved = focusTabStop(trigger, panelEl(), event.shiftKey);
               close(false);
+              if (!moved) trigger?.focus();
             }
           }}
         >

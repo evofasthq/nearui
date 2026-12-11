@@ -2,7 +2,8 @@ import { createEffect, createSignal } from "solid-js";
 
 type Layer = {
   panel: () => HTMLElement | undefined;
-  parent: Layer | undefined;
+  /** Element the layer was opened from; its DOM position decides the parent. */
+  origin: () => Element | null | undefined;
   /** The layer handles Escape right now; an outer layer must leave Escape alone. */
   escape: () => boolean;
   /** Modal layers own the Tab trap while they are the topmost open modal. */
@@ -12,21 +13,65 @@ type Layer = {
 /** Every portaled overlay currently open, in open order. */
 const layers: Layer[] = [];
 const [version, setVersion] = createSignal(0);
+const listeners = new Set<() => void>();
 
 function changed() {
   setVersion((value) => value + 1);
+  for (const listener of listeners) listener();
 }
 
-function isDescendant(candidate: Layer, layer: Layer): boolean {
-  for (let node = candidate.parent; node; node = node.parent) {
-    if (node === layer) return true;
+/**
+ * Runs after every overlay open, close, or re-mount. Consumers that keep
+ * document state in sync with the open overlays (the modal inert background)
+ * re-evaluate on it instead of snapshotting the layer list.
+ */
+export function onOverlayLayerChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * The layer a panel was opened from, resolved from the DOM on every read
+ * rather than once at registration. A panel that mounts before the panel it
+ * was opened from, or a card portaled from a popover that registered later,
+ * still lands under the right ancestor: nesting follows where the origin sits,
+ * not the order the layers happened to register in.
+ */
+function parentOf(layer: Layer): Layer | undefined {
+  const origin = layer.origin();
+  if (!origin) return undefined;
+  for (let index = layers.length - 1; index >= 0; index--) {
+    const candidate = layers[index];
+    if (candidate === layer) continue;
+    if (candidate.panel()?.contains(origin)) return candidate;
+  }
+  return undefined;
+}
+
+function inside(layer: Layer, target: Node, seen: Set<Layer>): boolean {
+  if (layer.panel()?.contains(target)) return true;
+  for (const candidate of layers) {
+    if (seen.has(candidate) || parentOf(candidate) !== layer) continue;
+    seen.add(candidate);
+    if (inside(candidate, target, seen)) return true;
   }
   return false;
 }
 
-function inside(layer: Layer, target: Node): boolean {
-  if (layer.panel()?.contains(target)) return true;
-  return layers.some((candidate) => candidate.parent === layer && inside(candidate, target));
+/** Every layer opened from inside `layer`, at any depth. */
+function descendants(layer: Layer): Layer[] {
+  const found: Layer[] = [];
+  const seen = new Set<Layer>([layer]);
+  const walk = (node: Layer) => {
+    for (const candidate of layers) {
+      if (seen.has(candidate) || parentOf(candidate) !== node) continue;
+      seen.add(candidate);
+      found.push(candidate);
+      walk(candidate);
+    }
+  };
+  walk(layer);
+  return found;
 }
 
 function topEscapeLayer(): Layer | undefined {
@@ -53,7 +98,8 @@ function topModalLayer(): Layer | undefined {
  * popover, color card, or focused tooltip close before the dialog holding it.
  *
  * Tab belongs to the topmost modal layer, which traps focus across its own
- * panel and every panel portaled from inside it.
+ * panel and every panel portaled from inside it, including panels mounted
+ * after the modal opened.
  */
 export function createOverlayLayer(options: {
   active: () => boolean;
@@ -77,25 +123,15 @@ export function createOverlayLayer(options: {
   let layer: Layer | undefined;
 
   createEffect(
-    () => (options.active() ? { panel: options.panel(), origin: options.origin?.() } : null),
-    (entry) => {
-      const panel = entry?.panel;
+    () => (options.active() ? options.panel() : undefined),
+    (panel) => {
       if (!panel) {
         layer = undefined;
         return;
       }
-      let parent: Layer | undefined;
-      if (entry.origin) {
-        for (let index = layers.length - 1; index >= 0; index--) {
-          if (layers[index].panel()?.contains(entry.origin)) {
-            parent = layers[index];
-            break;
-          }
-        }
-      }
       const own: Layer = {
-        panel: () => panel,
-        parent,
+        panel: () => options.panel(),
+        origin: () => options.origin?.(),
         escape: typeof options.escape === "function" ? options.escape : () => options.escape !== false,
         modal: Boolean(options.modal),
       };
@@ -112,7 +148,7 @@ export function createOverlayLayer(options: {
   );
 
   return {
-    contains: (target) => (layer ? inside(layer, target) : false),
+    contains: (target) => (layer ? inside(layer, target, new Set([layer])) : false),
     ownsEscape: () => Boolean(layer) && topEscapeLayer() === layer,
     topModal: () => Boolean(layer) && topModalLayer() === layer,
     panels: () => {
@@ -121,8 +157,7 @@ export function createOverlayLayer(options: {
       const result: HTMLElement[] = [];
       const own = layer.panel();
       if (own) result.push(own);
-      for (const candidate of layers) {
-        if (!isDescendant(candidate, layer)) continue;
+      for (const candidate of descendants(layer)) {
         const panel = candidate.panel();
         if (panel && !result.includes(panel)) result.push(panel);
       }

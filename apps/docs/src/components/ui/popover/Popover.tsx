@@ -202,10 +202,11 @@ export function Popover(props: PopoverProps) {
     if (!isOpen) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || props.closeOnEscape === false) return;
+      if (event.key !== "Escape" || event.defaultPrevented || props.closeOnEscape === false) return;
       // Escape belongs to the newest open overlay: a nested popover above this
-      // one closes first, and a dialog below leaves Escape alone while this
-      // popover owns it.
+      // one closes first, a nested overlay that is not a registry layer (a menu
+      // inside the panel) consumes Escape with preventDefault() first, and a
+      // dialog below leaves Escape alone while this popover owns it.
       if (!layer.ownsEscape()) return;
       event.preventDefault();
       close(true);
@@ -229,14 +230,16 @@ export function Popover(props: PopoverProps) {
 
     const onViewportChange = () => updatePosition(triggerEl(), panelEl());
 
-    document.addEventListener("keydown", onKeyDown);
+    // Window, not document: a nested overlay that is not a registry layer
+    // (a menu inside the panel) consumes Escape before this one sees it.
+    window.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("focusin", onFocusIn, true);
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", onViewportChange, true);
 
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("focusin", onFocusIn, true);
       window.removeEventListener("resize", onViewportChange);

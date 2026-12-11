@@ -32,8 +32,16 @@ Only the topmost open modal owns Escape and Tab: a modal that opened later
 handles both, and the one underneath leaves them alone. Overlays opened from
 inside a panel are part of that modal: a portaled popover or tooltip owns
 Escape first (it closes and the modal stays open), and a focused control that
-consumed Escape with `preventDefault()` also keeps the modal open. Escape
+consumed Escape with `preventDefault()` also keeps the modal open. That
+includes overlays outside the overlay registry — menus, comboboxes, and
+similar panels opened inside the modal — whose own Escape handler consumes
+the key and returns focus to its trigger, leaving the modal open. Escape
 still does nothing in an alert dialog except being consumed.
+
+Exemption follows the open overlays, not just the layers mounted when the
+modal opened: a portaled child mounted afterwards is exempt as soon as its
+layer registers, and a marked element that leaves the document while the
+modal is open has its attributes restored at once.
 
 While a modal is open, the document outside its backdrop container is
 `inert` and `aria-hidden="true"`; the panel, its backdrop container, and every

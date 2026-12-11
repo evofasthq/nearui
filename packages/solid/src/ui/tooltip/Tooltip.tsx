@@ -81,7 +81,10 @@ export function Tooltip(props: TooltipProps) {
 
   onCleanup(cancelTimers);
 
-  const control = () => rootEl?.querySelector<HTMLElement>(FOCUSABLE);
+  // The first focusable descendant, or the trigger wrapper itself when the
+  // trigger holds no control: the wrapper gets tabindex="-1" (see below) so
+  // focus can return to it when the panel itself had focus.
+  const control = () => rootEl?.querySelector<HTMLElement>(FOCUSABLE) ?? triggerEl();
 
   /** Closes without the close delay and returns focus to the trigger's control. */
   const dismiss = () => {
@@ -174,10 +177,12 @@ export function Tooltip(props: TooltipProps) {
         event.preventDefault();
         dismiss();
       };
+      // Window, not document: a nested overlay that is not a registry layer
+      // (a menu inside the panel) consumes Escape before this one sees it.
       window.addEventListener("resize", onViewportChange);
       window.addEventListener("scroll", onViewportChange, true);
       document.addEventListener("pointerdown", onPointerDown, true);
-      document.addEventListener("keydown", onKeyDown);
+      window.addEventListener("keydown", onKeyDown);
 
       const observer = new ResizeObserver(updatePosition);
       const panel = panelEl();
@@ -189,25 +194,31 @@ export function Tooltip(props: TooltipProps) {
         window.removeEventListener("resize", onViewportChange);
         window.removeEventListener("scroll", onViewportChange, true);
         document.removeEventListener("pointerdown", onPointerDown, true);
-        document.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keydown", onKeyDown);
         observer.disconnect();
       };
     },
   );
 
   // Keep an existing description (hint, error message) and add the tooltip
-  // to it; restore the trigger's own value when the tooltip goes away.
+  // to it; restore the trigger's own value when the tooltip goes away. A
+  // trigger with no focusable descendant keeps its tab position on the wrapper
+  // (tabindex -1, restored on cleanup) so Escape dismissal can return focus.
   createEffect(
     () => undefined,
     () => {
-      const target = control();
+      const wrapper = triggerEl();
+      const target = wrapper?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper;
       if (!target) return;
       const previous = target.getAttribute("aria-describedby");
       const tokens = previous ? previous.split(/\s+/).filter(Boolean) : [];
       if (!tokens.includes(id)) target.setAttribute("aria-describedby", [...tokens, id].join(" "));
+      const addedTabIndex = target === wrapper && target.getAttribute("tabindex") === null;
+      if (addedTabIndex) target.setAttribute("tabindex", "-1");
       return () => {
         if (previous === null) target.removeAttribute("aria-describedby");
         else target.setAttribute("aria-describedby", previous);
+        if (addedTabIndex) target.removeAttribute("tabindex");
       };
     },
   );

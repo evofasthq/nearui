@@ -1,6 +1,8 @@
 import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChevronRight } from "@lucide/solid";
+import { createOverlayLayer } from "../overlay-layer";
+import { focusTabStop } from "../menu-focus";
 
 export type MenubarSubmenuItem = {
   label: string;
@@ -35,6 +37,34 @@ export function Menubar(props: MenubarProps) {
   const [menuOffset, setMenuOffset] = createSignal(0);
   let root: HTMLDivElement | undefined;
   const topButtons: (HTMLButtonElement | undefined)[] = [];
+  const [menuPanelEl, setMenuPanelEl] = createSignal<HTMLDivElement>();
+  const [submenuPanelEl, setSubmenuPanelEl] = createSignal<HTMLDivElement>();
+
+  const layer = createOverlayLayer({
+    active: () => openMenu() !== null,
+    panel: menuPanelEl,
+    origin: () => topButtons[openMenu() ?? -1],
+    escape: () =>
+      openMenu() !== null &&
+      (root?.contains(document.activeElement) === true || menuPanelEl()?.contains(document.activeElement) === true),
+  });
+
+  const submenuLayer = createOverlayLayer({
+    active: () => openMenu() !== null && submenu() !== null,
+    panel: submenuPanelEl,
+    origin: () => {
+      const menuIndex = openMenu();
+      const itemIndex = submenu();
+      if (menuIndex === null || itemIndex === null) return undefined;
+      return root?.querySelector<HTMLElement>(
+        `[data-menubar-menu="${menuIndex}"][data-menubar-item="${itemIndex}"]`,
+      );
+    },
+    escape: () =>
+      submenu() !== null &&
+      (submenuPanelEl()?.contains(document.activeElement) === true ||
+        menuPanelEl()?.contains(document.activeElement) === true),
+  });
 
   const closeAll = (restoreFocus = true) => {
     const open = openMenu();
@@ -163,11 +193,15 @@ export function Menubar(props: MenubarProps) {
                   event.preventDefault();
                   openMenuAt(menuIndex(), true);
                 } else if (event.key === "Escape" && openMenu() !== null) {
+                  if (!layer.ownsEscape()) return;
                   event.preventDefault();
                   closeAll();
                 } else if (event.key === "Tab" && openMenu() !== null) {
                   event.preventDefault();
-                  closeAll();
+                  const open = openMenu();
+                  const moved = focusTabStop(topButtons[open ?? -1], menuPanelEl(), event.shiftKey);
+                  closeAll(false);
+                  if (!moved && open !== null) topButtons[open]?.focus();
                 }
               }}
             >
@@ -176,6 +210,7 @@ export function Menubar(props: MenubarProps) {
 
             <Show when={openMenu() === menuIndex()}>
               <div
+                ref={setMenuPanelEl}
                 id={`${id}-menu-${menuIndex()}`}
                 role="menu"
                 aria-label={`${menu.label} menu`}
@@ -190,11 +225,14 @@ export function Menubar(props: MenubarProps) {
                   const item = Number.isInteger(itemIndex) ? props.menus[menuIndex()].items[itemIndex] : undefined;
 
                   if (event.key === "Escape") {
+                    if (!layer.ownsEscape()) return;
                     event.preventDefault();
                     closeAll();
                   } else if (event.key === "Tab") {
                     event.preventDefault();
-                    closeAll();
+                    const moved = focusTabStop(topButtons[menuIndex()], menuPanelEl(), event.shiftKey);
+                    closeAll(false);
+                    if (!moved) topButtons[menuIndex()]?.focus();
                   } else if (event.key === "ArrowDown") {
                     event.preventDefault();
                     setSubmenu(null);
@@ -275,6 +313,7 @@ export function Menubar(props: MenubarProps) {
 
                       <Show when={item.items?.length && submenu() === itemIndex()}>
                         <div
+                          ref={setSubmenuPanelEl}
                           id={`${id}-submenu-${menuIndex()}-${itemIndex()}`}
                           role="menu"
                           aria-label={item.label}
@@ -296,6 +335,7 @@ export function Menubar(props: MenubarProps) {
                             const list = submenuButtons(menuIndex(), itemIndex());
                             const current = list.findIndex((button) => button === document.activeElement);
                             if (event.key === "Escape") {
+                              if (!submenuLayer.ownsEscape()) return;
                               event.preventDefault();
                               setSubmenu(null);
                               queueMicrotask(() =>
@@ -307,7 +347,9 @@ export function Menubar(props: MenubarProps) {
                               );
                             } else if (event.key === "Tab") {
                               event.preventDefault();
-                              closeAll();
+                              const moved = focusTabStop(topButtons[menuIndex()], menuPanelEl(), event.shiftKey);
+                              closeAll(false);
+                              if (!moved) topButtons[menuIndex()]?.focus();
                             } else if (event.key === "ArrowDown") {
                               event.preventDefault();
                               focusSubmenuItem(menuIndex(), itemIndex(), current + 1);

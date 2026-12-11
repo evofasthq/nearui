@@ -2,6 +2,8 @@ import { createEffect, createSignal, createUniqueId, For, onCleanup, Show } from
 import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
 import { createPortalTheme } from "../theme-scope";
+import { createOverlayLayer } from "../overlay-layer";
+import { focusTabStop } from "../menu-focus";
 
 export type ContextMenuItem = {
   label: string;
@@ -33,7 +35,16 @@ export function ContextMenu(props: ContextMenuProps) {
   const [open, setOpen] = createSignal(false);
   const [position, setPosition] = createSignal({ x: 0, y: 0 });
   let root: HTMLDivElement | undefined;
-  let panel: HTMLDivElement | undefined;
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+
+  const layer = createOverlayLayer({
+    active: open,
+    panel: panelEl,
+    origin: () => root,
+    escape: () =>
+      open() &&
+      (root?.contains(document.activeElement) === true || panelEl()?.contains(document.activeElement) === true),
+  });
   const buttons: (HTMLButtonElement | undefined)[] = [];
   const theme = createPortalTheme(() => root, open);
 
@@ -83,9 +94,9 @@ export function ContextMenu(props: ContextMenuProps) {
     if (!isOpen) return;
 
     queueMicrotask(() => {
-      if (!panel) return;
+      if (!panelEl()) return;
       const margin = 8;
-      const rect = panel.getBoundingClientRect();
+      const rect = panelEl()!.getBoundingClientRect();
       const current = position();
       let x = Math.max(margin, current.x);
       let y = Math.max(margin, current.y);
@@ -96,7 +107,7 @@ export function ContextMenu(props: ContextMenuProps) {
     });
 
     const onScrollOrResize = (event?: Event) => {
-      if (event?.type === "scroll" && panel?.contains(event.target as Node)) return;
+      if (event?.type === "scroll" && panelEl()?.contains(event.target as Node)) return;
       close();
     };
     window.addEventListener("scroll", onScrollOrResize, true);
@@ -145,6 +156,7 @@ export function ContextMenu(props: ContextMenuProps) {
           event.preventDefault();
           openFromKeyboard();
         } else if (event.key === "Escape" && open()) {
+          if (!layer.ownsEscape()) return;
           event.preventDefault();
           close();
         }
@@ -164,7 +176,7 @@ export function ContextMenu(props: ContextMenuProps) {
             onContextMenu={(event) => event.preventDefault()}
           />
           <div
-            ref={panel}
+            ref={setPanelEl}
             id={`${id}-menu`}
             role="menu"
             aria-label={props.label ?? "Context menu"}
@@ -176,10 +188,14 @@ export function ContextMenu(props: ContextMenuProps) {
               const list = enabledIndices();
               const current = list.findIndex((entry) => buttons[entry.index] === document.activeElement);
               if (event.key === "Escape") {
+                if (!layer.ownsEscape()) return;
                 event.preventDefault();
                 close();
               } else if (event.key === "Tab") {
+                event.preventDefault();
+                const moved = focusTabStop(root, panelEl(), event.shiftKey);
                 close(false);
+                if (!moved) root?.focus();
               } else if (event.key === "ArrowDown") {
                 event.preventDefault();
                 focusItem(current + 1);

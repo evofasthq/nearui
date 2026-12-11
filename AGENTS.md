@@ -28,6 +28,14 @@ Package boundaries (one-way: `tokens`/`core` → framework packages; never rever
 - **Specs in `docs/specs/` are the source of truth when implementations diverge.** Change behavior in the spec first, then each framework package. Demo fixtures currently live with their demos; share them when ports or tests require it.
 - **Publishing is npm, scope `@nearui`** (`@nearui/tokens`, `@nearui/core`, `@nearui/solid`; framework ports are planned). Library build is separate from the docs site build. Changing or removing a token name/value is a breaking change for `template.css` users. The RFC fixes React as the second framework and prioritizes chat/AI components and core primitives; Astro integration is a separate roadmap item, not an existing package.
 
+## Responsive dan aksesibilitas komponen
+
+- Setiap komponen baru atau perubahan komponen harus dirancang dan diperiksa untuk layar sempit, menengah, dan lebar; konten harus reflow tanpa overflow halaman atau kontrol terpotong. Uji juga teks panjang dan zoom 200% bila relevan.
+- Interaksi harus dapat digunakan dengan keyboard, sentuh, dan teknologi bantu: gunakan elemen semantik, nama dan label yang jelas, state ARIA yang sesuai, urutan fokus logis, serta indikator fokus yang terlihat. Jangan mengandalkan hover atau warna saja.
+- Sediakan target sentuh yang memadai, dukung `prefers-reduced-motion`, dan periksa kontras teks, batas kontrol, serta fokus pada tema dan state yang didukung.
+- Untuk overlay, pastikan fokus terisolasi dan kembali ke pemicu, Escape hanya menutup lapisan teratas, dan konten di belakang modal tidak interaktif. Gunakan primitive headless sesuai batas package di atas.
+- Sebelum menyelesaikan perubahan, verifikasi perilaku komponen yang terkena di browser pada viewport dan state yang relevan, termasuk keyboard dan sentuh; jalankan pengujian terkait yang tersedia. Catat batas verifikasi, termasuk bila screen reader atau perangkat fisik belum diuji.
+
 ## Solid 2.0
 
 This project uses Solid 2.0 (`solid-js` 2.x with `@solidjs/web`). Components run once;

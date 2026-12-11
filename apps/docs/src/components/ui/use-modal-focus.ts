@@ -1,5 +1,5 @@
 import { createEffect } from "solid-js";
-import { createOverlayLayer } from "./overlay-layer";
+import { createOverlayLayer, onOverlayLayerChange } from "./overlay-layer";
 
 const FOCUSABLE =
   'a[href]:not([aria-disabled="true"]),button:not([disabled]):not([aria-disabled="true"]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]):not([disabled])';
@@ -66,34 +66,66 @@ function unmark(element: Element) {
  * Panels portaled from overlays opened inside the modal are exempt. Marks are
  * reference counted and every attribute is restored to its own previous value,
  * so stacked modals unwind in any order without exposing the page.
+ *
+ * The exemption follows the open overlays, not just the layers registered when
+ * the modal opened: a panel portaled from inside the modal afterwards is
+ * dropped from the marks as soon as its layer registers, so it never stays
+ * inert; an element that leaves the document while marked is unmarked and
+ * restored at once, so nothing remains inert outside the modal once removed.
+ * Late-marked siblings are only swept in once (at open), so a panel still
+ * registering is never caught by a later sweep as it mounts.
  */
 function inertBackground(container: HTMLElement, panels: () => HTMLElement[]): () => void {
   const doc = container.ownerDocument;
   if (!container.isConnected || !doc.body) return () => {};
 
-  const exempt = new Set<Element>();
-  for (const candidate of panels()) {
-    for (let node: Element | null = candidate; node; node = node.parentElement) exempt.add(node);
-  }
+  /** Elements this modal has marked, so it only ever drops its own marks. */
+  const owned = new Set<Element>();
+  const watched = new Set<Element>();
 
-  const marked: Element[] = [];
-  const markOnce = (element: Element) => {
-    if (exempt.has(element)) return;
-    mark(element);
-    marked.push(element);
+  const exemptSet = () => {
+    const set = new Set<Element>();
+    for (const panel of panels()) {
+      for (let node: Element | null = panel; node; node = node.parentElement) set.add(node);
+    }
+    return set;
   };
 
-  for (let child: Element = container; child.parentElement; ) {
-    const parent = child.parentElement;
-    for (const sibling of Array.from(parent.children)) {
-      if (sibling !== child) markOnce(sibling);
+  const sync = (markNew: boolean) => {
+    const exempt = exemptSet();
+
+    for (const element of owned) {
+      if (exempt.has(element) || !element.isConnected) {
+        owned.delete(element);
+        unmark(element);
+      }
     }
-    if (parent === doc.body || parent === doc.documentElement) break;
-    child = parent;
-  }
+    if (!markNew) return;
+
+    for (let child: Element = container; child.parentElement; ) {
+      const parent = child.parentElement;
+      if (parent !== doc.body && parent !== doc.documentElement) watched.add(parent);
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling === child || exempt.has(sibling) || owned.has(sibling)) continue;
+        mark(sibling);
+        owned.add(sibling);
+      }
+      if (parent === doc.body || parent === doc.documentElement) break;
+      child = parent;
+    }
+  };
+
+  sync(true);
+
+  const observer = new MutationObserver(() => sync(false));
+  for (const element of watched) observer.observe(element, { childList: true });
+  const stop = onOverlayLayerChange(() => sync(false));
 
   return () => {
-    for (const element of marked) unmark(element);
+    observer.disconnect();
+    stop();
+    for (const element of owned) unmark(element);
+    owned.clear();
   };
 }
 
@@ -108,6 +140,12 @@ function inertBackground(container: HTMLElement, panels: () => HTMLElement[]): (
  * closes before its dialog does), and Tab is trapped by the topmost modal.
  * A control that consumes Escape with `preventDefault()` keeps the modal open
  * too, which is how a nested overlay dismisses itself first.
+ *
+ * Escape and Tab are handled on `window`: a key event reaches `window` after
+ * every `document` and panel handler, so a nested overlay that is not a
+ * registry layer at all (a menu opened inside the panel, a nav submenu) gets
+ * to consume Escape with `preventDefault()` before the modal decides, and a
+ * click or focus escaped to the page is still caught by the trap.
  *
  * The tab stop is resolved on every Tab press across the panel and every
  * overlay portaled from it, so controls added, removed, or disabled while the
@@ -131,10 +169,27 @@ export function useModalFocus(options: ModalFocusOptions) {
 
       const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
+      const moveFocusIn = (): boolean => {
+        if (!options.open()) return true;
+        const panels = layer.panels();
+        const active = document.activeElement;
+        // Already inside the modal (a nested overlay's own focus, or this
+        // effect re-running while open): leave it alone.
+        if (active instanceof HTMLElement && (container.contains(active) || panels.some((panel) => panel.contains(active)))) {
+          return true;
+        }
+        const preferred = options.initialFocus?.();
+        const target =
+          preferred?.isConnected ? preferred : (focusables(panels)[0] ?? options.panel());
+        if (!target?.isConnected) return false;
+        target.focus();
+        return true;
+      };
+
+      // The focusable set can still be settling (dynamically mounted content):
+      // retry once on the next frame before accepting that focus stays put.
       queueMicrotask(() => {
-        if (!options.open()) return;
-        const target = options.initialFocus?.() ?? focusables(layer.panels())[0] ?? options.panel();
-        if (target?.isConnected) target.focus();
+        if (!moveFocusIn()) requestAnimationFrame(() => moveFocusIn());
       });
 
       const restoreBackground = inertBackground(container, layer.panels);
@@ -173,9 +228,9 @@ export function useModalFocus(options: ModalFocusOptions) {
         }
       };
 
-      document.addEventListener("keydown", onKeyDown);
+      window.addEventListener("keydown", onKeyDown);
       return () => {
-        document.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keydown", onKeyDown);
         restoreBackground();
         // Re-running while still open (the panel ref settled after the first
         // flush) must not pull focus back out of the modal.

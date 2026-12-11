@@ -1,5 +1,6 @@
 import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
+import { createOverlayLayer } from "../overlay-layer";
 
 export type NavigationMenuLink = {
   label: string;
@@ -35,6 +36,16 @@ export function NavigationMenu(props: NavigationMenuProps) {
   const [openIndex, setOpenIndex] = createSignal<number | null>(null);
   let nav: HTMLElement | undefined;
   const disclosureButtons: (HTMLButtonElement | undefined)[] = [];
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
+
+  const layer = createOverlayLayer({
+    active: () => openIndex() !== null,
+    panel: panelEl,
+    origin: () => disclosureButtons[openIndex() ?? -1],
+    escape: () =>
+      openIndex() !== null &&
+      (nav?.contains(document.activeElement) === true || panelEl()?.contains(document.activeElement) === true),
+  });
 
   const close = (restoreFocus = false) => {
     const index = openIndex();
@@ -61,6 +72,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (!layer.ownsEscape()) return;
         event.preventDefault();
         close(true);
       }
@@ -112,6 +124,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
                         event.preventDefault();
                         openAt(index(), true);
                       } else if (event.key === "Escape" && openIndex() === index()) {
+                        if (!layer.ownsEscape()) return;
                         event.preventDefault();
                         close(true);
                       }
@@ -124,6 +137,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
 
               <Show when={item.items?.length && openIndex() === index()}>
                 <div
+                  ref={setPanelEl}
                   id={`${id}-panel-${index()}`}
                   class={`ds-enter ds-enter-bottom z-20 mt-1 w-full max-w-[calc(100vw_-_2rem)] rounded-md border border-border bg-surface p-1 shadow-popover sm:absolute sm:top-full sm:w-64 ${
                     index() === props.items.length - 1 ? "sm:right-0" : "sm:left-0"
