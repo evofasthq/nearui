@@ -62,14 +62,14 @@ npm run check     # type-check: tsc --noEmit
 
 Perintah dev, check, dan build dari root membangun `@nearui/core` dan `@nearui/tokens` terlebih dahulu. Untuk membangun keduanya secara terpisah, jalankan `npm run build:shared`; `npm pack` masing-masing paket juga menjalankan build melalui `prepack`.
 
-Setelah `npm run dev`, dokumentasi berjalan di URL lokal Vite (default `http://localhost:5173`). Navigasi memakai hash routing:
+Setelah `npm run dev`, dokumentasi berjalan di URL lokal Vite (default `http://localhost:5173`). Navigasi memakai path `/docs`; server deployment harus mengarahkan permintaan path tersebut ke `index.html` agar tautan langsung dan refresh berfungsi.
 
 | Rute | Isi |
 | --- | --- |
-| `#/` | Overview design system |
-| `#/design/colors`, `#/design/typography`, `#/design/radius`, `#/design/shadows`, `#/design/spacing`, `#/design/motion`, `#/design/focus`, `#/design/layers` | Halaman token per kategori |
-| `#/components/<id>` | Preview primitif, misalnya `#/components/button` |
-| `#/composer`, `#/conversation`, `#/message`, `#/code-block`, `#/tool-call`, `#/reasoning`, `#/snippet`, `#/terminal`, `#/context-meter`, `#/question-panel` | Demo komponen chat/AI |
+| `/docs/` | Overview design system |
+| `/docs/design/colors`, `/docs/design/typography`, `/docs/design/radius`, `/docs/design/shadows`, `/docs/design/spacing`, `/docs/design/motion`, `/docs/design/focus`, `/docs/design/layers` | Halaman token per kategori |
+| `/docs/components/<id>` | Preview primitif, misalnya `/docs/components/button` |
+| `/docs/composer`, `/docs/conversation`, `/docs/message`, `/docs/code-block`, `/docs/tool-call`, `/docs/reasoning`, `/docs/snippet`, `/docs/terminal`, `/docs/context-meter`, `/docs/question-panel` | Demo komponen chat/AI |
 
 Tekan `Ctrl/⌘ + K` di mana saja untuk command palette pindah halaman.
 
@@ -159,11 +159,11 @@ Nilai token berada di [`packages/tokens/tokens.css`](packages/tokens/tokens.css)
 
 | Namespace token | Contoh utility | Halaman dokumentasi |
 | --- | --- | --- |
-| Warna teks, permukaan, border, aksi, status, palette data | `text-ink`, `bg-surface`, `border-border`, `bg-primary text-on-primary`, `text-danger-soft` | `#/design/colors` |
-| Tipografi | `text-xs` … `text-3xl`, `font-sans`, `font-mono` | `#/design/typography` |
-| Radius | `rounded-sm`, `rounded-md`, `rounded-lg` | `#/design/radius` |
-| Bayangan | `shadow-card`, `shadow-popover` | `#/design/shadows` |
-| Spacing, motion (`--aui-ease`, `--aui-spring`), fokus (`--aui-focus`), lapisan (z-index) | — | `#/design/spacing`, `#/design/motion`, `#/design/focus`, `#/design/layers` |
+| Warna teks, permukaan, border, aksi, status, palette data | `text-ink`, `bg-surface`, `border-border`, `bg-primary text-on-primary`, `text-danger-soft` | `/docs/design/colors` |
+| Tipografi | `text-xs` … `text-3xl`, `font-sans`, `font-mono` | `/docs/design/typography` |
+| Radius | `rounded-sm`, `rounded-md`, `rounded-lg` | `/docs/design/radius` |
+| Bayangan | `shadow-card`, `shadow-popover` | `/docs/design/shadows` |
+| Spacing, motion (`--aui-ease`, `--aui-spring`), fokus (`--aui-focus`), lapisan (z-index) | — | `/docs/design/spacing`, `/docs/design/motion`, `/docs/design/focus`, `/docs/design/layers` |
 
 Gunakan `var(--aui-*)` untuk membaca token. Metadata dan schema ada di [`packages/tokens/`](packages/tokens/).
 

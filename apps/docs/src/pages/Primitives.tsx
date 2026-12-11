@@ -700,7 +700,7 @@ const [view, setView] = createSignal("list");
 
 <Breadcrumb
   items={[
-    { label: "Components", href: "#/components/button" },
+    { label: "Components", href: "/docs/components/button" },
     { label: "Button" },
   ]}
 />`,
@@ -922,7 +922,7 @@ const [page, setPage] = createSignal(1);
         view: MarkerPreview,
         code: `import { Marker } from "@nearui/solid/ui";
 
-<Marker label="Source 1: Design tokens" href="#/design/colors">1</Marker>`,
+<Marker label="Source 1: Design tokens" href="/docs/design/colors">1</Marker>`,
       },
       {
         id: "trace",
@@ -1156,7 +1156,7 @@ import { IconButton, Tooltip } from "@nearui/solid/ui";
 
 <NavigationMenu
   label="Sections"
-  items={[{ label: "Components", href: "#/components/button", current: true }]}
+  items={[{ label: "Components", href: "/docs/components/button", current: true }]}
 />`,
       },
       {

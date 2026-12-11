@@ -65,7 +65,7 @@ function PrimitiveRow(props: { id: string; label: string }) {
   return (
     <li>
       <a
-        href={`#/components/${props.id}`}
+        href={`/docs/components/${props.id}`}
         class="ds-ring group flex items-center justify-between gap-3 px-4 py-3 text-base text-ink transition-colors duration-(--aui-duration-instant) hover:bg-subtle"
       >
         <span>{props.label}</span>
@@ -87,7 +87,7 @@ export default function Overview() {
     >
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <TokenCard
-          href="#/design/colors"
+          href="/docs/design/colors"
           label="Colors"
           count={colorGroups.reduce((total, group) => total + group.tokens.length, 0)}
         >
@@ -103,14 +103,14 @@ export default function Overview() {
           </span>
         </TokenCard>
 
-        <TokenCard href="#/design/typography" label="Typography" count={typeScale.length}>
+        <TokenCard href="/docs/design/typography" label="Typography" count={typeScale.length}>
           <span class="flex items-end gap-3">
             <span class="text-2xl leading-none font-semibold text-ink">Aa</span>
             <span class="text-sm leading-none text-muted">Aa</span>
           </span>
         </TokenCard>
 
-        <TokenCard href="#/design/radius" label="Radius" count={radii.length}>
+        <TokenCard href="/docs/design/radius" label="Radius" count={radii.length}>
           <span class="space-y-1.5">
             <For each={radii}>
               {(radius) => (
@@ -123,7 +123,7 @@ export default function Overview() {
           </span>
         </TokenCard>
 
-        <TokenCard href="#/design/shadows" label="Shadows" count={shadows.length}>
+        <TokenCard href="/docs/design/shadows" label="Shadows" count={shadows.length}>
           <span class="flex items-center gap-3 rounded-md bg-subtle px-4 py-3">
             <For each={shadows}>
               {(shadow) => (
@@ -136,7 +136,7 @@ export default function Overview() {
           </span>
         </TokenCard>
 
-        <TokenCard href="#/design/spacing" label="Spacing" count={spacingSteps.length}>
+        <TokenCard href="/docs/design/spacing" label="Spacing" count={spacingSteps.length}>
           <span class="flex h-8 items-end gap-1.5">
             <For each={spacingSteps}>
               {(step) => <span class="h-full bg-ink" style={{ width: step.value }} />}
@@ -144,7 +144,7 @@ export default function Overview() {
           </span>
         </TokenCard>
 
-        <TokenCard href="#/design/motion" label="Motion" count={durations.length}>
+        <TokenCard href="/docs/design/motion" label="Motion" count={durations.length}>
           <svg viewBox="0 0 64 36" class="h-9 w-20 text-ink" fill="none" aria-hidden="true">
             <path
               d="M4 32 C 18 32, 24 4, 60 4"
@@ -155,7 +155,7 @@ export default function Overview() {
           </svg>
         </TokenCard>
 
-        <TokenCard href="#/design/focus" label="Focus" count={focusRules.length}>
+        <TokenCard href="/docs/design/focus" label="Focus" count={focusRules.length}>
           <span
             class="flex h-8 w-24 items-center rounded-md border border-border-strong bg-surface px-2"
             style={{ outline: "2px solid var(--aui-focus)", "outline-offset": "2px" }}
@@ -164,7 +164,7 @@ export default function Overview() {
           </span>
         </TokenCard>
 
-        <TokenCard href="#/design/layers" label="Layers" count={layers.length}>
+        <TokenCard href="/docs/design/layers" label="Layers" count={layers.length}>
           <span class="w-24 space-y-1.5">
             <For each={layers.slice(0, 3)}>
               {(layer, index) => (
@@ -182,7 +182,7 @@ export default function Overview() {
 
       <Section title="Make it yours">
         <a
-          href="#/design/colors"
+          href="/docs/design/colors"
           class="ds-ring group flex items-center gap-3 rounded-lg px-4 py-4 text-white transition-opacity duration-(--aui-duration-instant) hover:opacity-90"
           style={{
             background:

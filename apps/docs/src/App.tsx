@@ -18,8 +18,10 @@ import { componentDocs } from "./pages/primitives/componentDocs";
 import { allItems, nav } from "./navigation";
 
 function readRoute() {
-  const raw = window.location.hash.replace(/^#/, "");
-  return raw.startsWith("/") ? raw : "/";
+  const { pathname, hash } = window.location;
+  if ((pathname === "/" || pathname === "/docs" || pathname === "/docs/") && hash.startsWith("#/")) return hash.slice(1);
+  if (pathname === "/" || pathname === "/docs" || pathname === "/docs/") return "/";
+  return pathname.startsWith("/docs/") ? pathname.slice(5) : pathname;
 }
 
 export default function App() {
@@ -31,9 +33,12 @@ export default function App() {
   createEffect(
     () => undefined,
     () => {
-      const onHashChange = () => setRoute(readRoute());
-      window.addEventListener("hashchange", onHashChange);
-      return () => window.removeEventListener("hashchange", onHashChange);
+      if (window.location.pathname === "/" || window.location.pathname === "/docs" || window.location.hash.startsWith("#/")) {
+        window.history.replaceState(null, "", `/docs${readRoute()}${window.location.search}`);
+      }
+      const onPopState = () => setRoute(readRoute());
+      window.addEventListener("popstate", onPopState);
+      return () => window.removeEventListener("popstate", onPopState);
     },
   );
 
@@ -47,7 +52,7 @@ export default function App() {
     () => current(),
     (item) => {
       if (!item) {
-        window.history.replaceState(null, "", "#/");
+        window.history.replaceState(null, "", "/docs/");
         setRoute("/");
         return;
       }
@@ -60,7 +65,8 @@ export default function App() {
     if (route() === path) {
       window.scrollTo(0, 0);
     } else {
-      window.location.hash = path;
+      window.history.pushState(null, "", `/docs${path}`);
+      setRoute(path);
     }
   };
 
@@ -95,8 +101,7 @@ export default function App() {
     items: group.items.map((item) => ({
       id: item.id,
       label: item.label,
-      href: `#${item.path}`,
-      onSelect: () => go(item.path),
+      href: `/docs${item.path}`,
     })),
   }));
 
@@ -120,7 +125,7 @@ export default function App() {
     const group = currentGroup();
     if (!item || !group) return [];
     return group.items.length > 1
-      ? [{ label: group.group, href: `#${group.items[0].path}` }, { label: item.label }]
+      ? [{ label: group.group, href: `/docs${group.items[0].path}` }, { label: item.label }]
       : [{ label: item.label }];
   });
 
