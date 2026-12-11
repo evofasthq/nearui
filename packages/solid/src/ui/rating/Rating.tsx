@@ -56,7 +56,7 @@ export function Rating(props: RatingProps) {
         event.preventDefault();
         const next = Math.min(max(), current + 1);
         emit(next);
-        focusStar(next - 1);
+        queueMicrotask(() => focusStar(value() > 0 ? value() - 1 : 0));
         break;
       }
       case "ArrowLeft":
@@ -64,33 +64,33 @@ export function Rating(props: RatingProps) {
         event.preventDefault();
         const next = Math.max(0, current - 1);
         emit(next);
-        focusStar(next - 1);
+        queueMicrotask(() => focusStar(value() > 0 ? value() - 1 : 0));
         break;
       }
       case "Home": {
         event.preventDefault();
         emit(0);
-        focusStar(0);
+        queueMicrotask(() => focusStar(0));
         break;
       }
       case "End": {
         event.preventDefault();
         emit(max());
-        focusStar(max() - 1);
+        queueMicrotask(() => focusStar(value() > 0 ? value() - 1 : 0));
         break;
       }
       case "Enter":
       case " ": {
         event.preventDefault();
         emit(current === index + 1 ? 0 : index + 1);
-        focusStar(index);
+        queueMicrotask(() => focusStar(value() > 0 ? value() - 1 : 0));
         break;
       }
       case "Backspace":
       case "Delete": {
         event.preventDefault();
         emit(0);
-        focusStar(0);
+        queueMicrotask(() => focusStar(0));
         break;
       }
     }

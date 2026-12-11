@@ -222,11 +222,12 @@ export function ContextMenu(props: ContextMenuProps) {
                     type="button"
                     role="menuitem"
                     tabindex={-1}
-                    disabled={item.disabled}
-                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    aria-disabled={item.disabled ? "true" : undefined}
+                    class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
                       item.danger ? "text-danger" : "text-ink"
                     } hover:bg-subtle focus:bg-subtle ${props.itemClass ?? ""}`}
                     onClick={() => {
+                      if (item.disabled) return;
                       item.onSelect?.();
                       close();
                     }}

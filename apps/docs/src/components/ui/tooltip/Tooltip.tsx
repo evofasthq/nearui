@@ -208,17 +208,30 @@ export function Tooltip(props: TooltipProps) {
     () => triggerEl(),
     () => {
       const wrapper = triggerEl();
-      const target = wrapper?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper;
-      if (!target) return;
-      const previous = target.getAttribute("aria-describedby");
-      const tokens = previous ? previous.split(/\s+/).filter(Boolean) : [];
-      if (!tokens.includes(id)) target.setAttribute("aria-describedby", [...tokens, id].join(" "));
-      const addedTabIndex = target === wrapper && target.getAttribute("tabindex") === null;
-      if (addedTabIndex) target.setAttribute("tabindex", "-1");
+      if (!wrapper) return;
+      let detach = () => {};
+      const attach = () => {
+        const target = wrapper.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper;
+        const previous = target.getAttribute("aria-describedby");
+        const tokens = previous ? previous.split(/\s+/).filter(Boolean) : [];
+        if (!tokens.includes(id)) target.setAttribute("aria-describedby", [...tokens, id].join(" "));
+        const addedTabIndex = target === wrapper && target.getAttribute("tabindex") === null;
+        if (addedTabIndex) target.setAttribute("tabindex", "-1");
+        detach = () => {
+          if (previous === null) target.removeAttribute("aria-describedby");
+          else target.setAttribute("aria-describedby", previous);
+          if (addedTabIndex) target.removeAttribute("tabindex");
+        };
+      };
+      attach();
+      const observer = new MutationObserver(() => {
+        detach();
+        attach();
+      });
+      observer.observe(wrapper, { childList: true, subtree: true });
       return () => {
-        if (previous === null) target.removeAttribute("aria-describedby");
-        else target.setAttribute("aria-describedby", previous);
-        if (addedTabIndex) target.removeAttribute("tabindex");
+        observer.disconnect();
+        detach();
       };
     },
   );

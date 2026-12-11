@@ -192,12 +192,13 @@ export function DropdownMenu(props: DropdownMenuProps) {
                       role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
                       data-menu-item
                       data-menu-index={entries().indexOf(item)}
-                      disabled={item.disabled}
+                      aria-disabled={item.disabled ? "true" : undefined}
                       aria-checked={(item.checked === undefined) ? undefined : (item.checked ? "true" : "false")}
-                      class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
                         item.danger ? "text-danger" : "text-ink"
                       } hover:bg-subtle focus:bg-subtle`}
                       onClick={() => {
+                        if (item.disabled) return;
                         item.onSelect?.();
                         close();
                       }}

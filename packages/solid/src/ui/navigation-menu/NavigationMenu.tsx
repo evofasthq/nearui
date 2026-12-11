@@ -139,6 +139,8 @@ export function NavigationMenu(props: NavigationMenuProps) {
                 <div
                   ref={setPanelEl}
                   id={`${id}-panel-${index()}`}
+                  role="group"
+                  aria-label={`${item.label} links`}
                   class={`ds-enter ds-enter-bottom z-20 mt-1 w-full max-w-[calc(100vw_-_2rem)] rounded-md border border-border bg-surface p-1 shadow-popover sm:absolute sm:top-full sm:w-64 ${
                     index() === props.items.length - 1 ? "sm:right-0" : "sm:left-0"
                   } ${props.panelClass ?? ""}`}

@@ -281,14 +281,14 @@ export function Menubar(props: MenubarProps) {
                         tabindex={-1}
                         data-menubar-menu={menuIndex()}
                         data-menubar-item={itemIndex()}
-                        disabled={item.disabled}
+                        aria-disabled={item.disabled ? "true" : undefined}
                         aria-haspopup={item.items?.length ? "menu" : undefined}
                         aria-expanded={(item.items?.length) ? (submenu() === itemIndex() ? "true" : "false") : undefined}
                         aria-controls={item.items?.length && submenu() === itemIndex()
                             ? `${id}-submenu-${menuIndex()}-${itemIndex()}`
                             : undefined
                         }
-                        class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                        class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
                           item.danger ? "text-danger" : "text-ink"
                         } hover:bg-subtle focus:bg-subtle ${submenu() === itemIndex() ? "bg-subtle" : ""} ${props.itemClass ?? ""}`}
                         onKeyDown={(event) => {
@@ -303,6 +303,7 @@ export function Menubar(props: MenubarProps) {
                           else if (!item.items?.length) setSubmenu(null);
                         }}
                         onClick={() => {
+                          if (item.disabled) return;
                           if (item.items?.length) {
                             if (submenu() === itemIndex()) setSubmenu(null);
                             else openSubmenuAt(menuIndex(), itemIndex(), false);
@@ -394,11 +395,12 @@ export function Menubar(props: MenubarProps) {
                                 role="menuitem"
                                 tabindex={-1}
                                 data-menubar-submenu={`${menuIndex()}-${itemIndex()}`}
-                                disabled={child.disabled}
-                                class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                                aria-disabled={child.disabled ? "true" : undefined}
+                                class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
                                   child.danger ? "text-danger" : "text-ink"
                                 } hover:bg-subtle focus:bg-subtle ${props.itemClass ?? ""}`}
                                 onClick={() => {
+                                  if (child.disabled) return;
                                   child.onSelect?.();
                                   closeAll();
                                 }}
