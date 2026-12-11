@@ -70,6 +70,24 @@ export default function App() {
     }
   };
 
+  createEffect(
+    () => undefined,
+    () => {
+      const onLinkClick = (event: MouseEvent) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+        if (!(link instanceof HTMLAnchorElement) || link.target && link.target !== "_self" || link.hasAttribute("download")) return;
+        if (link.origin !== window.location.origin || link.search || link.hash || !link.pathname.startsWith("/docs/")) return;
+        const path = link.pathname.slice(5);
+        if (!allItems.some((item) => item.path === path)) return;
+        event.preventDefault();
+        go(path);
+      };
+      document.addEventListener("click", onLinkClick);
+      return () => document.removeEventListener("click", onLinkClick);
+    },
+  );
+
   const openPalette = () => {
     setSearchTrigger(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
     setPaletteOpen(true);
