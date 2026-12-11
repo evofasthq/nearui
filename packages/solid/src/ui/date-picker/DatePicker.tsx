@@ -152,9 +152,6 @@ export function DatePicker(props: DatePickerProps) {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               if (!open()) setOpen(true);
-            } else if (event.key === "Escape" && open()) {
-              event.preventDefault();
-              close(true);
             }
           }}
         >

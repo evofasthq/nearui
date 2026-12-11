@@ -205,7 +205,7 @@ export function Tooltip(props: TooltipProps) {
   // trigger with no focusable descendant keeps its tab position on the wrapper
   // (tabindex -1, restored on cleanup) so Escape dismissal can return focus.
   createEffect(
-    () => undefined,
+    () => triggerEl(),
     () => {
       const wrapper = triggerEl();
       const target = wrapper?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper;

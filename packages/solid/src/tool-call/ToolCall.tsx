@@ -161,7 +161,7 @@ export function ToolCall(props: ToolCallProps) {
             {duration()}
           </span>
         </Show>
-        <span class="ds-tool-call__status" role="status" aria-live="polite">
+        <span class="ds-tool-call__status" aria-hidden="true">
           <StatusMark status={props.status} />
           <span>{STATUS_LABELS[props.status]}</span>
         </span>
@@ -192,12 +192,16 @@ export function ToolCall(props: ToolCallProps) {
           class={`ds-tool-call__header ${props.headerClass ?? ""}`}
           id={headerId}
           aria-expanded={(expanded() ? "true" : "false")}
-          aria-controls={panelId}
+          aria-controls={expanded() ? panelId : undefined}
           onClick={toggle}
         >
           {headerContent()}
         </button>
       </Show>
+
+      <span class="sr-only" role="status" aria-live="polite">
+        {STATUS_LABELS[props.status]}
+      </span>
 
       <Show when={!expanded() && errorText()}>
         <p class="ds-tool-call__error-peek" title={errorText()}>

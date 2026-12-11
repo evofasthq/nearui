@@ -39,7 +39,10 @@ export function Slider(props: SliderProps) {
   const step = () => props.step ?? 1;
   const id = `slider-${createUniqueId()}`;
   const clamped = () => Math.min(max(), Math.max(min(), props.value));
-  const percent = () => ((clamped() - min()) / (max() - min())) * 100;
+  const percent = () => {
+    const range = max() - min();
+    return range === 0 ? 0 : ((clamped() - min()) / range) * 100;
+  };
   const text = () => (props.format ?? String)(clamped());
   const [dragging, setDragging] = createSignal(false);
 

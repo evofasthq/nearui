@@ -214,7 +214,6 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 <TableRow
                   hover
                   selected={props.selectable ? selected().has(props.rowKey(row)) : undefined}
-                  aria-selected={(props.selectable) ? (selected().has(props.rowKey(row)) ? "true" : "false") : undefined}
                 >
                   <Show when={props.selectable}>
                     <TableCell class="w-10">
@@ -222,7 +221,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         type="checkbox"
                         class="ds-ring h-4 w-4 shrink-0 cursor-pointer accent-primary pointer-coarse:h-6 pointer-coarse:w-6"
                         checked={selected().has(props.rowKey(row))}
-                        aria-label={props.selectionLabel?.(row) ?? `Select row ${props.rowKey(row)}`}
+                        aria-label={props.selectionLabel?.(row) ?? `Select row ${(page() - 1) * pageSize() + index() + 1}`}
                         onChange={() => toggleRow(props.rowKey(row))}
                       />
                     </TableCell>

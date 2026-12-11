@@ -641,7 +641,7 @@ export default function ChatComposer(props: ChatComposerProps) {
 
         <div class="ccc__write" onPointerDown={() => visibleInput?.focus()}>
           <Show when={attachments().length > 0}>
-            <div class={`ccc__attachments ${props.attachmentsClass ?? ""}`} aria-label="Attached files">
+            <div class={`ccc__attachments ${props.attachmentsClass ?? ""}`} role="group" aria-label="Attached files">
               <For each={attachments()}>
                 {(file) => (
                   <div class="ccc__attach">
@@ -852,7 +852,7 @@ export default function ChatComposer(props: ChatComposerProps) {
         </div>
 
         <Show when={goalForm() || goals().length > 0}>
-          <div class={`ccc__goals ${props.goalsClass ?? ""}`} aria-label="Goals">
+          <div class={`ccc__goals ${props.goalsClass ?? ""}`} role="group" aria-label="Goals">
             <div class="ccc__goals-head">
               <span class="ccc__goals-label">
                 <Goal />

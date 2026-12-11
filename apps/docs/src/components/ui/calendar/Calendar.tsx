@@ -69,7 +69,7 @@ export function Calendar(props: CalendarProps) {
     const value = selected();
     return value ? dateKey(value) : undefined;
   };
-  const todayKey = dateKey(startOfDay(new Date()));
+  const todayKey = () => dateKey(startOfDay(new Date()));
 
   createEffect(
     () => props.value,
@@ -249,7 +249,7 @@ export function Calendar(props: CalendarProps) {
                 {(day) => {
                   const key = dateKey(day);
                   const isSelected = () => selectedKey() === key;
-                  const isToday = () => todayKey === key;
+                  const isToday = () => todayKey() === key;
                   const inMonth = () =>
                     day.getMonth() === visibleMonth().getMonth() &&
                     day.getFullYear() === visibleMonth().getFullYear();

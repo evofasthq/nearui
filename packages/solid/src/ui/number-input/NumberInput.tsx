@@ -65,6 +65,7 @@ export function NumberInput(props: NumberInputProps) {
           aria-valuenow={props.value}
           aria-valuemin={Number.isFinite(min()) ? min() : undefined}
           aria-valuemax={Number.isFinite(max()) ? max() : undefined}
+          aria-valuetext={draft() ?? undefined}
           aria-describedby={props.hint ? messageId : undefined}
           value={draft() ?? String(props.value)}
           class={`ds-ring-inside w-16 min-w-0 shrink border-x border-border bg-transparent px-2 text-center text-base tabular-nums text-ink pointer-coarse:text-lg ${props.inputClass ?? ""}`}

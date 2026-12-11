@@ -36,6 +36,8 @@ export type ConversationProps = {
   threshold?: number;
   /** Change this value to jump to the newest turn, e.g. after the reader sends a message. */
   followKey?: unknown;
+  /** Accessible name of the scrollable log. Defaults to "Conversation". */
+  label?: string;
   /** Extra classes for the scrollable viewport (`role="log"`). */
   viewportClass?: string;
 };
@@ -184,7 +186,7 @@ export function Conversation(props: ConversationProps) {
           ref={(el) => (viewportEl = el)}
           class={`cnv__viewport ${props.viewportClass ?? ""}`}
           role="log"
-          aria-label="Conversation"
+          aria-label={props.label ?? "Conversation"}
           tabindex={0}
           onScroll={onScroll}
           onWheel={(event) => { if (event.deltaY < 0) interruptFollow(); }}

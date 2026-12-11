@@ -1,4 +1,4 @@
-import { Show, createUniqueId, omit } from "solid-js";
+import { Show, createSignal, createUniqueId, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type TextAreaProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & {
@@ -21,7 +21,8 @@ export function TextArea(props: TextAreaProps) {
   const base = createUniqueId();
   const id = () => local.id ?? `field-${base}`;
   const messageId = () => `${id()}-message`;
-  const used = () => (typeof areaProps.value === "string" ? areaProps.value.length : undefined);
+  const [typedLength, setTypedLength] = createSignal<number>();
+  const used = () => (typeof areaProps.value === "string" ? areaProps.value.length : typedLength());
 
   return (
     <div class={`grid gap-1.5 ${local.rootClass ?? ""}`}>
@@ -34,6 +35,13 @@ export function TextArea(props: TextAreaProps) {
         id={id()}
         required={local.required}
         maxlength={local.maxlength}
+        onInput={(event) => {
+          setTypedLength(event.currentTarget.value.length);
+          const forward = areaProps.onInput;
+          if (!forward) return;
+          if (typeof forward === "function") forward(event);
+          else forward[0](forward[1], event);
+        }}
         aria-invalid={(local.error) ? "true" : undefined}
         aria-describedby={local.error || local.hint ? messageId() : undefined}
         class={`ds-ring-inside ds-inset min-h-20 w-full min-w-0 resize-y rounded-md border shadow-card transition-[border-color,background-color,box-shadow] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] ${local.error ? "border-danger focus:border-danger" : "border-control-border hover:border-border-strong focus:border-focus"} bg-surface px-3 py-2 text-base leading-5 text-ink placeholder:text-placeholder pointer-coarse:text-lg disabled:cursor-not-allowed disabled:opacity-50 ${local.class ?? ""}`}
@@ -45,7 +53,7 @@ export function TextArea(props: TextAreaProps) {
           </p>
         </Show>
         <Show when={local.maxlength && used() !== undefined}>
-          <span class={`ml-auto shrink-0 text-sm text-muted ${local.counterClass ?? ""}`} aria-hidden="true">
+          <span class={`ml-auto shrink-0 text-sm text-muted ${local.counterClass ?? ""}`}>
             {used()}/{local.maxlength}
           </span>
         </Show>

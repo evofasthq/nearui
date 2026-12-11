@@ -140,7 +140,7 @@ export function Reasoning(props: ReasoningProps) {
         class="ds-ring aui-reasoning__trigger"
         aria-label={`${props.label ?? "Reasoning"}: ${summary()}`}
         aria-expanded={(isOpen() ? "true" : "false")}
-        aria-controls={panelId}
+        aria-controls={isOpen() ? panelId : undefined}
         onClick={handleToggle}
       >
         <Brain class="aui-reasoning__icon" size={16} aria-hidden="true" />

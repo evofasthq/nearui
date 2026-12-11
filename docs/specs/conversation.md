@@ -12,6 +12,8 @@
 | `autoScroll?` | boolean. Stick to bottom on new content |
 | `particles?` | boolean, ambient effect |
 | `threshold?` | number, px from bottom considered at-bottom |
+| `followKey?` | unknown. Changing it jumps to the newest turn |
+| `label?` | string. Accessible name of the scrollable log, default "Conversation" |
 
 ## Behavior
 

@@ -126,6 +126,8 @@ export function Toaster(props: ToasterProps) {
               <div
                 class="ds-toast-card"
                 data-front={depth() === 0 ? "true" : "false"}
+                aria-hidden={depth() > 0 && !interacting() ? "true" : undefined}
+                inert={depth() > 0 && !interacting() ? true : undefined}
                 style={{ "--i": String(depth()) }}
                 role={tone() === "danger" ? "alert" : undefined}
               >

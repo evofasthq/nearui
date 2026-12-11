@@ -155,6 +155,8 @@ export function Toaster(props: ToasterProps) {
                 data-front={depth() === 0 ? "true" : "false"}
                 style={{ "--i": String(depth()) }}
                 role={tone() === "danger" ? "alert" : undefined}
+                aria-hidden={depth() > 0 && !interacting() ? "true" : undefined}
+                inert={depth() > 0 && !interacting() ? true : undefined}
               >
                 <div class="flex items-start gap-2.5">
                   <span class={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${toneStyle[tone()].wash} ${toneStyle[tone()].mark} ${props.iconClass ?? ""}`}>
