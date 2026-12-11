@@ -42,6 +42,7 @@ const GAP = 8;
 export default function Menu(props: MenuProps) {
   let menuEl: HTMLDivElement | undefined;
   let panelEl: HTMLDivElement | undefined;
+  let listEl: HTMLDivElement | undefined;
   const rowEls: (HTMLDivElement | undefined)[] = [];
 
   const [openAttr, setOpenAttr] = createSignal(false);
@@ -149,7 +150,7 @@ export default function Menu(props: MenuProps) {
         position();
         const checked = rows().findIndex((row) => row.checked);
         setIndex(checked > 0 ? checked : 0);
-        panelEl?.focus({ preventScroll: true });
+        queueMicrotask(() => (props.head ? listEl ?? panelEl : panelEl)?.focus({ preventScroll: true }));
       });
       return () => cancelAnimationFrame(frame);
     },
@@ -264,10 +265,10 @@ export default function Menu(props: MenuProps) {
       <div
         ref={(el) => (panelEl = el)}
         class="ccc__menu-panel ds-glass"
-        role={props.role ?? "menu"}
+        role={props.head ? "dialog" : (props.role ?? "menu")}
         tabindex={-1}
         aria-label={props.label}
-        aria-activedescendant={openAttr() ? `${props.label ?? "menu"}-${index()}` : undefined}
+        aria-activedescendant={!props.head && openAttr() ? `${props.label ?? "menu"}-${index()}` : undefined}
         onKeyDown={onKeyDown}
         onPointerLeave={() => setHover(false)}
         style={{ "max-height": `${placement().maxHeight}px` }}
@@ -285,6 +286,13 @@ export default function Menu(props: MenuProps) {
         <Show when={props.head}>
           <div class="ccc__menu-head">{props.head}</div>
         </Show>
+        <div
+          ref={(el) => (listEl = el)}
+          role={props.head ? (props.role ?? "menu") : undefined}
+          tabindex={props.head ? -1 : undefined}
+          aria-label={props.head ? props.label : undefined}
+          aria-activedescendant={props.head && openAttr() ? `${props.label ?? "menu"}-${index()}` : undefined}
+        >
         <For each={props.sections}>
           {(section) => (
             <div class="ccc__menu-section" role="group" aria-label={section.title}>
@@ -341,6 +349,7 @@ export default function Menu(props: MenuProps) {
             </div>
           )}
         </For>
+        </div>
       </div>
     </div>
   );
