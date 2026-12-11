@@ -72,6 +72,7 @@ export function Chart(props: ChartProps) {
   const [width, setWidth] = createSignal(480);
   const [hovered, setHovered] = createSignal<string>();
   const [pointer, setPointer] = createSignal({ x: 0, y: 0 });
+  const [activeIndex, setActiveIndex] = createSignal<number>();
   const movePointer = (event: PointerEvent) => {
     const rect = container!.getBoundingClientRect();
     setPointer({ x: event.clientX - rect.left, y: event.clientY - rect.top });
@@ -138,6 +139,28 @@ export function Chart(props: ChartProps) {
   // Show fewer category labels as the plot narrows so they never collide.
   const labelStep = () => Math.max(1, Math.ceil(count() / Math.max(2, Math.floor(innerWidth() / 64))));
 
+  const pointText = (index: number) => {
+    const label = props.labels[index] ?? "";
+    const values = props.series
+      .map((series) => ({ label: series.label, value: series.values[index] }))
+      .filter((entry) => Number.isFinite(entry.value))
+      .map((entry) => `${entry.label}: ${format(entry.value)}`);
+    return values.length > 0 ? `${label}: ${values.join("; ")}` : `${label}: no data`;
+  };
+
+  const showPoint = (index: number) => {
+    const last = count() - 1;
+    if (last < 0) return;
+    const next = Math.max(0, Math.min(last, index));
+    const first = props.series.find((series) => Number.isFinite(series.values[next]));
+    setActiveIndex(next);
+    setPointer({
+      x: xAt(next),
+      y: first ? yAt(first.values[next]) : layout.top + innerHeight() / 2,
+    });
+    setHovered(pointText(next));
+  };
+
   const linePoints = (series: ChartSeries) =>
     series.values
       .map((value, index) =>
@@ -168,9 +191,39 @@ export function Chart(props: ChartProps) {
             width="100%"
             height={height()}
             viewBox={`0 0 ${width()} ${height()}`}
-            role="img"
+            role="group"
+            aria-roledescription="chart"
             aria-labelledby={titleId}
             aria-describedby={descId}
+            tabindex={0}
+            onFocus={() => {
+              if (activeIndex() === undefined) showPoint(0);
+            }}
+            onBlur={() => {
+              setActiveIndex(undefined);
+              setHovered(undefined);
+            }}
+            onKeyDown={(event) => {
+              const last = count() - 1;
+              if (last < 0) return;
+              if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                event.preventDefault();
+                showPoint((activeIndex() ?? -1) + 1);
+              } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                event.preventDefault();
+                showPoint((activeIndex() ?? 0) - 1);
+              } else if (event.key === "Home") {
+                event.preventDefault();
+                showPoint(0);
+              } else if (event.key === "End") {
+                event.preventDefault();
+                showPoint(last);
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                setActiveIndex(undefined);
+                setHovered(undefined);
+              }
+            }}
           >
             <title id={titleId}>{props.title}</title>
             <desc id={descId}>
@@ -289,6 +342,9 @@ export function Chart(props: ChartProps) {
               </Show>
             </g>
           </svg>
+          <span class="sr-only" role="status" aria-live="polite">
+            {activeIndex() === undefined ? "" : pointText(activeIndex()!)}
+          </span>
           <Show when={hovered()}>
             <div
               class="pointer-events-none absolute z-10 w-max max-w-48 rounded-sm border border-border bg-surface px-2 py-1 text-sm text-ink shadow-popover [overflow-wrap:anywhere]"
