@@ -627,7 +627,7 @@ export default function ChatComposer(props: ChatComposerProps) {
         onDrop={onDrop}
       >
         <Show when={planOn()}>
-          <div class={`ccc__plan ${props.planClass ?? ""}`} role="status" aria-live="polite">
+          <div class={`ccc__plan ${props.planClass ?? ""}`}>
             <span class="ccc__plan-icon" aria-hidden="true">
               <Plan />
             </span>
@@ -637,6 +637,9 @@ export default function ChatComposer(props: ChatComposerProps) {
               Turn off
             </button>
           </div>
+          <span class="ccc__sr-only" role="status" aria-live="polite">
+            Plan mode enabled
+          </span>
         </Show>
 
         <div class="ccc__write" onPointerDown={() => visibleInput?.focus()}>

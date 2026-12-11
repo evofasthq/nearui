@@ -283,6 +283,13 @@ export function Menubar(props: MenubarProps) {
                         class={`ds-ring flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-base pointer-coarse:min-h-11 transition-[background-color] duration-[var(--aui-duration-instant)] ease-[var(--aui-ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
                           item.danger ? "text-danger" : "text-ink"
                         } hover:bg-subtle focus:bg-subtle ${submenu() === itemIndex() ? "bg-subtle" : ""}`}
+                        onKeyDown={(event) => {
+                          if (event.key !== "Enter" && event.key !== " " && event.key !== "ArrowRight") return;
+                          if (!item.items?.length || item.disabled) return;
+                          event.preventDefault();
+                          if (submenu() === itemIndex()) setSubmenu(null);
+                          else openSubmenuAt(menuIndex(), itemIndex(), true);
+                        }}
                         onPointerEnter={() => {
                           if (item.items?.length && !item.disabled) openSubmenuAt(menuIndex(), itemIndex(), false);
                           else if (!item.items?.length) setSubmenu(null);

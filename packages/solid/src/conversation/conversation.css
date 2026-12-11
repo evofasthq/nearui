@@ -252,12 +252,14 @@
   gap: 2px;
   min-height: 24px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--aui-duration-quick) var(--aui-ease);
 }
 .msg:hover .msg__actions,
 .msg:focus-within .msg__actions,
 .msg__actions--visible {
   opacity: 1;
+  pointer-events: auto;
 }
 .msg__action {
   display: grid;

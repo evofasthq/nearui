@@ -136,7 +136,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
         class={`ds-ring ds-press inline-flex cursor-pointer items-center gap-2 rounded-md border border-control-border bg-surface px-3 py-1.5 text-base text-ink shadow-card select-none pointer-coarse:min-h-11 hover:bg-subtle ${props.triggerClass ?? ""}`}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && !open()) {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open()) {
             event.preventDefault();
             setOpen(true);
           }
@@ -184,10 +184,16 @@ export function DropdownMenu(props: DropdownMenuProps) {
           }}
         >
           <For each={props.groups}>
-            {(group, groupIndex) => (
-              <div class={`${groupIndex() === 0 ? "" : "mt-1 border-t border-border pt-1"} ${props.groupClass ?? ""}`}>
+            {(group, groupIndex) => {
+              const groupId = `${id}-group-${groupIndex()}`;
+              return (
+              <div
+                role={group.label ? "group" : undefined}
+                aria-labelledby={group.label ? groupId : undefined}
+                class={`${groupIndex() === 0 ? "" : "mt-1 border-t border-border pt-1"} ${props.groupClass ?? ""}`}
+              >
                 <Show when={group.label}>
-                  <div class={`px-2 pt-1 pb-1 text-xs text-muted ${props.groupLabelClass ?? ""}`}>{group.label}</div>
+                  <div id={groupId} class={`px-2 pt-1 pb-1 text-xs text-muted ${props.groupLabelClass ?? ""}`}>{group.label}</div>
                 </Show>
                 <For each={group.items}>
                   {(item) => (
@@ -223,7 +229,8 @@ export function DropdownMenu(props: DropdownMenuProps) {
                   )}
                 </For>
               </div>
-            )}
+              );
+            }}
           </For>
         </div>
       </Show>

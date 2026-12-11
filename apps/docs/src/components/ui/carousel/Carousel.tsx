@@ -106,6 +106,8 @@ export function Carousel(props: CarouselProps) {
         <div
           id={trackId}
           ref={track}
+          role="group"
+          aria-label="Slides"
           class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto"
           onScroll={handleScroll}
         >
@@ -115,6 +117,8 @@ export function Carousel(props: CarouselProps) {
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${index() + 1} of ${count()}: ${slide.label}`}
+                aria-hidden={index() === current() ? undefined : "true"}
+                inert={index() === current() ? undefined : true}
                 class="w-full shrink-0 snap-center"
               >
                 <div class="rounded-lg border border-border bg-surface p-4 shadow-card">{slide.content}</div>
