@@ -1,6 +1,6 @@
 {
   "name": "@nearui/solid",
-  "version": "0.0.0-alpha.5",
+  "version": "0.0.0-alpha.6",
   "private": false,
   "type": "module",
   "description": "Solid 2.0 components for nearui: UI primitives and chat/AI components built on @nearui/tokens and @nearui/core.",
@@ -74,8 +74,8 @@
   },
   "dependencies": {
     "@lucide/solid": "1.89.0",
-    "@nearui/core": "0.0.0-alpha.5",
-    "@nearui/tokens": "0.0.0-alpha.5",
+    "@nearui/core": "0.0.0-alpha.6",
+    "@nearui/tokens": "0.0.0-alpha.6",
     "shiki": "^4.6.1"
   },
   "scripts": {
